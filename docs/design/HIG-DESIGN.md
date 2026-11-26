@@ -14,6 +14,11 @@ the KDE idle watcher remains C++/Qt6. Neither has a libadwaita equivalent.
   `Adw.ActionRow` replace the large label/control grids. Control descriptions
   now appear below their labels rather than exclusively as tooltips. Native
   `Adw.ExpanderRow` groups advanced controls.
+- **Scroll-safe editing:** every slider and spin button carries a small flat
+  padlock beside it, following Riff's preference lock. Each control starts
+  insensitive, so wheel scrolling or a stray click cannot change that value
+  until its padlock is unlocked. Switches, action rows, page scrolling and
+  navigation stay usable, and locks reset when a new Preferences window opens.
 - **Independent displays:** the same switches, color pickers and spin controls
   are retained and become visible only with independent monitor settings.
 - **Playlist editor:** `Adw.NavigationSplitView` supports split sidebar/content

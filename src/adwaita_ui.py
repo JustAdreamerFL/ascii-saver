@@ -28,6 +28,82 @@ class SettingsPage(Adw.PreferencesPage):
             self.add(group)
 
 
+SCROLL_INPUT_TYPES = (Gtk.Scale, Gtk.SpinButton)
+
+
+class LockablePreferencesGroup(Adw.PreferencesGroup):
+    """Preferences group that gives each adjustable control its own padlock.
+
+    Scales and spin buttons change on scroll. Every such control is paired
+    with a small flat style padlock in its row. The padlock starts engaged, so
+    scrolling past the control cannot alter it; the padlock itself stays
+    sensitive so one click unlocks only that control.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.control_locks = {}
+
+    @staticmethod
+    def _scroll_controls(widget):
+        """Return (control, row) pairs for scroll-sensitive descendants."""
+        controls = []
+
+        def visit(node):
+            if isinstance(node, SCROLL_INPUT_TYPES):
+                parent = node.get_parent()
+                while parent is not None and not isinstance(parent, Adw.PreferencesRow):
+                    parent = parent.get_parent()
+                if parent is not None:
+                    controls.append((node, parent))
+            child = node.get_first_child()
+            while child is not None:
+                visit(child)
+                child = child.get_next_sibling()
+
+        visit(widget)
+        return controls
+
+    def _add_control_lock(self, control, row):
+        if control in self.control_locks:
+            return
+        title = row.get_title() if hasattr(row, "get_title") else ""
+        tooltip = (f"Lock {title} to prevent accidental changes" if title
+                   else "Lock this control to prevent accidental changes")
+        lock = Gtk.ToggleButton()
+        lock.add_css_class("flat")
+        lock.set_valign(Gtk.Align.CENTER)
+        lock.set_icon_name("changes-prevent-symbolic")
+        lock.set_tooltip_text(tooltip)
+        lock.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
+        lock.connect("toggled", self._control_lock_toggled, control)
+        row.add_suffix(lock)
+        control.set_sensitive(False)
+        self.control_locks[control] = lock
+        # Start locked, matching Riff's preference padlocks.
+        lock.set_active(True)
+
+    @staticmethod
+    def _control_lock_toggled(button, control):
+        locked = button.get_active()
+        button.set_icon_name(
+            "changes-prevent-symbolic" if locked
+            else "changes-allow-symbolic")
+        control.set_sensitive(not locked)
+
+    def add(self, row):
+        super().add(row)
+        for control, control_row in self._scroll_controls(row):
+            self._add_control_lock(control, control_row)
+
+
+def make_lockable_group(title, description=None):
+    group = LockablePreferencesGroup(title=title)
+    if description:
+        group.set_description(description)
+    return group
+
+
 def make_group(title, description=None):
     group = Adw.PreferencesGroup(title=title)
     if description:

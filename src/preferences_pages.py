@@ -6,7 +6,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, GLib, Gdk, Pango
 import ctl
-from adwaita_ui import SettingsPage, make_group, action_row, adaptive_action_row, AdaptiveControlRow, adaptive_append_action
+from adwaita_ui import (SettingsPage, make_group, make_lockable_group, action_row,
+                        adaptive_action_row, AdaptiveControlRow, adaptive_append_action)
 from animated_preview import AnimatedPreview
 from effect_catalog import EFFECTS
 from preferences_defaults import NUMERIC_DEFAULTS, default_for, install_numeric_reset
@@ -120,7 +121,7 @@ class PageBuilderMixin:
 
         # These controls are powerful but are not independent of one another.
         # Keep the common controls legible, and describe the advanced options.
-        advanced_group = make_group("Advanced")
+        advanced_group = make_lockable_group("Advanced")
         advanced = Adw.ExpanderRow(title="Animation timing",
                                    subtitle="Separate playback pacing from animation simulation; expand for details")
         for label, widget, subtitle in (

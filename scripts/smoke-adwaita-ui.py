@@ -22,6 +22,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk, Gio, Adw
 
 from settings import SettingsWindow, DashboardWindow
+from adwaita_ui import LockablePreferencesGroup
 from component_versions import collect_versions
 
 
@@ -44,6 +45,22 @@ def main():
         assert isinstance(window.gallery_window, Adw.Window)
         for field in ("enabled", "respect_inhibitors", "ignore_fullscreen", "per_monitor", "cycle_palette", "playlist_mode"):
             assert isinstance(getattr(window, field), Adw.SwitchRow), field
+        assert isinstance(window.section_groups["general"], LockablePreferencesGroup)
+        delay_lock = window.section_groups["general"].control_locks[window.delay]
+        assert isinstance(delay_lock, Gtk.ToggleButton)
+        assert delay_lock.get_active()
+        assert delay_lock.get_icon_name() == "changes-prevent-symbolic"
+        assert not window.delay.is_sensitive()
+        assert window.enabled.is_sensitive()
+        delay_lock.set_active(False)
+        assert window.delay.is_sensitive()
+        assert delay_lock.get_icon_name() == "changes-allow-symbolic"
+        assert not window.frame_rate.is_sensitive()
+        delay_lock.set_active(True)
+        assert not window.delay.is_sensitive()
+        assert not window.speed.is_sensitive()
+        assert not window.palette_steps.is_sensitive()
+        assert all(not spin.is_sensitive() for spin in window.monitor_spins.values())
         assert isinstance(window.toast_overlay, Adw.ToastOverlay)
         assert isinstance(window.unsaved_banner, Gtk.Revealer)
         dashboard = DashboardWindow(app)

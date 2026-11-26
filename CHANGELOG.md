@@ -6,6 +6,10 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 
 
 ## [Unreleased]
+- Add Riff-style padlock buttons beside every slider and spin button in
+  Preferences. Each control starts locked, so scrolling the pages cannot
+  change it; click its padlock to edit that control while switches, actions
+  and page navigation stay usable.
 - Speed up CI package builds with cached dependency images, cached watcher
   binaries and retained package-manager archives.
 - Build missing distro build environments automatically before a release,

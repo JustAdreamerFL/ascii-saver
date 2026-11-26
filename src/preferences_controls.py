@@ -8,7 +8,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango, Gio
 from pathlib import Path
-from adwaita_ui import make_group, adaptive_action_row
+from adwaita_ui import make_group, make_lockable_group, adaptive_action_row
 from artwork_library import import_artwork_file
 from preferences_defaults import default_for, install_numeric_reset
 from helpers import load_config, DEFAULT_CONFIG
@@ -32,7 +32,7 @@ class PreferenceControlsMixin:
             ("displays", "Monitor layout", None),
             ("animations", "Animation playback", None),
         ):
-            group = make_group(title, description)
+            group = make_lockable_group(title, description)
             self._page_boxes[name].append(group)
             section_groups[name] = group
         self.enabled = Adw.SwitchRow()
@@ -276,7 +276,7 @@ class PreferenceControlsMixin:
         self.per_monitor.set_tooltip_text("Off: same effects and display settings on both screens. On: separate FPS, palette and artwork per monitor, with optional synchronized effects.")
         self.shared_effect = Adw.SwitchRow()
         self.shared_effect.set_tooltip_text("Same effect sequence across screens. Waits for slowest monitor between effects; exact frames may differ.")
-        self.monitor_rates_group = make_group("Per-display frame rates")
+        self.monitor_rates_group = make_lockable_group("Per-display frame rates")
         self.monitor_colors_group = make_group("Per-display palettes")
         self.monitor_artwork_group = make_group("Per-display artwork")
         self.monitor_spins = {}
