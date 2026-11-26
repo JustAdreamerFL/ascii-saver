@@ -13,7 +13,7 @@ UI = (SRC / 'adwaita_ui.py').read_text()
 class AdaptiveNavigationTests(unittest.TestCase):
     def test_one_header_selector_has_no_huge_tab_minimum_width(self):
         self.assertIn('header.set_title_widget(title_box)', SHELL)
-        self.assertIn('self.wide_sidebar.set_visible(False)', SHELL)
+        self.assertIn('self.wide_sidebar_revealer.set_reveal_child(False)', SHELL)
         self.assertNotIn('ViewSwitcher(', SHELL)
         self.assertNotIn('ViewSwitcherBar(', SHELL)
         self.assertIn('self.set_size_request(360, 320)', SHELL)

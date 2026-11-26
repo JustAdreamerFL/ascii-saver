@@ -111,7 +111,12 @@ class ShellBuilderMixin:
         self.wide_sidebar.set_margin_top(18)
         self.wide_sidebar.set_margin_start(12)
         self.wide_sidebar.set_margin_end(8)
-        self.wide_sidebar.set_visible(False)
+        self.wide_sidebar_revealer = Gtk.Revealer()
+        self.wide_sidebar_revealer.set_transition_type(
+            Gtk.RevealerTransitionType.SLIDE_RIGHT)
+        self.wide_sidebar_revealer.set_transition_duration(220)
+        self.wide_sidebar_revealer.set_reveal_child(False)
+        self.wide_sidebar_revealer.set_child(self.wide_sidebar)
         self.navigation_list = Gtk.ListBox()
         self.navigation_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.navigation_list.add_css_class("navigation-sidebar")
@@ -127,16 +132,18 @@ class ShellBuilderMixin:
             if row is not None and not self._categories_sync else None))
         self.wide_sidebar.append(self.navigation_list)
         self.nav_layout = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        self.nav_layout.append(self.wide_sidebar)
+        self.nav_layout.append(self.wide_sidebar_revealer)
         self.nav_layout.append(self.sections)
         self.sections.set_hexpand(True)
         self.navigation_list.select_row(self.navigation_rows[0])
         self.header_title = Gtk.Label(label="Preferences", css_classes=["title"])
-        self.header_title.set_visible(False)
+        self.header_stack = Gtk.Stack()
+        self.header_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.header_stack.set_transition_duration(220)
+        self.header_stack.add_named(self.compact_categories, "compact")
+        self.header_stack.add_named(self.header_title, "wide")
+        self.header_stack.set_visible_child_name("compact")
         wide = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("min-width: 900sp"))
-        wide.add_setter(self.wide_sidebar, "visible", True)
-        wide.add_setter(self.compact_categories, "visible", False)
-        wide.add_setter(self.header_title, "visible", True)
 
         def release_focus_for_layout_swap(*_args):
             # The breakpoint hides the focused compact selector. GTK then
@@ -145,16 +152,47 @@ class ShellBuilderMixin:
             # a resize. Drop focus before that relocation happens.
             self.set_focus(None)
 
+        pending_map_handler = [None]
+
+        def animate_layout(reveal):
+            # Adw.Breakpoint applies setters while its content is temporarily
+            # unmapped, which makes Gtk.Revealer and Gtk.Stack swap instantly.
+            # Start the transition after libadwaita maps the new state again.
+            target = "wide" if reveal else "compact"
+
+            def set_state(*_args):
+                handler = pending_map_handler[0]
+                pending_map_handler[0] = None
+                if handler is not None:
+                    self.wide_sidebar_revealer.disconnect(handler)
+                self.wide_sidebar_revealer.set_reveal_child(reveal)
+                self.header_stack.set_visible_child_name(target)
+
+            def start_after_map(*_args):
+                GLib.idle_add(set_state)
+                return GLib.SOURCE_REMOVE
+
+            if pending_map_handler[0] is not None:
+                self.wide_sidebar_revealer.disconnect(pending_map_handler[0])
+                pending_map_handler[0] = None
+
+            if self.wide_sidebar_revealer.get_mapped():
+                GLib.idle_add(set_state)
+            else:
+                pending_map_handler[0] = self.wide_sidebar_revealer.connect(
+                    "map", start_after_map)
+
         wide.connect("apply", release_focus_for_layout_swap)
         wide.connect("unapply", release_focus_for_layout_swap)
+        wide.connect("apply", lambda *_args: animate_layout(True))
+        wide.connect("unapply", lambda *_args: animate_layout(False))
         self.add_breakpoint(wide)
         self.sections.connect("notify::visible-child-name", reflect_section)
         self.notice = Gtk.Label()  # Messages appear as toasts, not permanent rows.
 
         header = Adw.HeaderBar()
         title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        title_box.append(self.compact_categories)
-        title_box.append(self.header_title)
+        title_box.append(self.header_stack)
         header.set_title_widget(title_box)
         toolbar_view = Adw.ToolbarView()
         toolbar_view.add_top_bar(header)

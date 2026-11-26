@@ -118,8 +118,11 @@ class ResponsivePreferencesTests(unittest.TestCase):
         self.assertIn('Gtk.DropDown.new_from_strings', shell)
         self.assertIn('self.navigation_list = Gtk.ListBox()', shell)
         self.assertIn('min-width: 900sp', shell)
-        self.assertIn('wide.add_setter(self.wide_sidebar, "visible", True)', shell)
-        self.assertIn('wide.add_setter(self.compact_categories, "visible", False)', shell)
+        self.assertIn('wide.connect("apply", lambda *_args: animate_layout(True))', shell)
+        self.assertIn('wide.connect("unapply", lambda *_args: animate_layout(False))', shell)
+        self.assertIn('self.wide_sidebar_revealer.set_reveal_child(reveal)', shell)
+        self.assertIn('Gtk.RevealerTransitionType.SLIDE_RIGHT', shell)
+        self.assertIn('Gtk.StackTransitionType.CROSSFADE', shell)
         self.assertIn('self.nav_layout.append(self.sections)', shell)
         self.assertIn('self.navigation_list.select_row(self.navigation_rows[names.index(selected)])', shell)
 
