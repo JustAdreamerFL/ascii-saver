@@ -138,6 +138,10 @@ mkdir -p "$fake_bin" "$install_data/ascii-saver" \
 cat >"$fake_bin/cmake" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${TEST_CMAKE_FAIL:-0}" == 1 ]]; then
+    printf 'cmake must not run when native sources are unchanged\n' >&2
+    exit 92
+fi
 case "${1:-}" in
     -S)
         for argument in "$@"; do
@@ -155,6 +159,25 @@ case "${1:-}" in
         ;;
     *) exit 2 ;;
 esac
+EOF
+cat >"$fake_bin/cargo" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'cargo called\n' >>"${TEST_CARGO_LOG:?}"
+if [[ "${TEST_CARGO_FAIL:-0}" == 1 ]]; then
+    printf 'cargo must not run when ttfx sources are unchanged\n' >&2
+    exit 91
+fi
+mkdir -p "$CARGO_TARGET_DIR/release"
+cat >"$CARGO_TARGET_DIR/release/ttfx" <<'TTFX'
+#!/usr/bin/env bash
+if [[ "${1:-}" == --help ]]; then
+    printf '%s\n' '--stats-file --time-scale --duration-factor --simulation-hold'
+    exit 0
+fi
+exit 2
+TTFX
+chmod 0755 "$CARGO_TARGET_DIR/release/ttfx"
 EOF
 cat >"$fake_bin/python3" <<'EOF'
 #!/usr/bin/env bash
@@ -196,7 +219,7 @@ fi
 exit 2
 EOF
 chmod 0755 "$fake_bin/ttfx-test"
-chmod 0755 "$fake_bin/cmake" "$fake_bin/python3" "$fake_bin/sed" "$fake_bin/systemctl"
+chmod 0755 "$fake_bin/cmake" "$fake_bin/cargo" "$fake_bin/python3" "$fake_bin/sed" "$fake_bin/systemctl"
 
 printf 'old application\n' >"$install_data/ascii-saver/old-marker"
 printf 'custom art\n' >"$install_config/ascii-saver/logo.txt"
@@ -261,6 +284,29 @@ env "${install_env[@]}" "$project_dir/install.sh" >/dev/null
 
 # A second successful run covers the normal idempotent-upgrade path.
 env "${install_env[@]}" "$project_dir/install.sh" >/dev/null
+
+# Python/data-only upgrades must reuse the installed ttfx and watcher instead
+# of compiling native sources again.
+reuse_env=()
+for setting in "${install_env[@]}"; do
+    [[ "$setting" == ASCII_SAVER_TTFX=* ]] || reuse_env+=("$setting")
+done
+cargo_log="$test_dir/cargo-calls"
+: >"$cargo_log"
+env "${reuse_env[@]}" TEST_CARGO_LOG="$cargo_log" \
+    "$project_dir/install.sh" >/dev/null
+[[ $(wc -l <"$cargo_log") -eq 1 ]] || fail 'normal install did not build ttfx once'
+[[ -f "$install_data/ascii-saver/.ttfx-source.sha256" ]] || \
+    fail 'ttfx source stamp missing after a built install'
+[[ -f "$install_data/ascii-saver/.watcher-source.sha256" ]] || \
+    fail 'watcher source stamp missing after install'
+reuse_output=$(env "${reuse_env[@]}" TEST_CARGO_LOG="$cargo_log" \
+    TEST_CARGO_FAIL=1 TEST_CMAKE_FAIL=1 "$project_dir/install.sh")
+[[ $(wc -l <"$cargo_log") -eq 1 ]] || fail 'unchanged ttfx source was rebuilt'
+[[ "$reuse_output" == *'reusing installed virtual environment and renderer'* ]] || \
+    fail 'installer did not report ttfx reuse'
+[[ "$reuse_output" == *'watcher source unchanged'* ]] || \
+    fail 'installer did not report native watcher reuse'
 
 # GNOME installation must never run CMake or depend on KDE Qt development
 # files. Mock only compilation, and confirm that the staged native watcher is

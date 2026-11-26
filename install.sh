@@ -36,6 +36,46 @@ started_watcher_pid=
 source "$source_dir/scripts/detect-session.sh"
 requested_backend=${ASCII_SAVER_BACKEND:-auto}
 backend=
+project_version=$(head -n 1 "$source_dir/VERSION")
+
+# Native artifacts are expensive to compile. Their source fingerprints let an
+# upgrade reuse the installed binary when only Python or data files changed.
+# Bump native_build_tag whenever native compiler/linker flags change.
+native_build_tag=1
+
+ttfx_source_fingerprint() {
+    (
+        cd -- "$source_dir/ttfx-rust"
+        {
+            printf '%s\n' Cargo.toml Cargo.lock
+            find src -type f
+            if [[ -f build.rs ]]; then
+                printf '%s\n' build.rs
+            fi
+        } | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1
+    )
+}
+
+watcher_source_fingerprint() {
+    (
+        cd -- "$source_dir"
+        {
+            printf '%s\n' "VERSION"
+            find "native/$backend" -type f
+        } | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1
+    )
+}
+
+ttfx_supports_instrumentation() {
+    local binary=$1 help_text
+    [[ -f "$binary" && -x "$binary" ]] || return 1
+    help_text=$("$binary" --help 2>&1) || return 1
+    local feature
+    for feature in '--stats-file' '--time-scale' '--duration-factor'; do
+        [[ "$help_text" == *"$feature"* ]] || return 1
+    done
+    return 0
+}
 
 select_backend() {
     detect_desktop_session
@@ -122,6 +162,28 @@ case "${ASCII_SAVER_NO_SESSION:-0}" in
     1|true|TRUE|yes|YES) manage_session=false ;;
 esac
 
+# Fingerprint the native build inputs before dependency checks so a
+# Python/data-only upgrade can reuse installed binaries without requiring a
+# compiler toolchain.
+ttfx_source_id="ttfx-${native_build_tag}:$(ttfx_source_fingerprint)"
+watcher_source_id="${backend}-watcher-${native_build_tag}:${project_version}:$(watcher_source_fingerprint)"
+reuse_ttfx=false
+reuse_watcher=false
+if [[ -d "$app_dir" && ! -L "$app_dir" ]]; then
+    if [[ -z "${ASCII_SAVER_TTFX:-}" && -x "$app_dir/venv/bin/python" && \
+          -f "$app_dir/venv/bin/ttfx" && ! -L "$app_dir/venv/bin/ttfx" && \
+          -f "$app_dir/.ttfx-source.sha256" && \
+          "$(<"$app_dir/.ttfx-source.sha256")" == "$ttfx_source_id" ]] && \
+          ttfx_supports_instrumentation "$app_dir/venv/bin/ttfx"; then
+        reuse_ttfx=true
+    fi
+    if [[ -f "$app_dir/ascii-saver-watcher" && ! -L "$app_dir/ascii-saver-watcher" && \
+          -f "$app_dir/.watcher-source.sha256" && \
+          "$(<"$app_dir/.watcher-source.sha256")" == "$watcher_source_id" ]]; then
+        reuse_watcher=true
+    fi
+fi
+
 show_dependency_help() {
     ASCII_SAVER_BACKEND="$backend" bash "$source_dir/scripts/dependency-hint.sh" >&2
 }
@@ -130,10 +192,12 @@ check_dependencies() {
     local missing=false
     local command
     local -a commands=(python3)
-    if [[ "$backend" == kde ]]; then
-        commands+=(cmake c++)
-    else
-        commands+=(cc pkg-config)
+    if ! "$reuse_watcher"; then
+        if [[ "$backend" == kde ]]; then
+            commands+=(cmake c++)
+        else
+            commands+=(cc pkg-config)
+        fi
     fi
     for command in "${commands[@]}"; do
         if ! command -v "$command" >/dev/null; then
@@ -141,7 +205,8 @@ check_dependencies() {
             missing=true
         fi
     done
-    if [[ "$backend" == gnome ]] && command -v pkg-config >/dev/null 2>&1; then
+    if [[ "$backend" == gnome ]] && ! "$reuse_watcher" && \
+        command -v pkg-config >/dev/null 2>&1; then
         if ! pkg-config --exists gio-2.0 json-glib-1.0; then
             printf 'Missing GNOME native development files: gio-2.0, json-glib-1.0.\n' >&2
             missing=true
@@ -191,10 +256,12 @@ install_system_dependencies() {
             fi
             command+=(python3 python3-pip python3-devel python3-gobject gtk4
                 vte291-gtk4 libadwaita desktop-file-utils)
-            if [[ "$backend" == kde ]]; then
-                command+=(gcc-c++ cmake qt6-qtbase-devel kf6-kidletime-devel)
-            else
-                command+=(gcc pkgconf-pkg-config glib2-devel json-glib-devel)
+            if ! "$reuse_watcher"; then
+                if [[ "$backend" == kde ]]; then
+                    command+=(gcc-c++ cmake qt6-qtbase-devel kf6-kidletime-devel)
+                else
+                    command+=(gcc pkgconf-pkg-config glib2-devel json-glib-devel)
+                fi
             fi
             ;;
         *" debian "*|*" ubuntu "*)
@@ -210,10 +277,12 @@ install_system_dependencies() {
             fi
             command+=(python3 python3-gi python3-venv gir1.2-gtk-4.0
                 gir1.2-vte-3.91 gir1.2-adw-1 desktop-file-utils)
-            if [[ "$backend" == kde ]]; then
-                command+=(build-essential cmake qt6-base-dev libkf6idletime-dev)
-            else
-                command+=(build-essential pkg-config libglib2.0-dev libjson-glib-dev)
+            if ! "$reuse_watcher"; then
+                if [[ "$backend" == kde ]]; then
+                    command+=(build-essential cmake qt6-base-dev libkf6idletime-dev)
+                else
+                    command+=(build-essential pkg-config libglib2.0-dev libjson-glib-dev)
+                fi
             fi
             ;;
         *" arch "*)
@@ -223,10 +292,12 @@ install_system_dependencies() {
                 command=(sudo pacman -S --needed)
             fi
             command+=(python python-gobject gtk4 vte4 libadwaita desktop-file-utils)
-            if [[ "$backend" == kde ]]; then
-                command+=(base-devel cmake qt6-base kidletime)
-            else
-                command+=(base-devel pkgconf glib2 json-glib)
+            if ! "$reuse_watcher"; then
+                if [[ "$backend" == kde ]]; then
+                    command+=(base-devel cmake qt6-base kidletime)
+                else
+                    command+=(base-devel pkgconf glib2 json-glib)
+                fi
             fi
             ;;
         *" opensuse "*|*" suse "*)
@@ -237,10 +308,12 @@ install_system_dependencies() {
             fi
             command+=(python3 python3-gobject typelib-1_0-Gtk-4_0
                 typelib-1_0-Vte-3_91 typelib-1_0-Adw-1 desktop-file-utils)
-            if [[ "$backend" == kde ]]; then
-                command+=(gcc-c++ cmake qt6-base-devel kf6-kidletime-devel)
-            else
-                command+=(gcc pkgconf-pkg-config glib2-devel json-glib-devel)
+            if ! "$reuse_watcher"; then
+                if [[ "$backend" == kde ]]; then
+                    command+=(gcc-c++ cmake qt6-base-devel kf6-kidletime-devel)
+                else
+                    command+=(gcc pkgconf-pkg-config glib2-devel json-glib-devel)
+                fi
             fi
             ;;
         *)
@@ -534,81 +607,102 @@ configure_watcher() {
         -DCMAKE_INSTALL_BINDIR=.
 }
 
-if [[ "$backend" == kde ]]; then
-    if ! configure_watcher; then
-        printf 'Unable to configure the Qt 6/KF6 watcher build. See CMake errors above.\n' >&2
-        exit 1
-    fi
-    if ! cmake --build "$build_dir" --parallel; then
-        printf 'Unable to build the Qt 6/KF6 watcher.\n' >&2
-        exit 1
-    fi
-    if ! cmake --install "$build_dir"; then
-        printf 'Unable to stage the Qt 6/KF6 watcher.\n' >&2
-        exit 1
-    fi
+if "$reuse_watcher"; then
+    printf 'Native %s watcher source unchanged; reusing installed binary.\n' "$backend"
+    install -m 0755 "$app_dir/ascii-saver-watcher" "$staged_app/ascii-saver-watcher"
 else
-    printf 'GNOME session: building native C/GIO Mutter IdleMonitor watcher (no Qt/KF6 required).\n'
-    # pkg-config returns compiler/linker flags, not shell fragments. These are
-    # package-defined tokens (not user input), so splitting into an array is safe.
-    read -r -a native_cflags <<< "$(pkg-config --cflags gio-2.0 json-glib-1.0)"
-    read -r -a native_libs <<< "$(pkg-config --libs gio-2.0 json-glib-1.0)"
-    if ! cc -std=gnu11 -O2 -Wall -Wextra -Werror=implicit-function-declaration \
-         -DASCII_SAVER_VERSION=\"$(head -n 1 "$source_dir/VERSION")\" \
-         "${native_cflags[@]}" "$source_dir/native/gnome/gnome_idle_watcher.c" \
-         -o "$staged_app/ascii-saver-watcher" "${native_libs[@]}"; then
-        printf 'Failed to compile the GNOME C/GIO idle watcher.\n' >&2
-        exit 1
+    if [[ "$backend" == kde ]]; then
+        if ! configure_watcher; then
+            printf 'Unable to configure the Qt 6/KF6 watcher build. See CMake errors above.\n' >&2
+            exit 1
+        fi
+        if ! cmake --build "$build_dir" --parallel; then
+            printf 'Unable to build the Qt 6/KF6 watcher.\n' >&2
+            exit 1
+        fi
+        if ! cmake --install "$build_dir"; then
+            printf 'Unable to stage the Qt 6/KF6 watcher.\n' >&2
+            exit 1
+        fi
+    else
+        printf 'GNOME session: building native C/GIO Mutter IdleMonitor watcher (no Qt/KF6 required).\n'
+        # pkg-config returns compiler/linker flags, not shell fragments. These are
+        # package-defined tokens (not user input), so splitting into an array is safe.
+        read -r -a native_cflags <<< "$(pkg-config --cflags gio-2.0 json-glib-1.0)"
+        read -r -a native_libs <<< "$(pkg-config --libs gio-2.0 json-glib-1.0)"
+        if ! cc -std=gnu11 -O2 -Wall -Wextra -Werror=implicit-function-declaration \
+             -DASCII_SAVER_VERSION=\"$project_version\" \
+             "${native_cflags[@]}" "$source_dir/native/gnome/gnome_idle_watcher.c" \
+             -o "$staged_app/ascii-saver-watcher" "${native_libs[@]}"; then
+            printf 'Failed to compile the GNOME C/GIO idle watcher.\n' >&2
+            exit 1
+        fi
+        chmod 0755 "$staged_app/ascii-saver-watcher"
     fi
-    chmod 0755 "$staged_app/ascii-saver-watcher"
 fi
+printf '%s\n' "$watcher_source_id" > "$staged_app/.watcher-source.sha256"
 
-if ! python3 -m venv --system-site-packages "$staged_app/venv"; then
-    printf 'Unable to create a Python virtual environment.\n' >&2
-    show_dependency_help
-    exit 1
-fi
-# Always install the instrumented renderer included with this release.
-# A system ttfx may not understand --stats-file, --time-scale, or --duration-factor.
-# A trusted, explicitly selected binary is allowed only after capability checks.
-ttfx_binary=${ASCII_SAVER_TTFX:-}
-if [[ -z "$ttfx_binary" ]]; then
-    if ! command -v cargo >/dev/null 2>&1; then
-        printf 'Cargo is required to build the bundled instrumented ttfx renderer.\n' >&2
-        printf 'On Arch/CachyOS, install Rust and Cargo with: sudo pacman -S rust cargo\n' >&2
+if "$reuse_ttfx"; then
+    # No Cargo invocation and no venv rebuild: the installed renderer is known
+    # to match this source tree and already supports the instrumented flags.
+    printf 'Bundled ttfx source unchanged; reusing installed virtual environment and renderer.\n'
+    cp -a -- "$app_dir/venv" "$staged_app/venv"
+    ln -sfn ttfx "$staged_app/venv/bin/tte"
+    ttfx_binary="$staged_app/venv/bin/ttfx"
+    printf '%s\n' "$ttfx_source_id" > "$staged_app/.ttfx-source.sha256"
+else
+    if ! python3 -m venv --system-site-packages "$staged_app/venv"; then
+        printf 'Unable to create a Python virtual environment.\n' >&2
+        show_dependency_help
         exit 1
     fi
-    printf 'Building bundled instrumented ttfx renderer...\n'
-    # Preserve Cargo artifacts across releases. Staged install safety is
-    # unaffected: only a verified executable is copied to the transaction.
-    cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
-    new_cache="$cache_home/ascii-saver"
-    cargo_target_dir="$new_cache/cargo-target"
-    mkdir -p "$cargo_target_dir"
-    printf 'Using persistent Rust build cache: %s\n' "$cargo_target_dir"
-    if ! CARGO_TARGET_DIR="$cargo_target_dir" cargo build \
-        --manifest-path "$source_dir/ttfx-rust/Cargo.toml" --release --locked; then
-        printf 'The bundled ttfx Rust build failed. Existing installation was not replaced.\n' >&2
+    # Always install the instrumented renderer included with this release.
+    # A system ttfx may not understand --stats-file, --time-scale, or --duration-factor.
+    # A trusted, explicitly selected binary is allowed only after capability checks.
+    ttfx_binary=${ASCII_SAVER_TTFX:-}
+    if [[ -z "$ttfx_binary" ]]; then
+        if ! command -v cargo >/dev/null 2>&1; then
+            printf 'Cargo is required to build the bundled instrumented ttfx renderer.\n' >&2
+            printf 'On Arch/CachyOS, install Rust and Cargo with: sudo pacman -S rust cargo\n' >&2
+            exit 1
+        fi
+        printf 'Building bundled instrumented ttfx renderer...\n'
+        # Preserve Cargo artifacts across releases. Staged install safety is
+        # unaffected: only a verified executable is copied to the transaction.
+        cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
+        new_cache="$cache_home/ascii-saver"
+        cargo_target_dir="$new_cache/cargo-target"
+        mkdir -p "$cargo_target_dir"
+        printf 'Using persistent Rust build cache: %s\n' "$cargo_target_dir"
+        if ! CARGO_TARGET_DIR="$cargo_target_dir" cargo build \
+            --manifest-path "$source_dir/ttfx-rust/Cargo.toml" --release --locked; then
+            printf 'The bundled ttfx Rust build failed. Existing installation was not replaced.\n' >&2
+            exit 1
+        fi
+        ttfx_binary="$cargo_target_dir/release/ttfx"
+    fi
+    if [[ ! -f "$ttfx_binary" || ! -x "$ttfx_binary" ]]; then
+        printf 'Instrumented ttfx binary is missing or not executable: %s\n' "$ttfx_binary" >&2
         exit 1
     fi
-    ttfx_binary="$cargo_target_dir/release/ttfx"
-fi
-if [[ ! -f "$ttfx_binary" || ! -x "$ttfx_binary" ]]; then
-    printf 'Instrumented ttfx binary is missing or not executable: %s\n' "$ttfx_binary" >&2
-    exit 1
-fi
-if ! ttfx_help=$("$ttfx_binary" --help 2>&1); then
-    printf 'Could not run the bundled ttfx binary for capability checking.\n' >&2
-    exit 1
-fi
-for feature in '--stats-file' '--time-scale' '--duration-factor'; do
-    if [[ "$ttfx_help" != *"$feature"* ]]; then
-        printf 'Incompatible ttfx binary: missing %s. Refusing to install.\n' "$feature" >&2
+    if ! ttfx_help=$("$ttfx_binary" --help 2>&1); then
+        printf 'Could not run the bundled ttfx binary for capability checking.\n' >&2
         exit 1
     fi
-done
-install -m 0755 "$ttfx_binary" "$staged_app/venv/bin/ttfx"
-ln -s ttfx "$staged_app/venv/bin/tte"
+    for feature in '--stats-file' '--time-scale' '--duration-factor'; do
+        if [[ "$ttfx_help" != *"$feature"* ]]; then
+            printf 'Incompatible ttfx binary: missing %s. Refusing to install.\n' "$feature" >&2
+            exit 1
+        fi
+    done
+    install -m 0755 "$ttfx_binary" "$staged_app/venv/bin/ttfx"
+    ln -s ttfx "$staged_app/venv/bin/tte"
+    # An explicitly supplied binary is not reused by later installs; its
+    # provenance is outside this source tree.
+    if [[ -z "${ASCII_SAVER_TTFX:-}" ]]; then
+        printf '%s\n' "$ttfx_source_id" > "$staged_app/.ttfx-source.sha256"
+    fi
+fi
 
 install -m 0644 "$py_src/screen_lock_backend.py" "$staged_app/screen_lock_backend.py"
 install -m 0644 "$py_src/effect_rotation.py" "$staged_app/effect_rotation.py"
