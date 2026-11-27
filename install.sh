@@ -714,6 +714,7 @@ install -m 0755 "$py_src/cli.py" "$staged_app/cli.py"
 install -m 0755 "$py_src/ctl.py" "$staged_app/ctl.py"
 install -m 0755 "$py_src/settings.py" "$staged_app/settings.py"
 # Preprocessed low-memory RGBA previews: GTK never decodes GIFs or starts Glycin.
+bash "$source_dir/scripts/lock-stream-guard.sh" "$staged_app" || true
 mkdir -p "$staged_app/effects"
 for pack in "$source_dir"/preview-packs/*.aspr; do
     [[ -f "$pack" ]] || continue
