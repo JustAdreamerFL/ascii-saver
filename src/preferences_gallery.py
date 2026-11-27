@@ -1,28 +1,20 @@
 """Effect library lifecycle and preview process management."""
 from __future__ import annotations
 import os
-import sys
-import json
 import signal
-import threading
-import subprocess
 from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gio, Gdk, Pango
+from gi.repository import Gtk, Adw, GLib, Gdk
 import ctl
-from helpers import load_config, valid_color
 from palette_engine import set_vte_palette, effect_color_arguments
-from playlist_engine import validate, DEFAULT_PLAYLISTS
+from artwork_selection import resolve_preview_artwork
 from effect_library import select_effects
-from animated_preview import AnimatedPreview, update_visible_previews
-from adwaita_ui import make_group, append_action, action_row
+from animated_preview import update_visible_previews
 from effect_preview_window import EffectPreviewWindow
-from effect_profiles import read_records, profile
-from performance_ui import PerformanceWindow
 from effect_catalog import EFFECTS
-from edit_state import EditBaseline, merge_saved_fields
+from edit_state import merge_saved_fields
 
 class GalleryControllerMixin:
 
@@ -191,6 +183,28 @@ class GalleryControllerMixin:
         if self._last_preview_effect:
             self._preview_effect(None, self._last_preview_effect)
 
+    @staticmethod
+    def _preview_monitor_id(window):
+        display = Gdk.Display.get_default()
+        surface = window.get_surface() if window is not None else None
+        if display is None or surface is None:
+            return None
+        monitor = display.get_monitor_at_surface(surface)
+        if monitor is None:
+            return None
+        return monitor.get_connector() or monitor.get_model() or None
+
+    def _preview_artwork_path(self, window):
+        config = self._preview_palette_config()
+        entries = getattr(self, "monitor_artwork_entries", {})
+        if entries:
+            config["monitor_artwork"] = {
+                name: entry.get_text().strip() for name, entry in entries.items()}
+            config["per_monitor"] = self.per_monitor.get_active()
+        return resolve_preview_artwork(
+            config, ctl.config_dir, ctl.config_dir / "logo.txt",
+            self._preview_monitor_id(window))
+
     def _preview_effect(self, _button, effect: str) -> None:
         """Play an effect in the chosen mode, independently of idle/screensaver."""
         self._last_preview_effect = effect
@@ -205,7 +219,8 @@ class GalleryControllerMixin:
             font = self.font.get_font_desc()
             self._effect_preview_window.play(
                 effect, font.to_string() if font else "Monospace 12",
-                palette_config=self._preview_palette_config())
+                palette_config=self._preview_palette_config(),
+                artwork_path=self._preview_artwork_path(self.gallery_window))
             return
         # Inline mode remains pinned outside the scrolling gallery.
         if self._effect_preview_window is not None:
@@ -216,7 +231,8 @@ class GalleryControllerMixin:
             gi.require_version("Vte", "3.91")
             from gi.repository import Vte, Gio
             binary = ctl.data_dir / "venv" / "bin" / "ttfx"
-            artwork = ctl.config_dir / "logo.txt"
+            config = self._preview_palette_config()
+            artwork = self._preview_artwork_path(self.gallery_window)
             if not binary.is_file() or not os.access(binary, os.X_OK):
                 raise FileNotFoundError(f"Missing Rust ttfx: {binary}")
             if not artwork.is_file():
@@ -227,7 +243,7 @@ class GalleryControllerMixin:
             terminal.set_halign(Gtk.Align.CENTER)
             terminal.set_size_request(640, 240)
             terminal.set_font(self.font.get_font_desc())
-            set_vte_palette(terminal, self._preview_palette_config(), Gdk)
+            set_vte_palette(terminal, config, Gdk)
             # VTE has an independent insertion cursor. Hide it before the
             # first frame, not just after the renderer finishes.
             terminal.feed(b"\x1b[?25l")
@@ -275,7 +291,7 @@ class GalleryControllerMixin:
                 working_directory=str(Path.home()),
                 argv=[str(binary), "-i", str(artwork), "--frame-rate", "30",
                       "--no-eol", "--no-restore-cursor",
-                      "--anchor-canvas", "c", *effect_color_arguments(self._preview_palette_config()), effect],
+                      "--anchor-canvas", "c", *effect_color_arguments(config), effect],
                 envv=None,
                 spawn_flags=GLib.SpawnFlags.DEFAULT,
                 child_setup=None,

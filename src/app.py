@@ -37,8 +37,9 @@ from playlist_engine import Scheduler, DEFAULT_PLAYLISTS, EFFECTS
 from effect_rotation import EffectShuffleBag
 from preview_sequence import PreviewSequence
 from effect_selection import select_effect, effect_args
-from artwork_fit import artwork_cells, choose_artwork_font_sizes
-from palette_engine import palette_color_for_round, effect_color_arguments
+from artwork_selection import resolve_artwork_path, resolve_preview_artwork
+from artwork_fit import artwork_cells, choose_artwork_font_sizes, preview_window_size
+from palette_engine import palette_color_for_round
 
 from helpers import (  # noqa: E402
     TTE_MAX_FAILURES,
@@ -109,6 +110,8 @@ class SaverWindow(Adw.ApplicationWindow):
         self.child_pid = None
         self.effect_label = "unknown"
         self.effect_started = None
+        self._preview_padding = 24
+        self._preview_fitted = False
         self.set_decorated(windowed)
         self.set_resizable(True)
         if windowed:
@@ -138,7 +141,12 @@ class SaverWindow(Adw.ApplicationWindow):
         self.cursor_catcher = None
         if windowed:
             toolbar = Adw.ToolbarView()
-            toolbar.add_top_bar(Adw.HeaderBar())
+            header = Adw.HeaderBar()
+            toolbar.add_top_bar(header)
+            self._preview_header = header
+            for setter in (self.terminal.set_margin_top, self.terminal.set_margin_bottom,
+                           self.terminal.set_margin_start, self.terminal.set_margin_end):
+                setter(self._preview_padding)
             toolbar.set_content(self.terminal)
             self.set_content(toolbar)
         else:
@@ -176,6 +184,7 @@ class SaverWindow(Adw.ApplicationWindow):
 
         if windowed:
             self.set_default_size(1000, 700)
+            self.connect("map", self._fit_preview_window)
         elif app.layer_shell:
             Gtk4LayerShell.init_for_window(self)
             Gtk4LayerShell.set_namespace(self, "ascii-saver")
@@ -216,6 +225,11 @@ class SaverWindow(Adw.ApplicationWindow):
         # queued per-window timers drift across synchronization rounds.
         if not defer_start:
             GLib.timeout_add(350, self._start)
+        if windowed:
+            # Measure the realized VTE cells and header before the first map,
+            # so present() opens at the artwork's actual size rather than
+            # resizing from a placeholder.
+            self._fit_preview_window()
         GLib.idle_add(self._arm)
 
     def _on_pointer_enter(self, *_args) -> None:
@@ -287,19 +301,42 @@ class SaverWindow(Adw.ApplicationWindow):
         self.app.quit_saver()
         return False
 
+    def _fit_preview_window(self, *_args) -> None:
+        """Size the decorated preview so the artwork is never clipped."""
+        if not self.windowed or self._preview_fitted:
+            return
+        if not self.get_realized():
+            self.realize()
+        try:
+            cells = artwork_cells(self._artwork_path().read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            return
+        header_height = self._preview_header.measure(
+            Gtk.Orientation.VERTICAL, -1).natural
+        size = preview_window_size(
+            cells,
+            (self.terminal.get_char_width(), self.terminal.get_char_height()),
+            self._preview_padding,
+            header_height,
+        )
+        if size is None:
+            return
+        self._preview_fitted = True
+        self.set_default_size(*size)
+        self.set_size_request(*size)
+
     def _artwork_path(self) -> Path:
         artwork = CONFIG_DIR / "logo.txt"
         if not artwork.is_file():
             packaged = os.environ.get("ASCII_SAVER_DEFAULT_ARTWORK")
             if packaged:
                 artwork = Path(packaged)
-        selected = self.app.config.get("monitor_artwork", {}).get(self.monitor_id)
-        if self.app.config.get("per_monitor_visuals") and isinstance(selected, str):
-            # Do not allow custom artwork paths to escape the user's config dir.
-            candidate = (CONFIG_DIR / selected).resolve()
-            if candidate.is_relative_to(CONFIG_DIR.resolve()) and candidate.is_file():
-                artwork = candidate
-        return artwork
+        if self.monitor is None:
+            # The windowed preview is one renderer without a display in its
+            # constructor, but it must still show the saved per-display choice
+            # instead of silently reverting to logo.txt.
+            return resolve_preview_artwork(self.app.config, CONFIG_DIR, artwork)
+        return resolve_artwork_path(self.app.config, self.monitor_id, CONFIG_DIR, artwork)
 
     def _auto_fit_monitor_artwork(self) -> None:
         """Fit the actual artwork, never using a previous effect's font size.

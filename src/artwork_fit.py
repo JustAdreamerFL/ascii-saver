@@ -22,6 +22,23 @@ def fit_ratio(art_columns: int, art_rows: int, columns: int, rows: int) -> float
     return min(1.0, ratio_w, ratio_h)
 
 
+def preview_window_size(art_cells: tuple[int, int],
+                        char_size: tuple[int, int],
+                        padding: int, header_height: int = 0):
+    """Outer preview size that shows the whole artwork plus padding.
+
+    ``char_size`` is the rendered VTE cell size. The result includes the
+    header bar because Gtk.Window sizes count window chrome. Return ``None``
+    until both the artwork and the terminal font have been measured.
+    """
+    columns, rows = art_cells
+    char_width, char_height = char_size
+    if columns <= 0 or rows <= 0 or char_width <= 0 or char_height <= 0:
+        return None
+    return (columns * char_width + 2 * padding,
+            rows * char_height + 2 * padding + max(0, header_height))
+
+
 def suggested_point_size(size_pt: float, logo_cells: tuple[int, int],
                          terminal_cells: tuple[int, int], minimum_pt: float = 7.0) -> float:
     """Round down to a safe point size, leaving a little room for VTE padding."""

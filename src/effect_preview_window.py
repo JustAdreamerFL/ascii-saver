@@ -16,6 +16,8 @@ from gi.repository import Gtk, GLib, Gio, Pango, Adw, Gdk
 from window_shortcuts import install_close_shortcuts
 
 import ctl
+from artwork_fit import artwork_cells, preview_window_size
+from artwork_selection import resolve_preview_artwork
 from helpers import load_config
 from palette_engine import set_vte_palette, effect_color_arguments
 
@@ -31,6 +33,9 @@ class EffectPreviewWindow(Adw.Window):
         self._generation = 0
         self._terminal = None
         self._last_play = None
+        self._current_artwork = None
+        self._preview_padding = 24
+        self._preview_fitted = False
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         for setter in (root.set_margin_top, root.set_margin_bottom,
@@ -52,6 +57,7 @@ class EffectPreviewWindow(Adw.Window):
         header = Adw.HeaderBar()
         header.set_title_widget(self.title_label)
         header.pack_end(replay)
+        self._preview_header = header
         toolbar = Adw.ToolbarView()
         toolbar.add_top_bar(header)
         toolbar.set_content(root)
@@ -78,23 +84,51 @@ class EffectPreviewWindow(Adw.Window):
         self._stop()
         return False  # Destroy the window, no hidden PTY/renderer retained.
 
+    def _fit_preview_window(self) -> None:
+        """Size the window to the whole artwork plus terminal padding."""
+        if (self._preview_fitted or self._terminal is None
+                or self._current_artwork is None):
+            return
+        if not self.get_realized():
+            self.realize()
+        try:
+            cells = artwork_cells(self._current_artwork.read_text(encoding='utf-8'))
+        except (OSError, UnicodeError, ValueError):
+            return
+        header_height = self._preview_header.measure(
+            Gtk.Orientation.VERTICAL, -1).natural
+        size = preview_window_size(
+            cells,
+            (self._terminal.get_char_width(), self._terminal.get_char_height()),
+            self._preview_padding,
+            header_height,
+        )
+        if size is None:
+            return
+        self._preview_fitted = True
+        self.set_default_size(*size)
+        self.set_size_request(*size)
+
     def _replay(self, _button=None):
         if self._last_play is not None:
-            effect, font_name, palette_config = self._last_play
-            self.play(effect, font_name, palette_config)
+            effect, font_name, palette_config, artwork = self._last_play
+            self.play(effect, font_name, palette_config, artwork)
 
     def play(self, effect: str, font_name: str = 'Monospace 12',
-             palette_config: dict | None = None):
+             palette_config: dict | None = None, artwork_path=None):
         self._stop()
-        self._last_play = (effect, font_name, palette_config)
+        self._last_play = (effect, font_name, palette_config, artwork_path)
         self.replay_button.set_sensitive(True)
         self.title_label.set_text(effect)
-        self.present()
         try:
             gi.require_version('Vte', '3.91')
             from gi.repository import Vte
             binary = ctl.data_dir / 'venv' / 'bin' / 'ttfx'
-            artwork = ctl.config_dir / 'logo.txt'
+            config = palette_config if palette_config is not None else load_config(ctl.config_file)
+            # Match the renderer: a saved per-display artwork overrides the
+            # default logo even when per-display palettes are disabled.
+            artwork = Path(artwork_path) if artwork_path is not None else resolve_preview_artwork(
+                config, ctl.config_dir, ctl.config_dir / 'logo.txt')
             if not (binary.is_file() and os.access(binary, os.X_OK)):
                 raise FileNotFoundError(f'Rust renderer unavailable: {binary}')
             if not artwork.is_file():
@@ -103,11 +137,16 @@ class EffectPreviewWindow(Adw.Window):
             terminal.set_hexpand(True)
             terminal.set_vexpand(True)
             terminal.set_font(Pango.FontDescription.from_string(font_name))
-            config = palette_config if palette_config is not None else load_config(ctl.config_file)
+            for setter in (terminal.set_margin_top, terminal.set_margin_bottom,
+                           terminal.set_margin_start, terminal.set_margin_end):
+                setter(self._preview_padding)
             set_vte_palette(terminal, config, Gdk)
             terminal.feed(b"\x1b[?25l")
+            self._current_artwork = artwork
             self._terminal = terminal
             self.terminal_area.append(terminal)
+            self._fit_preview_window()
+            self.present()
             generation = self._generation
             cancellable = Gio.Cancellable()
             self._cancellable = cancellable
@@ -145,3 +184,4 @@ class EffectPreviewWindow(Adw.Window):
         except (OSError, ValueError, GLib.Error) as exc:
             self._stop()
             self.title_label.set_text(f'Could not preview {effect}: {exc}')
+            self.present()

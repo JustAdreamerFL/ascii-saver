@@ -188,7 +188,8 @@ class UXContracts(unittest.TestCase):
         ui=src('app.py')
         self.assertIn('class SaverWindow(Adw.ApplicationWindow)',ui)
         self.assertIn('self.set_title("ASCII Saver · Preview")',ui)
-        self.assertIn('toolbar.add_top_bar(Adw.HeaderBar())',ui)
+        self.assertIn('header = Adw.HeaderBar()',ui)
+        self.assertIn('toolbar.add_top_bar(header)',ui)
         self.assertIn('ctrl and name in ("w", "q")',ui)
         self.assertIn('not isinstance(_args[0], Gtk.EventControllerKey)',ui)
 

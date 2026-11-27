@@ -106,7 +106,8 @@ class PaletteRendererContractTests(unittest.TestCase):
     def test_library_previews_use_current_swatches(self):
         code = (SRC / 'preferences_gallery.py').read_text()
         self.assertGreaterEqual(code.count('self._preview_palette_config()'), 2)
-        self.assertIn('set_vte_palette(terminal, self._preview_palette_config(), Gdk)', code)
+        self.assertIn('config = self._preview_palette_config()', code)
+        self.assertIn('set_vte_palette(terminal, config, Gdk)', code)
         self.assertIn('palette_config=self._preview_palette_config()', code)
         code = (SRC / 'effect_preview_window.py').read_text()
         self.assertIn('set_vte_palette(terminal, config, Gdk)', code)

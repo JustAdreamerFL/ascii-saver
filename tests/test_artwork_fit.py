@@ -1,6 +1,7 @@
 from _bootstrap import SRC, read_source  # noqa: F401
 import unittest
-from artwork_fit import artwork_cells, fit_ratio, suggested_point_size
+from artwork_fit import (artwork_cells, fit_ratio, preview_window_size,
+                         suggested_point_size)
 
 
 class ArtworkFitTests(unittest.TestCase):
@@ -23,6 +24,16 @@ class ArtworkFitTests(unittest.TestCase):
 
     def test_minimum_font_size(self):
         self.assertEqual(suggested_point_size(18, (999, 100), (20, 10)), 7.0)
+
+    def test_preview_window_fits_artwork_and_padding(self):
+        self.assertEqual(
+            preview_window_size((46, 21), (14, 34), padding=24, header_height=46),
+            (46 * 14 + 48, 21 * 34 + 48 + 46),
+        )
+
+    def test_preview_window_requires_measured_terminal(self):
+        self.assertIsNone(preview_window_size((46, 21), (0, 0), padding=24))
+        self.assertIsNone(preview_window_size((0, 0), (14, 34), padding=24))
 
 
 if __name__ == '__main__':

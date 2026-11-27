@@ -51,9 +51,9 @@ class PreviewUsabilityTests(unittest.TestCase):
                     and node.name == 'play')
         replay_source = ast.get_source_segment(source('effect_preview_window.py'), replay)
         play_source = ast.get_source_segment(source('effect_preview_window.py'), play)
-        self.assertIn('effect, font_name, palette_config = self._last_play', replay_source)
-        self.assertIn('self.play(effect, font_name, palette_config)', replay_source)
-        self.assertIn('self._last_play = (effect, font_name, palette_config)', play_source)
+        self.assertIn('effect, font_name, palette_config, artwork = self._last_play', replay_source)
+        self.assertIn('self.play(effect, font_name, palette_config, artwork)', replay_source)
+        self.assertIn('self._last_play = (effect, font_name, palette_config, artwork_path)', play_source)
         self.assertIn('self.replay_button.set_sensitive(True)', play_source)
         self.assertIn('replay.connect(\'clicked\', self._replay)', source('effect_preview_window.py'))
 
