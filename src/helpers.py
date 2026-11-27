@@ -83,6 +83,29 @@ def valid_color(value: object) -> bool:
     return len(digits) == 6 and all(char in "0123456789abcdefABCDEF" for char in digits)
 
 
+def preview_chrome_colors(config: Mapping) -> tuple[str, str]:
+    """Return CSS background and readable header text for preview chrome.
+
+    The preview titlebar deliberately matches the configured ttfx background
+    instead of a fixed gray, while its foreground follows that color so
+    libadwaita title buttons remain visible under either GTK theme.
+    """
+    raw = config.get("background", "#000000")
+    text = raw.strip() if isinstance(raw, str) else ""
+    digits = text[1:] if text.startswith("#") else text
+    if len(digits) != 6 or not all(char in "0123456789abcdefABCDEF" for char in digits):
+        digits = "000000"
+    background = "#" + digits.upper()
+
+    def linear(channel: int) -> float:
+        value = channel / 255
+        return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
+    red, green, blue = (linear(int(digits[index:index + 2], 16)) for index in (0, 2, 4))
+    luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    return background, "#111111" if luminance > 0.179 else "#F2F2F2"
+
+
 def _apply_config(config: dict, loaded: dict, origin: Path) -> dict:
     for key in ("respect_inhibitors", "ignore_fullscreen"):
         if key in loaded and isinstance(loaded[key], bool):

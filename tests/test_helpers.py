@@ -296,6 +296,26 @@ class EditorArgvTests(unittest.TestCase):
         self.assertEqual(helpers.editor_argv("   "), [])
 
 
+class PreviewChromeColorTests(unittest.TestCase):
+    def test_black_background_uses_light_header_text(self):
+        self.assertEqual(
+            helpers.preview_chrome_colors({"background": "#000000"}),
+            ("#000000", "#F2F2F2"),
+        )
+
+    def test_white_background_uses_dark_header_text(self):
+        self.assertEqual(
+            helpers.preview_chrome_colors({"background": "ffffff"}),
+            ("#FFFFFF", "#111111"),
+        )
+
+    def test_invalid_background_falls_back_to_black(self):
+        self.assertEqual(
+            helpers.preview_chrome_colors({"background": "black"}),
+            ("#000000", "#F2F2F2"),
+        )
+
+
 class VersionTests(unittest.TestCase):
     def test_reads_version_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

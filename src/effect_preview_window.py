@@ -18,7 +18,7 @@ from window_shortcuts import install_close_shortcuts
 import ctl
 from artwork_fit import artwork_cells, preview_window_size
 from artwork_selection import resolve_preview_artwork
-from helpers import load_config
+from helpers import load_config, preview_chrome_colors
 from palette_engine import set_vte_palette, effect_color_arguments
 
 
@@ -36,6 +36,7 @@ class EffectPreviewWindow(Adw.Window):
         self._current_artwork = None
         self._preview_padding = 32
         self._preview_fitted = False
+        self._style_provider = None
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         # Native header only: the titlebar already supplies a Close button.
@@ -57,6 +58,7 @@ class EffectPreviewWindow(Adw.Window):
         header.set_title_widget(self.title_label)
         close = Gtk.Button(icon_name='window-close-symbolic')
         close.set_tooltip_text('Close preview')
+        close.add_css_class('flat')
         close.connect('clicked', lambda *_args: self.close())
         header.pack_end(close)
         header.pack_end(replay)
@@ -65,7 +67,36 @@ class EffectPreviewWindow(Adw.Window):
         toolbar.add_top_bar(header)
         toolbar.set_content(root)
         self.set_content(toolbar)
+        self._install_preview_styles()
         self.connect('close-request', self._close_requested)
+
+    def _install_preview_styles(self):
+        """Match the native headerbar to the configured ttfx background."""
+        background, foreground = preview_chrome_colors(load_config(ctl.config_file))
+        self.add_css_class('ascii-preview')
+        provider = Gtk.CssProvider()
+        provider.load_from_data(f"""
+        window.ascii-preview {{ background: {background}; }}
+        window.ascii-preview headerbar {{
+            background: {background}; color: {foreground};
+            box-shadow: none; border: none;
+        }}
+        window.ascii-preview headerbar button {{
+            color: {foreground};
+            background-color: alpha({foreground}, 0.10);
+        }}
+        window.ascii-preview headerbar button.flat {{
+            background-color: transparent;
+        }}
+        window.ascii-preview headerbar button:hover {{
+            background-color: alpha({foreground}, 0.18);
+        }}
+        """.encode())
+        display = self.get_display()
+        if display is not None:
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            self._style_provider = provider
 
     def _stop(self):
         self._generation += 1
@@ -85,6 +116,11 @@ class EffectPreviewWindow(Adw.Window):
 
     def _close_requested(self, *_args):
         self._stop()
+        if self._style_provider is not None:
+            display = self.get_display()
+            if display is not None:
+                Gtk.StyleContext.remove_provider_for_display(display, self._style_provider)
+            self._style_provider = None
         return False  # Destroy the window, no hidden PTY/renderer retained.
 
     def _fit_preview_window(self) -> None:

@@ -46,6 +46,7 @@ from helpers import (  # noqa: E402
     TTE_SUCCESS_RESTART_MS,
     load_config,
     pid_file_path,
+    preview_chrome_colors,
     read_version,
     runtime_dir,
     tte_exit_ok,
@@ -149,6 +150,7 @@ class SaverWindow(Adw.ApplicationWindow):
             header.set_title_widget(title)
             close = Gtk.Button(icon_name="window-close-symbolic")
             close.set_tooltip_text("Close preview")
+            close.add_css_class("flat")
             close.connect("clicked", lambda *_args: self.close())
             header.pack_end(close)
             toolbar.add_top_bar(header)
@@ -714,12 +716,14 @@ class SaverApplication(Gtk.Application):
             display is not None and Gtk4LayerShell is not None and Gtk4LayerShell.is_supported()
         )
         css = Gtk.CssProvider()
-        # The window is black even under a light GTK theme. Style the window
-        # header explicitly so the title and close button remain visible.
+        background, foreground = preview_chrome_colors(self.config)
+        # Keep libadwaita's header so its title buttons keep native styling,
+        # but paint it with the exact background configured for ttfx.
         css.load_from_data(
-            b"window, vte-terminal { background: #000; padding: 0; margin: 0; }"
-            b"headerbar { background: #1f1f1f; color: #f2f2f2; }"
-            b"headerbar button { color: #f2f2f2; }"
+            f"window, vte-terminal {{ background: {background}; padding: 0; margin: 0; }}"
+            f"headerbar {{ background: {background}; color: {foreground};"
+            f" box-shadow: none; border: none; }}"
+            f"headerbar button {{ color: {foreground}; }}".encode()
         )
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
