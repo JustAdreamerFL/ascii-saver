@@ -46,6 +46,7 @@ class EffectPreviewWindow(Adw.Window):
         replay = Gtk.Button(label='Replay')
         replay.set_tooltip_text('Run the same effect again')
         replay.set_sensitive(False)
+        replay.add_css_class('preview-action')
         replay.connect('clicked', self._replay)
         self.replay_button = replay
 
@@ -53,14 +54,7 @@ class EffectPreviewWindow(Adw.Window):
         self.terminal_area.set_vexpand(True)
         root.append(self.terminal_area)
         header = Adw.HeaderBar()
-        header.set_show_start_title_buttons(False)
-        header.set_show_end_title_buttons(False)
         header.set_title_widget(self.title_label)
-        close = Gtk.Button(icon_name='window-close-symbolic')
-        close.set_tooltip_text('Close preview')
-        close.add_css_class('flat')
-        close.connect('clicked', lambda *_args: self.close())
-        header.pack_end(close)
         header.pack_end(replay)
         self._preview_header = header
         toolbar = Adw.ToolbarView()
@@ -83,12 +77,12 @@ class EffectPreviewWindow(Adw.Window):
         }}
         window.ascii-preview headerbar button {{
             color: {foreground};
+        }}
+        window.ascii-preview headerbar .preview-action {{
+            color: {foreground};
             background-color: alpha({foreground}, 0.10);
         }}
-        window.ascii-preview headerbar button.flat {{
-            background-color: transparent;
-        }}
-        window.ascii-preview headerbar button:hover {{
+        window.ascii-preview headerbar .preview-action:hover {{
             background-color: alpha({foreground}, 0.18);
         }}
         """.encode())

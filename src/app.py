@@ -143,16 +143,9 @@ class SaverWindow(Adw.ApplicationWindow):
         if windowed:
             toolbar = Adw.ToolbarView()
             header = Adw.HeaderBar()
-            header.set_show_start_title_buttons(False)
-            header.set_show_end_title_buttons(False)
             title = Gtk.Label(label="ASCII Saver · Preview")
             title.set_ellipsize(Pango.EllipsizeMode.END)
             header.set_title_widget(title)
-            close = Gtk.Button(icon_name="window-close-symbolic")
-            close.set_tooltip_text("Close preview")
-            close.add_css_class("flat")
-            close.connect("clicked", lambda *_args: self.close())
-            header.pack_end(close)
             toolbar.add_top_bar(header)
             self._preview_header = header
             for setter in (self.terminal.set_margin_top, self.terminal.set_margin_bottom,

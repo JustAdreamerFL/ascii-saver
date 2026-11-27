@@ -122,14 +122,15 @@ class ArtworkSelectionTests(unittest.TestCase):
         self.assertIn("self._preview_header.measure(", body)
         self.assertIn('self.connect("map", self._fit_preview_window)', source)
         self.assertIn("self._preview_padding = 32", source)
-        self.assertIn("window-close-symbolic", source)
+        self.assertNotIn("set_show_end_title_buttons(False)", source)
         self.assertIn("preview_chrome_colors(self.config)", source)
         effect = (SRC / "effect_preview_window.py").read_text()
         self.assertIn("preview_window_size(", effect)
         self.assertIn("self._preview_header.measure(", effect)
         self.assertIn("self._fit_preview_window()", effect)
         self.assertIn("self._preview_padding = 32", effect)
-        self.assertIn("window-close-symbolic", effect)
+        self.assertNotIn("set_show_end_title_buttons(False)", effect)
+        self.assertIn("preview-action", effect)
         self.assertIn("window.ascii-preview headerbar {", effect)
 
 
