@@ -19,6 +19,7 @@ from monitor_labels import playback_title, connected_displays
 from adwaita_ui import make_group, action_row, append_action, compact_status_labels, set_status_labels
 from app_menu import new_main_menu_button
 from application_actions import ApplicationActionsMixin
+from build_channel import development_build
 
 from preferences_state import PreferenceStateMixin
 from preferences_gallery import GalleryControllerMixin
@@ -35,8 +36,16 @@ APP_ID = "com.github.justadreamerfl.asciisaver"
 
 class SettingsWindow(PreferenceStateMixin, GalleryControllerMixin, GalleryViewMixin, DisplayControllerMixin, PreferenceActionsMixin, PreferenceControlsMixin, PageBuilderMixin, ShellBuilderMixin, Adw.ApplicationWindow):
     def __init__(self, application: Gtk.Application):
-        super().__init__(application=application, title="ASCII Saver · Preferences")
+        development = development_build()
+        super().__init__(
+            application=application,
+            title="ASCII Saver (Development) · Preferences" if development
+            else "ASCII Saver · Preferences",
+        )
         self._make_shell()
+        if development:
+            # libadwaita's standard development-build header treatment.
+            self.add_css_class("devel")
         install_close_shortcuts(self, Gtk, Gdk)
         self._make_common_widgets()
         self._make_gallery_cards()

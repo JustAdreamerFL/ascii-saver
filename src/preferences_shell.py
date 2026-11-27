@@ -7,6 +7,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, GLib, Gdk
 import ctl
 from adwaita_ui import SettingsPage
+from build_channel import development_build
 from animated_preview import AnimatedPreview
 from effect_catalog import EFFECTS
 from pathlib import Path
@@ -136,7 +137,9 @@ class ShellBuilderMixin:
         self.nav_layout.append(self.sections)
         self.sections.set_hexpand(True)
         self.navigation_list.select_row(self.navigation_rows[0])
-        self.header_title = Gtk.Label(label="Preferences", css_classes=["title"])
+        self.header_title = Gtk.Label(
+            label="ASCII Saver (Development)" if development_build() else "Preferences",
+            css_classes=["title"])
         self.header_stack = Gtk.Stack()
         self.header_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.header_stack.set_transition_duration(220)

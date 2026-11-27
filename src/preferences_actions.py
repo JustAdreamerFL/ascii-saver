@@ -99,6 +99,29 @@ class PreferenceActionsMixin:
         self._diagnostics_window = None
         return False
 
+    def _resolve_watcher_conflicts(self, button=None) -> None:
+        """Stop a foreign watcher and verify this installation's watcher starts."""
+        if button is not None:
+            button.set_sensitive(False)
+
+        def worker():
+            try:
+                ok, message = ctl.resolve_watcher_conflicts()
+            except (OSError, subprocess.SubprocessError) as error:
+                ok, message = False, f"Could not resolve installation conflict: {error}"
+
+            def finished():
+                if button is not None:
+                    button.set_sensitive(True)
+                self._set_notice(message, error=not ok)
+                self._refresh_watcher_control()
+                self._refresh_watcher_repair_status()
+                return GLib.SOURCE_REMOVE
+
+            GLib.idle_add(finished)
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def _on_command(self, _button: Gtk.Button, command: str) -> None:
         if command == "edit":
             self._edit_default_artwork(_button)

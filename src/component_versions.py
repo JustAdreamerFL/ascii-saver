@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 
 from build_info import BUILD_VERSION
+from build_channel import channel_label
 
 
 def _xdg(var: str, fallback: str) -> Path:
@@ -103,6 +104,7 @@ def collect_versions(app_dir: Path | None = None) -> dict[str, str]:
     engine = _engine_path(app_dir)
     return {
         'ui': BUILD_VERSION,
+        'channel': channel_label(),
         'installed': package_version,
         'ui_status': ('Current' if BUILD_VERSION == package_version else
                       'Restart the GUI to load the installed release' if package_version != 'Not installed' else
@@ -118,6 +120,7 @@ def collect_versions(app_dir: Path | None = None) -> dict[str, str]:
 def troubleshooting_report(versions: dict[str, str]) -> str:
     lines = ['ASCII Saver components']
     labels = {'ui': 'Running GUI', 'installed': 'Installed application', 'ui_status': 'GUI status',
+              'channel': 'Build channel',
               'renderer': 'Rust animation engine', 'watcher': 'Native idle watcher',
               'backend': 'Watcher integration', 'running': 'Watcher status',
               'session': 'Desktop session'}

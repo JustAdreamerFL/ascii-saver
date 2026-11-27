@@ -62,6 +62,15 @@ Package changes should also validate desktop/AppStream metadata and follow
   and uninstall.
 - Package launchers must resolve `/usr/bin/ascii-saver`, the matching watcher,
   and `ttfx` through the documented `ASCII_SAVER_*` environment variables.
+- Source/user-local builds are ordinary builds unless `install-dev.sh` marked
+  the installed tree (`.development-build`). Only marked builds use the
+  libadwaita `devel` window class, the development About/diagnostics channel
+  and Tools → Development. Diagnostics still offers watcher-conflict repair in
+  any build.
+- The idle watcher lock is per user, not per installation. The repair path
+  must never delete a live foreign PID file, and a development/source build
+  must hide a distro package's `/etc/xdg/autostart` entry so the next login
+  cannot start a competing watcher.
 - Do not commit `dist/`, `build/`, package artifacts, `.package-ttfx`,
   `__pycache__`, or package-manager caches.
 

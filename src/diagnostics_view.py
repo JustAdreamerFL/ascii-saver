@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+import subprocess
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -77,6 +78,7 @@ class DiagnosticsWindow(Adw.Window):
         self._version_rows = {}
         for key, title, subtitle in (
             ("ui", "Application", "Running graphical interface"),
+            ("channel", "Build channel", "Development source build or release package"),
             ("installed", "Installed release", "Files currently installed on disk"),
             ("ui_status", "GUI status", "Whether the running interface matches the installed release"),
             ("renderer", "Animation engine", "Bundled Rust ttfx renderer"),
@@ -170,4 +172,48 @@ class DiagnosticsWindow(Adw.Window):
                 row.add_prefix(icon)
                 group.add(row)
             self.rows.append(group)
+        self._append_conflict_repair()
+        return GLib.SOURCE_REMOVE
+
+    def _append_conflict_repair(self):
+        if self._closed:
+            return
+        try:
+            conflicts = ctl.watcher_conflicts()
+        except OSError:
+            return
+        if not conflicts:
+            return
+        group = Adw.PreferencesGroup(
+            title="Resolve installation conflict",
+            description="Another ASCII Saver installation shares this user's idle-watcher lock. "
+                        "Stop it and make this build authoritative.")
+        row = Adw.ActionRow(title="Conflicting idle watcher",
+                            subtitle="; ".join(conflicts)[:240])
+        resolve = Gtk.Button(label="Resolve")
+        resolve.add_css_class("suggested-action")
+        resolve.connect("clicked", self._repair_conflicts)
+        row.add_suffix(resolve)
+        row.set_activatable_widget(resolve)
+        group.add(row)
+        self.rows.append(group)
+
+    def _repair_conflicts(self, button):
+        button.set_sensitive(False)
+        self.summary.set_text("Resolving installation conflict…")
+
+        def worker():
+            try:
+                ok, message = ctl.resolve_watcher_conflicts()
+            except (OSError, subprocess.SubprocessError) as error:
+                ok, message = False, f"Could not resolve installation conflict: {error}"
+            GLib.idle_add(self._repair_finished, ok, message)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _repair_finished(self, ok, message):
+        if self._closed:
+            return GLib.SOURCE_REMOVE
+        self.summary.set_text(("Resolved: " if ok else "Repair failed: ") + message)
+        GLib.timeout_add(1500, lambda: (self._run(), GLib.SOURCE_REMOVE)[1])
         return GLib.SOURCE_REMOVE

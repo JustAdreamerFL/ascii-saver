@@ -36,6 +36,13 @@ native package-manager command and asks before invoking it with `sudo`. Pass
 `--no-install-deps` to keep dependency installation fully manual. See
 [Distribution support](DISTRIBUTIONS.md) for exact package names.
 
+A normal `./install.sh` build is not marked as development and uses the regular
+application header. Run `./install-dev.sh` to install a marked development
+build with libadwaita devel stripes, the development About/diagnostics channel
+and **Preferences → Tools → Development**. Re-running `./install.sh` replaces
+it with a normal build. In any build, Diagnostics offers **Resolve** when a
+live watcher conflict with another installation is detected.
+
 ## Recommended online install
 
 ```sh
@@ -86,8 +93,12 @@ This route is useful for development or for reviewing the complete source:
 git clone https://github.com/JustAdreamerFL/ascii-saver.git
 cd ascii-saver
 ./scripts/dependency-hint.sh
-./install.sh
+./install.sh          # normal source install
 ```
+
+Use `./install-dev.sh` instead of `./install.sh` when developing ASCII Saver
+itself. It performs the same install and then marks the installed tree as a
+development build.
 
 The dependency helper only previews the package-manager command. If anything
 is missing, `./install.sh` shows the same command and offers to run it.

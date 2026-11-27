@@ -6,6 +6,11 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 
 
 ## [Unreleased]
+- Add an explicit `install-dev.sh`; normal source installs remain
+  non-development builds. Only marked development builds use the libadwaita
+  devel header, development About/diagnostics channel and Tools → Development.
+- Detect and repair idle-watcher conflicts caused by mixed distribution and
+  source installations, including suppressing a competing packaged autostart.
 - Add Riff-style padlock buttons beside every slider and spin button in
   Preferences. Each control starts locked, so scrolling the pages cannot
   change it; click its padlock to edit that control while switches, actions

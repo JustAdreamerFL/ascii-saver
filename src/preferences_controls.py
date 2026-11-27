@@ -232,6 +232,20 @@ class PreferenceControlsMixin:
         finally:
             self._loading_preferences = was_loading
         self.watcher.set_subtitle(self._watcher_status_text(active, detail))
+        self._refresh_watcher_repair_status()
+
+    def _refresh_watcher_repair_status(self) -> None:
+        row = getattr(self, "watcher_repair_row", None)
+        if row is None:
+            return
+        try:
+            conflicts = ctl.watcher_conflicts()
+        except OSError:
+            conflicts = []
+        if conflicts:
+            row.set_subtitle("Conflict: " + "; ".join(conflicts)[:180])
+        else:
+            row.set_subtitle("No conflicting installation detected; this build is authoritative.")
 
     def _toggle_watcher(self, row, _pspec) -> None:
         if getattr(self, "_loading_preferences", False) or self._watcher_busy:

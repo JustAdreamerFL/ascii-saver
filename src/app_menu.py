@@ -11,6 +11,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, Gio, Pango, Gdk
 
 from build_info import BUILD_VERSION
+from build_channel import development_build
 from component_versions import collect_versions, troubleshooting_report
 
 
@@ -96,20 +97,26 @@ def show_components(parent):
 
 def show_about(parent):
     versions = collect_versions()
+    development = development_build()
+    application_name = 'ASCII Saver (Development)' if development else 'ASCII Saver'
+    version = f'{BUILD_VERSION} (development)' if development else BUILD_VERSION
+    comments = 'Terminal-effect screensaver for GNOME and KDE Plasma.'
+    if development:
+        comments += ' Development build from a source installation.'
     if hasattr(Adw, 'AboutDialog'):
         dialog = Adw.AboutDialog()
-        dialog.set_application_name('ASCII Saver')
+        dialog.set_application_name(application_name)
         dialog.set_application_icon('com.github.justadreamerfl.asciisaver')
-        dialog.set_version(BUILD_VERSION)
-        dialog.set_comments('Terminal-effect screensaver for GNOME and KDE Plasma.')
+        dialog.set_version(version)
+        dialog.set_comments(comments)
         dialog.set_debug_info(troubleshooting_report(versions))
         dialog.set_debug_info_filename('ascii-saver-components.txt')
         dialog.present(parent)
         return dialog
     dialog = Gtk.AboutDialog(transient_for=parent, modal=True)
-    dialog.set_program_name('ASCII Saver')
-    dialog.set_version(BUILD_VERSION)
-    dialog.set_comments('Terminal-effect screensaver for GNOME and KDE Plasma.\n\n' + troubleshooting_report(versions))
+    dialog.set_program_name(application_name)
+    dialog.set_version(version)
+    dialog.set_comments(comments + '\n\n' + troubleshooting_report(versions))
     dialog.present()
     return dialog
 

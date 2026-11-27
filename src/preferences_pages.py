@@ -8,6 +8,7 @@ from gi.repository import Gtk, Adw, GLib, Gdk, Pango
 import ctl
 from adwaita_ui import (SettingsPage, make_group, make_lockable_group, action_row,
                         adaptive_action_row, AdaptiveControlRow, adaptive_append_action)
+from build_channel import development_build
 from animated_preview import AnimatedPreview
 from effect_catalog import EFFECTS
 from preferences_defaults import NUMERIC_DEFAULTS, default_for, install_numeric_reset
@@ -180,6 +181,18 @@ class PageBuilderMixin:
         ):
             adaptive_append_action(tools_group, label, action, callback)
         tools.append(tools_group)
+        if development_build():
+            development_group = make_group(
+                "Development",
+                "Source installation; it cannot share one idle-watcher lock with a release package.")
+            self.watcher_repair_row, self.watcher_repair_button = adaptive_append_action(
+                development_group,
+                "Installation conflicts",
+                "Resolve",
+                self._resolve_watcher_conflicts,
+                "Stop another installation's watcher and make this build authoritative.",
+            )
+            tools.append(development_group)
 
     def _make_raw_playlist(self):
         """Keep the legacy buffer as the single source of saved playlist JSON.

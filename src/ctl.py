@@ -153,6 +153,42 @@ def service_enabled() -> bool:
     return completed.stdout.strip() in ("enabled", "enabled-runtime")
 
 
+def watcher_service_error() -> str:
+    """Last service error for diagnosing a watcher that exits immediately."""
+    try:
+        completed = subprocess.run(
+            ["journalctl", "--user", "-u", service, "-n", "1", "--no-pager", "-o", "cat"],
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=2,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    lines = (completed.stdout or completed.stderr).strip().splitlines()
+    return lines[-1][:200] if lines else ""
+
+
+def wait_for_current_watcher(timeout: float = 3.0) -> bool:
+    """Wait until a PID file proves this installation's watcher is running."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if current_watcher_pid() is not None:
+            return True
+        time.sleep(0.05)
+    return current_watcher_pid() is not None
+
+
+def wait_for_active_service(timeout: float = 3.0) -> bool:
+    """Wait until both systemd and the watcher PID confirm the unit is alive."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if current_watcher_pid() is not None and service_active():
+            return True
+        time.sleep(0.05)
+    return current_watcher_pid() is not None and service_active()
+
+
 def autostart_hidden(path: Path) -> bool:
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -265,6 +301,18 @@ def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
                 return False, "Could not start the idle watcher"
         else:
             if service_loaded():
+                if system_autostart_file.is_file() and not (
+                    user_autostart_file.is_file() and autostart_hidden(user_autostart_file)
+                ):
+                    # The distro package's login entry must not compete with
+                    # this source install for the per-user watcher lock.
+                    _write_autostart(user_autostart_file, hidden=True)
+                subprocess.run(
+                    ["systemctl", "--user", "reset-failed", service],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                )
                 completed = subprocess.run(
                     ["systemctl", "--user", "enable", "--now", service],
                     text=True,
@@ -274,6 +322,10 @@ def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
                 if completed.returncode != 0:
                     detail = (completed.stderr or completed.stdout).strip().splitlines()
                     return False, detail[-1] if detail else "Could not enable the watcher service"
+                if not wait_for_active_service():
+                    detail = watcher_service_error()
+                    return False, "The idle watcher service exited" + (
+                        f": {detail}" if detail else ".")
             else:
                 if autostart_file.exists() and autostart_hidden(autostart_file):
                     autostart_file.unlink()
@@ -380,6 +432,108 @@ def is_windowed_preview(pid: int | None = None) -> bool:
 def current_watcher_pid() -> int | None:
     path = watcher_pid_file()
     return None if path is None else pid_from_file(path, process_matches_installed_watcher)
+
+
+def watcher_processes() -> list[tuple[int, str]]:
+    """Live native watcher processes owned by this user, regardless of origin."""
+    processes: list[tuple[int, str]] = []
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return processes
+    for entry in entries:
+        if not entry.isdigit():
+            continue
+        pid = int(entry)
+        executable = Path(f"/proc/{pid}/exe")
+        try:
+            if executable.stat().st_uid != os.getuid():
+                continue
+            path = os.readlink(executable).removesuffix(" (deleted)")
+        except OSError:
+            continue
+        if Path(path).name.startswith("ascii-saver-watcher"):
+            processes.append((pid, path))
+    return processes
+
+
+def _matches_installed_watcher(executable: str) -> bool:
+    try:
+        return os.path.samefile(executable, watcher_binary)
+    except OSError:
+        return os.path.realpath(executable) == os.path.realpath(watcher_binary)
+
+
+def watcher_conflicts(*, include_latent: bool = True) -> list[str]:
+    """Describe another installation's watcher processes or login integration."""
+    conflicts = []
+    for pid, executable in watcher_processes():
+        if not _matches_installed_watcher(executable):
+            conflicts.append(f"{executable} (PID {pid})")
+    if not include_latent:
+        return conflicts
+    if package_dir:
+        if service_loaded() and (service_enabled() or service_active()):
+            conflicts.append(f"source-install systemd user service {service}")
+    elif system_autostart_file.is_file() and not (
+        user_autostart_file.is_file() and autostart_hidden(user_autostart_file)
+    ):
+        conflicts.append(f"distro package autostart {system_autostart_file}")
+    return conflicts
+
+
+def resolve_watcher_conflicts() -> tuple[bool, str]:
+    """Make this installation's idle watcher authoritative.
+
+    A source install and a distro package share one per-user watcher lock.
+    Stop a foreign watcher, hide its login integration when it is not ours,
+    then start and verify this installation's watcher.
+    """
+    stopped = []
+    for pid, executable in watcher_processes():
+        if _matches_installed_watcher(executable):
+            continue
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            continue
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline and Path(f"/proc/{pid}").exists():
+            time.sleep(0.05)
+        stopped.append(f"{Path(executable).name} (PID {pid})")
+
+    notes = []
+    if package_dir:
+        if service_loaded():
+            subprocess.run(
+                ["systemctl", "--user", "disable", "--now", service],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+            notes.append("disabled the source-install user service")
+    elif service_loaded() and system_autostart_file.is_file():
+        # Keep the distro package's login entry from starting a second watcher.
+        _write_autostart(user_autostart_file, hidden=True)
+        notes.append("disabled the packaged login autostart")
+
+    path = watcher_pid_file()
+    if path is not None and path.exists() and current_watcher_pid() is None:
+        path.unlink(missing_ok=True)
+
+    ok, message = set_watcher_enabled(True)
+    if not ok:
+        return False, message
+    verified = (wait_for_active_service() if not package_dir and service_loaded()
+                else wait_for_current_watcher())
+    if not verified:
+        detail = watcher_service_error()
+        return False, "The idle watcher did not stay active" + (
+            f": {detail}" if detail else ".")
+    if stopped:
+        notes.insert(0, "stopped " + ", ".join(stopped))
+    notes.append("this installation's idle watcher is active")
+    return True, "; ".join(notes)
 
 
 def command_start(windowed: bool = False) -> bool:
@@ -670,8 +824,10 @@ from gi.repository import Gtk, Vte
 
     watcher = current_watcher_pid()
     integration = integration_status()
+    conflicts = watcher_conflicts(include_latent=False)
     integration_ok = watcher is not None or integration == "systemd user service (active)"
-    checks.append(("idle watcher", integration_ok, integration))
+    detail = "conflict: " + ", ".join(conflicts) if conflicts else integration
+    checks.append(("idle watcher", integration_ok and not conflicts, detail))
     return checks
 
 
