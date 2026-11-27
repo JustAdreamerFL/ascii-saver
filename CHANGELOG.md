@@ -15,6 +15,9 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
   Preferences. Each control starts locked, so scrolling the pages cannot
   change it; click its padlock to edit that control while switches, actions
   and page navigation stay usable.
+- KDE: honor only PowerDevil `idle` inhibitors, so music playback, downloads
+  and package updates that inhibit only sleep no longer prevent the automatic
+  screensaver. Video, games, presentations and fullscreen apps still suppress it.
 - Speed up CI package builds with cached dependency images, cached watcher
   binaries and retained package-manager archives.
 - Build missing distro build environments automatically before a release,

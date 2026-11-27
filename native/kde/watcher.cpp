@@ -48,6 +48,26 @@ void unixSignalHandler(int)
     }
 }
 
+// PowerDevil's ActiveInhibitions property entry: (what, who, why, mode, flags).
+// "what" is a colon-separated list of logind inhibition types ("sleep", "idle").
+struct PowerDevilInhibition
+{
+    QString what;
+    QString who;
+    QString why;
+    QString mode;
+    uint flags = 0;
+};
+
+const QDBusArgument &operator>>(const QDBusArgument &argument, PowerDevilInhibition &inhibition)
+{
+    argument.beginStructure();
+    argument >> inhibition.what >> inhibition.who >> inhibition.why
+             >> inhibition.mode >> inhibition.flags;
+    argument.endStructure();
+    return argument;
+}
+
 } // namespace
 
 static QString watcherRuntimeDir()
@@ -272,6 +292,8 @@ private:
 
     // Respect PowerDevil inhibitors set by video players, browsers, games,
     // presentations and applications that explicitly request uninterrupted use.
+    // Sleep-only inhibitors (music playback, downloads, updates) keep the
+    // system awake but do not need the screen, so they must not defer ours.
     // Screen-lock policy is not changed; we only refrain from starting OUR overlay.
     bool playbackOrPresentationInhibited() const
     {
@@ -280,8 +302,39 @@ private:
         const QString path = QStringLiteral("/org/kde/Solid/PowerManagement/PolicyAgent");
         const QString iface = QStringLiteral("org.kde.Solid.PowerManagement.PolicyAgent");
 
+        // PowerDevil 6.5+ exposes the inhibition type in ActiveInhibitions.
+        auto property = QDBusMessage::createMethodCall(service,
+                                                       path,
+                                                       QStringLiteral("org.freedesktop.DBus.Properties"),
+                                                       QStringLiteral("Get"));
+        property << iface << QStringLiteral("ActiveInhibitions");
+        const auto propertyReply = bus.call(property, QDBus::Block, 400);
+        if (propertyReply.type() == QDBusMessage::ReplyMessage
+            && !propertyReply.arguments().isEmpty()) {
+            QVariant value = propertyReply.arguments().constFirst();
+            while (value.metaType() == QMetaType::fromType<QDBusVariant>()) {
+                value = qvariant_cast<QDBusVariant>(value).variant();
+            }
+            if (value.metaType() == QMetaType::fromType<QDBusArgument>()) {
+                const QDBusArgument array = qvariant_cast<QDBusArgument>(value);
+                array.beginArray();
+                while (!array.atEnd()) {
+                    PowerDevilInhibition inhibition;
+                    array >> inhibition;
+                    if (inhibition.what.split(QLatin1Char(':')).contains(QStringLiteral("idle"))) {
+                        array.endArray();
+                        return true;
+                    }
+                }
+                array.endArray();
+                return false;
+            }
+        }
+
         // The compatibility method continues to be offered by PowerDevil even
-        // though newer releases prefer the ActiveInhibitions property.
+        // though newer releases prefer the ActiveInhibitions property. Older
+        // releases only report application/reason pairs and cannot distinguish
+        // sleep-only inhibitors, so keep the conservative behavior there.
         auto call = QDBusMessage::createMethodCall(service, path, iface,
                                                    QStringLiteral("ListInhibitions"));
         const auto reply = bus.call(call, QDBus::Block, 400);
