@@ -38,7 +38,7 @@ class PlaybackWorkflowTests(unittest.TestCase):
             self.assertFalse(ctl.is_windowed_preview(1234))
 
     def test_main_preview_button_and_windowed_playlist_advances(self):
-        src = (SRC / 'settings.py').read_text()
+        src = (SRC / 'main_view.py').read_text()
         app = (SRC / 'app.py').read_text()
         self.assertIn('"Close Preview" if status["preview"] else "Preview"', src)
         self.assertIn('self.app.preview_sequence.advance()', app)

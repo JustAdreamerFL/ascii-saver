@@ -5,7 +5,6 @@ The real compile check still takes place in verify-build.sh when Cargo is instal
 """
 from _bootstrap import SRC, read_source  # noqa: F401
 from pathlib import Path
-import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]

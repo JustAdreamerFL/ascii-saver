@@ -11,18 +11,18 @@ SETTINGS = all_ui_source()
 
 
 class AdaptivePreferencesTests(unittest.TestCase):
-    def test_dashboard_and_preferences_are_separate_application_windows(self):
+    def test_main_view_and_preferences_share_one_application_window(self):
         tree = ast.parse(SETTINGS)
         names = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
-        self.assertIn('DashboardWindow', names)
         self.assertIn('SettingsWindow', names)
+        self.assertNotIn('DashboardWindow', names)
         self.assertIn('Adw.ApplicationWindow', SETTINGS)
-        self.assertIn('self.dashboard_window = DashboardWindow(self)', SETTINGS)
-        self.assertIn('self.preferences_window = SettingsWindow(self)', SETTINGS)
+        self.assertIn('self.window = SettingsWindow(self)', SETTINGS)
+        self.assertIn('self._make_main_view()', SETTINGS)
 
-    def test_five_adaptive_libadwaita_categories(self):
+    def test_adaptive_libadwaita_categories_include_home(self):
         for name, heading in (
-            ('general', 'General'), ('appearance', 'Appearance'),
+            ('home', 'Home'), ('general', 'General'), ('appearance', 'Appearance'),
             ('displays', 'Displays'), ('animations', 'Animations'),
             ('preview', 'Preview'),
         ):
@@ -48,7 +48,8 @@ class AdaptivePreferencesTests(unittest.TestCase):
         self.assertIn('self._last_preview_effect = effect', SETTINGS)
         self.assertIn('self._preview_effect(None, self._last_preview_effect)', SETTINGS)
         self.assertIn('self._effect_preview_window.close()', SETTINGS)
-        self.assertIn('app.preferences_window.close()', SETTINGS)
+        self.assertIn('self.connect("close-request", self._preferences_closing)', SETTINGS)
+        self.assertIn('self.get_application().window = None', SETTINGS)
         self.assertIn('self._stop_effect_preview()', SETTINGS)
 
     def test_cli_settings_route_and_dependency(self):

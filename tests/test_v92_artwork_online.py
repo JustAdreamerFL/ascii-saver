@@ -13,8 +13,7 @@ import unittest
 from artwork_catalog import (ArtworkMetadata, list_artworks, load_tags, load_metadata,
                              save_tags, save_metadata, filter_artworks)
 from artwork_library import save_generated_artwork
-from artwork_online import (SOURCE_URL, FEED_URL, LICENSE_NOTE, RemoteArtwork,
-                            parse_collection, load_collection, import_remote,
+from artwork_online import (SOURCE_URL, LICENSE_NOTE, parse_collection, load_collection, import_remote,
                             filter_collection, top_tags, MAX_FEED_BYTES, _clean_line)
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -3,7 +3,6 @@ from _bootstrap import SRC, read_source  # noqa: F401
 from ui_sources import all_ui_source
 
 from pathlib import Path
-import ast
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent

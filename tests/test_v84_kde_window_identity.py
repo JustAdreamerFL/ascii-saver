@@ -62,15 +62,16 @@ class WindowIdentityTests(unittest.TestCase):
         self.assertNotIn('AsciiSaver.Playlists', source)
         self.assertIn('class Editor(Adw.ApplicationWindow)', source)
         settings = (SRC / 'settings.py').read_text()
-        self.assertIn('application_id=APP_ID', settings)
-        self.assertIn('com.github.justadreamerfl.asciisaver', settings)
+        self.assertIn('application_id=settings_application_id()', settings)
+        self.assertIn('from app_identity import APP_ID as APP_ID, settings_application_id', settings)
+        self.assertIn('com.github.justadreamerfl.asciisaver', read_source('app_identity.py'))
         self.assertIn('com.github.justadreamerfl.asciisaver.desktop', (ROOT / 'install.sh').read_text())
 
     def test_open_editor_reuses_one_window_and_no_unsolicited_preferences_reload(self):
         DummyEditor.created.clear()
         fn = source_method('application_actions.py', 'ApplicationActionsMixin', 'open_playlist_editor')
         prefs = types.SimpleNamespace(_reload_external_playlists=Mock())
-        app = types.SimpleNamespace(playlist_window=None, preferences_window=prefs,
+        app = types.SimpleNamespace(playlist_window=None, window=prefs,
                                     _playlist_editor_closed=Mock())
         with patch.dict(sys.modules, {'playlist_editor': types.SimpleNamespace(Editor=DummyEditor)}):
             fn(app)
@@ -84,11 +85,11 @@ class WindowIdentityTests(unittest.TestCase):
     def test_close_reloads_only_saved_playlists_if_preferences_open(self):
         fn = source_method('application_actions.py', 'ApplicationActionsMixin', '_playlist_editor_closed')
         prefs = types.SimpleNamespace(_reload_external_playlists=Mock())
-        app = types.SimpleNamespace(playlist_window=object(), preferences_window=prefs)
+        app = types.SimpleNamespace(playlist_window=object(), window=prefs)
         self.assertIs(fn(app), False)
         self.assertIsNone(app.playlist_window)
         prefs._reload_external_playlists.assert_called_once_with()
-        app.preferences_window = None
+        app.window = None
         app.playlist_window = object()
         self.assertIs(fn(app), False)
         self.assertIsNone(app.playlist_window)

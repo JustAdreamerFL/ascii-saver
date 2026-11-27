@@ -8,13 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CleanIdentityTests(unittest.TestCase):
     def test_default_artwork_uses_native_editor_not_captured_terminal(self):
-        shell = (SRC / "preferences_shell.py").read_text()
         actions = (SRC / "preferences_actions.py").read_text()
         menu = (SRC / "app_menu.py").read_text()
         app_actions = (SRC / "application_actions.py").read_text()
         self.assertIn('("Edit Artwork", "Open", self._edit_default_artwork)', (SRC / 'preferences_pages.py').read_text())
         self.assertNotIn("'Edit Artwork', 'app.edit-artwork'", menu)
-        self.assertIn('self.preferences_window._edit_default_artwork()', app_actions)
+        self.assertIn('self.window._edit_default_artwork()', app_actions)
         self.assertIn('editor = ArtworkEditor(self, path, on_finished=finished, config_dir=ctl.config_dir)', actions)
         self.assertIn('editor.present()', actions)
         self.assertIn('if command == "edit":', actions)

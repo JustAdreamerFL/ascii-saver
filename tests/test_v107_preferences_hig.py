@@ -27,14 +27,15 @@ class PreferencesHIGTests(unittest.TestCase):
         self.assertIn('wide.connect("unapply", release_focus_for_layout_swap)', shell)
         self.assertIn('self.set_focus(None)', shell)
 
-    def test_preferences_have_no_service_polling_or_duplicated_runtime_states(self):
+    def test_single_window_owns_one_service_polling_loop(self):
         shell=source('preferences_shell.py')
         settings=source('settings.py')
+        main=source('main_view.py')
         self.assertNotIn('general.append(status_group)', shell)
         self.assertNotIn('general.append(tools_group)', shell)
         self.assertNotIn('general.append(files_group)', shell)
-        self.assertNotIn('GLib.timeout_add_seconds(2, self._refresh_status)',settings.split('class DashboardWindow')[0])
-        self.assertIn('GLib.timeout_add_seconds(2, self._refresh_status)',settings.split('class DashboardWindow')[1])
+        self.assertNotIn('class DashboardWindow', settings)
+        self.assertEqual(main.count('GLib.timeout_add_seconds(2, self._refresh_status)'), 1)
 
     def test_controls_not_in_horizontal_suffixes_at_narrow_width(self):
         ui=source('adwaita_ui.py')
@@ -80,5 +81,5 @@ class PreferencesHIGTests(unittest.TestCase):
     def test_modified_code_parse(self):
         for name in ('preferences_shell.py','preferences_pages.py','preferences_controls.py',
                      'adwaita_ui.py','preferences_actions.py','application_actions.py',
-                     'app_menu.py','settings.py','preferences_state.py'):
+                     'app_menu.py','settings.py','preferences_state.py','main_view.py'):
             ast.parse(source(name))

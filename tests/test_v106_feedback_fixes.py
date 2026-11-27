@@ -67,7 +67,7 @@ class GUIStructureTests(unittest.TestCase):
         src=(SRC / 'app.py').read_text()
         settings=(SRC / 'settings.py').read_text()
         self.assertIn('APP_ID = "com.github.justadreamerfl.asciisaver"',src)
-        self.assertIn('APP_ID = "com.github.justadreamerfl.asciisaver"',settings)
+        self.assertIn('from app_identity import APP_ID as APP_ID, settings_application_id', settings)
         self.assertIn('flags=Gio.ApplicationFlags.NON_UNIQUE',src)
         self.assertIn('flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE', settings)
         self.assertIn('com.github.justadreamerfl.asciisaver.desktop', (ROOT/'install.sh').read_text())

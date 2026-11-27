@@ -37,7 +37,7 @@ class ApplicationActionsMixin:
             self.set_accels_for_action('app.' + name, keys)
 
     def _parent_window(self):
-        return self.get_active_window() or self.dashboard_window
+        return self.get_active_window() or self.window
 
     def _close_active_window(self):
         win = self.get_active_window()
@@ -45,10 +45,10 @@ class ApplicationActionsMixin:
             win.close()
 
     def _open_primary_menu(self):
-        if self.dashboard_window is None:
+        if self.window is None:
             self.activate()
-        self.dashboard_window.present()
-        self.dashboard_window.main_menu_button.popup()
+        self.window.present()
+        self.window.main_menu_button.popup()
 
     def open_playlist_editor(self):
         # Reuse a native application window instead of a second process with
@@ -62,15 +62,15 @@ class ApplicationActionsMixin:
 
     def _playlist_editor_closed(self, *_args):
         self.playlist_window = None
-        if self.preferences_window is not None:
-            self.preferences_window._reload_external_playlists()
+        if self.window is not None:
+            self.window._reload_external_playlists()
         return False
 
 
     def _edit_default_artwork(self):
         # Keep a single editor implementation, including its unsaved guard.
         self.open_preferences('appearance')
-        self.preferences_window._edit_default_artwork()
+        self.window._edit_default_artwork()
 
     def _open_performance(self):
         import os
@@ -87,8 +87,8 @@ class ApplicationActionsMixin:
         from effect_profiles import read_records, profile
         from measurements_ui import build_window
         cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'ascii-saver'
-        labels = (self.preferences_window.monitor_labels
-                  if self.preferences_window is not None else {})
+        labels = (self.window.monitor_labels
+                  if self.window is not None else {})
         window = build_window(self._parent_window(), profile(read_records(cache), min_runs=1), labels)
         window.present()
 

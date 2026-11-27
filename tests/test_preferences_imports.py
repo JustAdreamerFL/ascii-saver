@@ -20,5 +20,16 @@ class PreferencesImportTests(unittest.TestCase):
         self.assertIn("adaptive_action_row", imported)
 
 
+
+class PhotoWindowImportTests(unittest.TestCase):
+    def test_photo_window_imports_gdk_for_shortcuts(self):
+        tree = ast.parse(read_source("photo_ascii_view.py"))
+        imported = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "gi.repository":
+                imported.update(alias.name for alias in node.names)
+        self.assertIn("Gdk", imported)
+
+
 if __name__ == "__main__":
     unittest.main()

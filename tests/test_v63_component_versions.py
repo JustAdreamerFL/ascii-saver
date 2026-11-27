@@ -10,7 +10,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from component_versions import (BUILD_VERSION, collect_versions, running_watcher_status,
-                                troubleshooting_report, watcher_backend, _version_output)
+                                troubleshooting_report, _version_output)
 
 
 class ComponentTests(unittest.TestCase):

@@ -128,6 +128,15 @@ Fedora releases, checks GHCR for each required image, and builds only the
 missing ones before starting package jobs. A brand-new Fedora release therefore
 works without a separate manual step, at the cost of one image build.
 
-Debian and Arch images use fixed tags, so an existing image is reused even if
-its upstream base has moved. Re-run **Build Environments** periodically to
-refresh those toolchains.
+The **Build Environments** workflow runs weekly and can also be dispatched
+manually. It auto-detects the current/previous Fedora releases and rebuilds the
+Debian, Arch and Fedora images so fixed-tag Debian/Arch toolchains do not stay
+stale indefinitely.
+
+
+## Package smoke tests
+
+`scripts/smoke-packages.sh TAG [PREVIOUS_TAG]` downloads the published package
+assets and runs install, optional upgrade, uninstall and launcher checks in
+fresh Debian, Fedora and Arch containers. Pass `PACKAGE_ASSETS_DIR=/path` to use
+local artifacts instead of downloading them.

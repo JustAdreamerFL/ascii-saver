@@ -17,7 +17,7 @@ from screen_lock_backend import select_screen_lock_backend
 from component_versions import collect_versions, troubleshooting_report
 from gnome_dock import discover as discover_dock, report as dock_report, apply as dock_apply, restore as dock_restore
 from helpers import (
-    DEFAULT_CONFIG,
+    DEFAULT_CONFIG as DEFAULT_CONFIG,
     editor_argv,
     load_config as load_config_file,
     new_config,
@@ -362,6 +362,23 @@ def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
     return True, "Idle watcher disabled"
 
 
+def set_activation_enabled(enabled: bool) -> tuple[bool, str]:
+    """Keep the activation preference and the watcher lifecycle in agreement.
+
+    Preferences expose automatic activation as one switch, so enabling it must
+    also persist the policy the watcher reads, and disabling it must stop the
+    watcher instead of leaving a process that ignores the saved preference.
+    """
+    if enabled:
+        update_config_values({"enabled": True})
+        ok, message = set_watcher_enabled(True)
+        if not ok:
+            return ok, message
+        return True, "Automatic activation enabled"
+    update_config_values({"enabled": False})
+    return set_watcher_enabled(False)
+
+
 def load_config() -> dict:
     return load_config_file(config_file)
 
@@ -689,6 +706,22 @@ def integration_status() -> str:
     return "unavailable"
 
 
+def command_watcher(action: str) -> int:
+    if action == "status":
+        active, detail = watcher_state()
+        configured = service_enabled() or autostart_configured()
+        print(f"idle watcher: {detail}")
+        print(f"active now: {'yes' if active else 'no'}")
+        print(f"start at login: {'yes' if configured else 'no'}")
+        return 0
+    ok, message = set_watcher_enabled(action == "on")
+    print(message)
+    if ok:
+        _active, detail = watcher_state()
+        print(f"idle watcher: {detail}")
+    return 0 if ok else 1
+
+
 def command_status() -> None:
     config = load_config()
     integration = integration_status()
@@ -733,6 +766,27 @@ def collect_diagnostics() -> list[tuple[str, bool, str]]:
             "installed" if not missing else f"missing: {', '.join(missing)}",
         )
     )
+
+    if package_dir:
+        stale = [
+            path for path in (
+                data_home / "ascii-saver",
+                home / ".local" / "bin" / "ascii-saver",
+                home / ".local" / "bin" / "ascii-saver-settings",
+                home / ".local" / "share" / "applications"
+                / "com.github.justadreamerfl.asciisaver.desktop",
+            ) if path.exists()
+        ]
+        checks.append(
+            (
+                "development install",
+                not stale,
+                "clean"
+                if not stale
+                else "stale user-local files shadow the package: "
+                + ", ".join(str(path) for path in stale),
+            )
+        )
 
     python = python_binary if python_binary.is_file() else Path(shutil.which("python3") or "python3")
     namespace_check = """
@@ -881,6 +935,8 @@ def main() -> int:
     sub.add_parser("components")
     dock = sub.add_parser("dock", help="Check or explicitly configure GNOME Dash to Dock fullscreen behavior")
     dock.add_argument("action", choices=("status", "apply", "restore"), nargs="?", default="status")
+    watcher = sub.add_parser("watcher", help="Inspect or start/stop the idle watcher")
+    watcher.add_argument("action", choices=("status", "on", "off"), nargs="?", default="status")
     sub.add_parser("uninstall")
     args = parser.parse_args()
 
@@ -906,6 +962,8 @@ def main() -> int:
         print(f"Idle delay set to {args.seconds} seconds")
     elif args.command == "status":
         command_status()
+    elif args.command == "watcher":
+        return command_watcher(args.action)
     elif args.command == "doctor":
         return 0 if command_doctor() else 1
     elif args.command == "components":

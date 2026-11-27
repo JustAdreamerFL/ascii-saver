@@ -1,7 +1,6 @@
 """V99 keyboard-accessible ASCII canvas, visible cursor and safe incremental edits."""
 from _bootstrap import SRC, read_source  # noqa: F401
 import ast
-import math
 from pathlib import Path
 from types import SimpleNamespace
 import sys

@@ -35,6 +35,7 @@ def install_numeric_reset(row, control, default, Gtk):
     reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
     reset.add_css_class("flat")
     reset.set_tooltip_text(f"Restore default: {default:g}")
+    reset.update_property([Gtk.AccessibleProperty.LABEL], [f"Reset to {default:g}"])
 
     # Reserve space even at factory value. Hiding the widget would resize the
     # whole Adw.ActionRow, causing its slider and label to jump horizontally.

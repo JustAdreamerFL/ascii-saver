@@ -24,7 +24,7 @@ class AdvancedConversionTests(unittest.TestCase):
 
     def test_all_advanced_defaults_preserve_legacy_output(self):
         original = photo_to_ascii(self.mid_gray, 32, 32, settings=self.settings)
-        explicit = replace(self.settings, gamma=1.0, edge=0, dither=False)
+        explicit = replace(self.settings, gamma=1.0, edge=0, blur=0, sharpen=False, dither=False)
         self.assertEqual(photo_to_ascii(self.mid_gray, 32, 32, settings=explicit), original)
         self.assertEqual(set(original.replace('\n', '')), {'+'})
 
@@ -68,6 +68,30 @@ class AdvancedConversionTests(unittest.TestCase):
         self.assertEqual(baseline.splitlines()[8][:12], enhanced.splitlines()[8][:12])
         self.assertEqual(baseline.splitlines()[8][20:], enhanced.splitlines()[8][20:])
 
+    def test_blur_softens_detail_and_is_neutral_at_zero(self):
+        baseline = photo_to_ascii(self.mid_gray, 32, 32, settings=self.settings)
+        self.assertEqual(baseline, photo_to_ascii(
+            self.mid_gray, 32, 32, settings=replace(self.settings, blur=0)))
+        checker = gray_image(32, 32, lambda x, y: 240 if (x + y) % 2 else 20)
+        sharp = photo_to_ascii(checker, 32, 32, settings=self.settings)
+        soft = photo_to_ascii(checker, 32, 32, settings=replace(self.settings, blur=100))
+        self.assertNotEqual(sharp, soft)
+        self.assertEqual(soft, photo_to_ascii(
+            checker, 32, 32, settings=replace(self.settings, blur=100)))
+        self.assertEqual([len(row) for row in soft.splitlines()], [32] * 16)
+
+    def test_fine_sharpening_adds_diagonal_contrast_and_is_optional(self):
+        baseline = photo_to_ascii(self.mid_gray, 32, 32, settings=self.settings)
+        self.assertEqual(baseline, photo_to_ascii(
+            self.mid_gray, 32, 32, settings=replace(self.settings, sharpen=False)))
+        diagonal = gray_image(32, 32, lambda x, y: 230 if (x + y) % 4 == 0 else 40)
+        sharp = photo_to_ascii(diagonal, 32, 32, settings=self.settings)
+        fine = photo_to_ascii(diagonal, 32, 32, settings=replace(self.settings, sharpen=True))
+        self.assertNotEqual(sharp, fine)
+        self.assertEqual(fine, photo_to_ascii(
+            diagonal, 32, 32, settings=replace(self.settings, sharpen=True)))
+        self.assertEqual([len(row) for row in fine.splitlines()], [32] * 16)
+
     def test_padding_remains_whitespace_even_with_advanced_controls(self):
         landscape = gray_image(64, 8, lambda x, _y: 30 if x < 32 else 220)
         opts = replace(self.settings, fit='fit', dither=True, gamma=1.7, edge=100)
@@ -78,7 +102,7 @@ class AdvancedConversionTests(unittest.TestCase):
 
     def test_validation_rejects_out_of_range_or_non_boolean_controls(self):
         for changed in ({'gamma': 0}, {'gamma': 2.51}, {'gamma': float('nan')},
-                        {'edge': -1}, {'edge': 101}, {'dither': 'yes'}):
+                        {'edge': -1}, {'edge': 101}, {'blur': -1}, {'blur': 101}, {'sharpen': 'yes'}, {'dither': 'yes'}):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 photo_to_ascii(self.mid_gray, 32, 32,
                                settings=replace(self.settings, **changed))

@@ -5,27 +5,53 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 **Historical dates:** These are development milestones reconstructed from dated project conversations and surviving release notes, not claims that every experimental version was publicly published on that date. The label `(estimated)` means the day is approximate. V22 and V30 have no surviving release-note entries and have not been invented.
 
 
+## 0.116.0 (experimental) - 2026-11-24
+- Merge Automatic activation and Idle watcher into one Preferences switch that
+  starts or stops the watcher and persists the activation preference.
+- Add `ascii-saver watcher status|on|off` for explicit idle-watcher lifecycle
+  control from the command line.
+- Refresh Debian desktop-entry and icon caches on package install and removal.
+- Ensure the development installer copies every source module and add a guard
+  test, preventing new modules from being omitted from user-local upgrades.
+- Add `scripts/bump-version.py` to update release metadata consistently.
+- Add accessible labels to icon-only controls and broaden the Xvfb smoke test
+  to every major GTK window.
+- Add documentation link validation and make release-asset checks independent
+  of Python assert optimization.
+- Include the automatic installer command in generated release notes.
+- Add `scripts/smoke-packages.sh` for install/upgrade/uninstall checks across
+  Debian, Fedora and Arch containers.
+- Add optional Photo to ASCII softening blur and diagonal-aware fine
+  sharpening, with project/preset persistence.
+- Fix the Photo to ASCII window referencing `Gdk` without importing it, and
+  remove shadowed local imports found by static analysis.
+- Prevent an old development Preferences process from shadowing the packaged
+  app: a verified stale D-Bus owner from another installation is terminated
+  before the new Preferences instance starts.
+- Speed up CI package builds with cached dependency images, cached watcher
+  binaries and retained package-manager archives.
+- Build missing distro build environments automatically before a release,
+  including new Fedora releases.
+- Refresh CI dependency images weekly and auto-detect Fedora versions in the
+  Build Environments workflow.
+
 ## [Unreleased]
 - Add an explicit `install-dev.sh`; normal source installs remain
   non-development builds. Only marked development builds use the libadwaita
   devel header, development About/diagnostics channel and Tools → Development.
 - Detect and repair idle-watcher conflicts caused by mixed distribution and
   source installations, including suppressing a competing packaged autostart.
-- Add Riff-style padlock buttons beside every slider and spin button in
-  Preferences. Each control starts locked, so scrolling the pages cannot
-  change it; click its padlock to edit that control while switches, actions
-  and page navigation stay usable.
 - Honor a display's selected artwork whenever per-display playback is enabled,
   independently of per-display palette mode. Previously a chosen artwork was
   silently replaced by `logo.txt` unless per-display palettes were also on.
   Effect Library and Playlist Editor previews now show the applied artwork too.
+- Add Riff-style padlock buttons beside every slider and spin button in Preferences.
+  Each control starts locked, so scrolling the pages cannot change it; click
+  its padlock to edit that control while switches, actions and page navigation
+  stay usable.
 - KDE: honor only PowerDevil `idle` inhibitors, so music playback, downloads
   and package updates that inhibit only sleep no longer prevent the automatic
   screensaver. Video, games, presentations and fullscreen apps still suppress it.
-- Speed up CI package builds with cached dependency images, cached watcher
-  binaries and retained package-manager archives.
-- Build missing distro build environments automatically before a release,
-  including new Fedora releases.
 
 ## 0.115.0 (experimental) - 2026-11-24
 - Add an **Idle watcher** switch to Preferences. Turning it on starts the

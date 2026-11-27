@@ -2,25 +2,16 @@
 from __future__ import annotations
 import os
 import sys
-import json
-import signal
 import threading
 import subprocess
 from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gio, Gdk, Pango
+from gi.repository import Gtk, Adw, GLib
 import ctl
-from status_model import current_status
-from helpers import load_config, valid_color
-from playlist_engine import validate, DEFAULT_PLAYLISTS
-from effect_library import select_effects
-from animated_preview import update_visible_previews
-from effect_preview_window import EffectPreviewWindow
 from effect_profiles import read_records, profile
 from performance_ui import PerformanceWindow
-from effect_catalog import EFFECTS
 
 class PreferenceActionsMixin:
     def _edit_default_artwork(self, _button=None) -> None:
@@ -73,10 +64,6 @@ class PreferenceActionsMixin:
         window.set_transient_for(self)
         window.present()
 
-    def _refresh_status(self) -> bool:
-        # Live process status is shown and refreshed by the Dashboard only.
-        return GLib.SOURCE_REMOVE
-
     def _set_notice(self, message: str, error: bool = False) -> None:
         # Avoid permanent success/error rows that fill Preferences with state.
         # Keep longer failures accessible instead of silently dropping them.
@@ -114,8 +101,7 @@ class PreferenceActionsMixin:
                 if button is not None:
                     button.set_sensitive(True)
                 self._set_notice(message, error=not ok)
-                self._refresh_watcher_control()
-                self._refresh_watcher_repair_status()
+                self._refresh_activation_control()
                 return GLib.SOURCE_REMOVE
 
             GLib.idle_add(finished)

@@ -3,7 +3,6 @@ from __future__ import annotations
 from _bootstrap import SRC, read_source  # noqa: F401
 
 import ast
-from dataclasses import replace
 from pathlib import Path
 import unittest
 

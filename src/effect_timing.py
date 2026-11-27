@@ -1,8 +1,6 @@
 """Local effect-duration records and bounded append-only JSONL writer."""
 from __future__ import annotations
 import json
-import os
-import time
 from pathlib import Path
 
 class BoundedLog:

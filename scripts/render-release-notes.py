@@ -47,6 +47,12 @@ def render(assets: Path, version: str, tag: str, repository: str) -> str:
         "Cargo toolchain. The online installer detects your distribution and "
         "selects the matching package automatically.",
         "",
+        "### Install automatically",
+        "",
+        "```sh",
+        f"curl -fsSL https://raw.githubusercontent.com/{repository}/main/install-online.sh | bash",
+        "```",
+        "",
         "### Recommended downloads",
         "",
         "| Distribution | Package | Install |",

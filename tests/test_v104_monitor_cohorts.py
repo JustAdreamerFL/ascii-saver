@@ -5,7 +5,6 @@ from _bootstrap import SRC, read_source  # noqa: F401
 import ast
 from pathlib import Path
 import unittest
-from types import SimpleNamespace
 
 from palette_engine import palette_color_for_round
 

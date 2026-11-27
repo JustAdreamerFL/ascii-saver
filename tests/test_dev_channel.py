@@ -52,7 +52,8 @@ class DevelopmentPresentationTests(unittest.TestCase):
         settings = read_source("settings.py")
         shell = read_source("preferences_shell.py")
         self.assertIn('self.add_css_class("devel")', settings)
-        self.assertIn('"ASCII Saver (Development) · Preferences" if development', settings)
+        self.assertIn('title="ASCII Saver (Development)" if development else "ASCII Saver"',
+                      settings)
         self.assertNotIn('label="DEV"', shell)
 
     def test_about_dialog_marks_development_builds(self):

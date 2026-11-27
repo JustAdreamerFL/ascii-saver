@@ -38,6 +38,8 @@ class DiagnosticsWindow(Adw.Window):
         header.pack_end(self.run_button)
         self.refresh_button = Gtk.Button(icon_name="view-refresh-symbolic",
                                          tooltip_text="Refresh component status")
+        self.refresh_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], ["Refresh component status"])
         self.refresh_button.connect("clicked", self._refresh_components)
         header.pack_end(self.refresh_button)
         toolbar.add_top_bar(header)

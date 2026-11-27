@@ -9,7 +9,6 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango, Gio
 from pathlib import Path
 from adwaita_ui import make_group, make_lockable_group, adaptive_action_row
-from artwork_library import import_artwork_file
 from preferences_defaults import default_for, install_numeric_reset
 from helpers import load_config, DEFAULT_CONFIG
 from palette_editor_model import MAX_COLORS, add_color, remove_color, reset_colors
@@ -17,11 +16,6 @@ import ctl
 
 class PreferenceControlsMixin:
     def _make_common_widgets(self):
-        general = self._page_boxes["general"]
-        appearance = self._page_boxes["appearance"]
-        displays = self._page_boxes["displays"]
-        animations = self._page_boxes["animations"]
-        preview_page = self._page_boxes["preview"]
         # Real Adw.PreferencesPage/PreferencesGroup rows replace the legacy
         # Gtk.Frame + two-column Gtk.Grid settings forms. libadwaita handles
         # spacing, column widths and adaptive margins.
@@ -36,12 +30,11 @@ class PreferenceControlsMixin:
             self._page_boxes[name].append(group)
             section_groups[name] = group
         self.enabled = Adw.SwitchRow()
-        self.watcher = Adw.SwitchRow()
-        self.watcher.set_tooltip_text(
+        self.enabled.set_tooltip_text(
             "Start or stop the idle watcher now. Turning it on also enables it for future logins."
         )
-        self._watcher_busy = False
-        self.watcher.connect("notify::active", self._toggle_watcher)
+        self._activation_busy = False
+        self.enabled.connect("notify::active", self._toggle_activation)
         self.respect_inhibitors = Adw.SwitchRow()
         self.respect_inhibitors.set_tooltip_text("Don't interrupt video, presentations, games or apps that inhibit idle/power management.")
         self.ignore_fullscreen = Adw.SwitchRow()
@@ -50,8 +43,10 @@ class PreferenceControlsMixin:
         self.delay.set_numeric(True)
         self.font = Gtk.FontDialogButton.new(Gtk.FontDialog())
         self.font.set_hexpand(False)
+        self.font.update_property([Gtk.AccessibleProperty.LABEL], ["Screensaver font"])
         self.background = Gtk.ColorDialogButton.new(Gtk.ColorDialog())
         self.background.set_tooltip_text("Background color of the terminal; affects all monitors unless independently configured")
+        self.background.update_property([Gtk.AccessibleProperty.LABEL], ["Background color"])
         self.frame_rate = Gtk.SpinButton.new_with_range(1, 240, 1)
         self.frame_rate.set_numeric(True)
         self.effect_hold = Gtk.SpinButton.new_with_range(0, 120, 0.5)
@@ -72,11 +67,7 @@ class PreferenceControlsMixin:
         self.duration_factor.set_hexpand(True)
         self.duration_factor.set_tooltip_text("Time dilation of ttfx frame delays. 2× keeps each animation step twice as long; it also lowers actual FPS. This is not independent simulation-time scaling.")
         # Always show min, max and current values, not hover-only tooltips.
-        for slider, minimum, maximum, low, high in (
-            (self.speed, 0.1, 2.0, "0.1×", "2.0×"),
-            (self.duration_factor, 0.5, 10.0, "0.5×", "10×"),
-            (self.time_scale, 0.1, 2.0, "0.1×", "2.0×"),
-        ):
+        for slider in (self.speed, self.duration_factor, self.time_scale):
             slider.set_draw_value(True)
             slider.set_value_pos(Gtk.PositionType.RIGHT)
             slider.set_size_request(180, -1)
@@ -109,6 +100,8 @@ class PreferenceControlsMixin:
         self.palette_remove.connect("clicked", lambda *_: self._remove_shared_color())
         self.palette_reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         self.palette_reset.set_tooltip_text("Restore default palette")
+        self.palette_reset.update_property(
+            [Gtk.AccessibleProperty.LABEL], ["Restore default palette"])
         self.palette_reset.connect("clicked", lambda *_: self._replace_shared_palette(reset_colors()))
         for button in (self.palette_add, self.palette_remove, self.palette_reset):
             palette_actions.append(button)
@@ -122,6 +115,7 @@ class PreferenceControlsMixin:
             raise ValueError(f"Invalid palette color: {color}")
         button = Gtk.ColorDialogButton.new(Gtk.ColorDialog())
         button.set_tooltip_text(f"{scope} color {position}")
+        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{scope} color {position}"])
         button.set_rgba(rgba)
         # Reset must react immediately to a manually changed swatch, not only
         # to Add/Remove. This callback runs even for the initial widgets.
@@ -214,24 +208,33 @@ class PreferenceControlsMixin:
         self._replace_monitor_palette(connector, remove_color([self._rgba_hex(b) for b in buttons]))
 
     @staticmethod
-    def _watcher_status_text(active: bool, detail: str) -> str:
-        if active:
+    def _activation_status_text(configured: bool, running: bool, watcher_configured: bool,
+                                detail: str) -> str:
+        if configured and running:
             if "systemd" in detail:
                 return "Active via the systemd user service."
             return "Active; starts automatically at login."
-        if "next login" in detail:
-            return "Inactive now; enabled for the next login."
-        return "Disabled; the idle watcher will not start automatically."
+        if configured and watcher_configured:
+            return "Enabled for the next login; not running now."
+        if configured:
+            return "Automatic activation is on, but the idle watcher is not running."
+        if running:
+            return "Idle watcher running; automatic activation is off."
+        return "Disabled; the screensaver will not start automatically."
 
-    def _refresh_watcher_control(self) -> None:
-        active, detail = ctl.watcher_state()
+    def _refresh_activation_control(self) -> None:
+        config = load_config(ctl.config_file)
+        configured = bool(config.get("enabled", True))
+        running, detail = ctl.watcher_state()
+        watcher_configured = running or "next login" in detail
         was_loading = getattr(self, "_loading_preferences", False)
         self._loading_preferences = True
         try:
-            self.watcher.set_active(active)
+            self.enabled.set_active(configured and watcher_configured)
         finally:
             self._loading_preferences = was_loading
-        self.watcher.set_subtitle(self._watcher_status_text(active, detail))
+        self.enabled.set_subtitle(
+            self._activation_status_text(configured, running, watcher_configured, detail))
         self._refresh_watcher_repair_status()
 
     def _refresh_watcher_repair_status(self) -> None:
@@ -247,31 +250,29 @@ class PreferenceControlsMixin:
         else:
             row.set_subtitle("No conflicting installation detected; this build is authoritative.")
 
-    def _toggle_watcher(self, row, _pspec) -> None:
-        if getattr(self, "_loading_preferences", False) or self._watcher_busy:
+    def _toggle_activation(self, row, _pspec) -> None:
+        if getattr(self, "_loading_preferences", False) or self._activation_busy:
             return
         desired = row.get_active()
-        self._watcher_busy = True
+        self._activation_busy = True
         row.set_sensitive(False)
         try:
-            ok, message = ctl.set_watcher_enabled(desired)
-            self._refresh_watcher_control()
+            try:
+                ok, message = ctl.set_activation_enabled(desired)
+            except (OSError, SystemExit) as error:
+                ok, message = False, f"Could not save automatic activation: {error}"
+            self._refresh_activation_control()
             if not ok:
                 self.toast_overlay.add_toast(Adw.Toast.new(message[:180]))
             else:
                 self.toast_overlay.add_toast(Adw.Toast.new(
-                    "Idle watcher enabled" if desired else "Idle watcher disabled"
+                    "Automatic activation enabled" if desired else "Automatic activation disabled"
                 ))
         finally:
             row.set_sensitive(True)
-            self._watcher_busy = False
+            self._activation_busy = False
 
     def _make_monitor_widgets(self):
-        general = self._page_boxes["general"]
-        appearance = self._page_boxes["appearance"]
-        displays = self._page_boxes["displays"]
-        animations = self._page_boxes["animations"]
-        preview_page = self._page_boxes["preview"]
         # State-only GTK control retained for save/snapshot compatibility; the
         # user-facing selector exists only in Effect Library (B214).
         # Controls the Effect Library Play button; never changes idle activation.
@@ -331,6 +332,8 @@ class PreferenceControlsMixin:
         remove_color_button.connect("clicked", lambda *_: self._remove_monitor_color(connector))
         reset_color_button = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         reset_color_button.set_tooltip_text("Use shared palette colors")
+        reset_color_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], ["Use shared palette colors"])
         reset_color_button.connect("clicked", lambda *_: self._replace_monitor_palette(
             connector, [self._rgba_hex(b) for b in self.palette_entries]))
         for button in (add_color_button, remove_color_button, reset_color_button):
@@ -345,6 +348,7 @@ class PreferenceControlsMixin:
 
         artwork = Gtk.Entry()
         artwork.set_text(config.get("monitor_artwork", {}).get(connector, ""))
+        artwork.update_property([Gtk.AccessibleProperty.LABEL], [f"{label} artwork file"])
         artwork_label = Gtk.Label(xalign=1, ellipsize=Pango.EllipsizeMode.MIDDLE)
         artwork_label.set_max_width_chars(17)
         self.monitor_artwork_entries[connector] = artwork
@@ -358,6 +362,7 @@ class PreferenceControlsMixin:
         reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         reset.add_css_class("flat")
         reset.set_tooltip_text("Use default artwork")
+        reset.update_property([Gtk.AccessibleProperty.LABEL], ["Use default artwork"])
         reset.connect("clicked", lambda _button, e=artwork: e.set_text(""))
 
         def selection_changed(entry, *_args, lbl=artwork_label, btn=reset):
@@ -469,7 +474,6 @@ class PreferenceControlsMixin:
         """GTK file picker, not a raw path entry; imported files stay editable."""
         from pathlib import Path
         import ctl
-        from gi.repository import Gio
         library = ctl.config_dir / "artworks"
         library.mkdir(parents=True, exist_ok=True)
         dialog = Gtk.FileDialog()

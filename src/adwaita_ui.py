@@ -156,7 +156,7 @@ def compact_status_labels(*labels):
 
 def set_status_labels(labels, values):
     """Preserve the complete status for selection and hover while showing compact text."""
-    for label, value in zip(labels, values):
+    for label, value in zip(labels, values, strict=True):
         label.set_text(value)
         label.set_tooltip_text(value)
 

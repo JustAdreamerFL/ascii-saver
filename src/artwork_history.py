@@ -8,7 +8,6 @@ from pathlib import Path
 import json
 import os
 import tempfile
-from time import time
 
 HISTORY_NAME = 'artwork-history.json'
 MAX_RECENT = 40

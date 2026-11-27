@@ -4,14 +4,13 @@ from _bootstrap import SRC, read_source  # noqa: F401
 
 import ast
 import json
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
 
 from photo_ascii import PhotoSettings
-from photo_presets import (BUILTIN_PRESETS, ConversionPreset, delete_preset,
+from photo_presets import (BUILTIN_PRESETS, delete_preset,
                            list_presets, save_preset)
 from photo_project import save_photo_project, load_photo_project
 
@@ -36,7 +35,7 @@ class CreativePhotoPresetTests(unittest.TestCase):
             root = Path(d)
             settings = PhotoSettings(columns=92, rows=19, fit='fit', brightness=-15,
                                      contrast=140, invert=True, ramp='Fine detail',
-                                     gamma=1.6, edge=50, dither=True)
+                                     gamma=1.6, edge=50, blur=25, sharpen=True, dither=True)
             reference = save_photo_project(root, 'Original', 'art\n', b'BMphoto', '.bmp', settings)
             photo_copy = (root / 'photo-projects/original/source.bmp').read_bytes()
             preset = save_preset(root, 'Night Garden', settings)

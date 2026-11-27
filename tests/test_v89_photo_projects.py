@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PHOTO = b'BM' + bytes(range(200))  # Library persistence is decoder-independent.
 SETTINGS = PhotoSettings(columns=42, rows=24, fit='fit', brightness=30,
                          contrast=145, invert=True, ramp='Minimal',
-                         gamma=1.6, edge=70, dither=True)
+                         gamma=1.6, edge=70, blur=20, sharpen=True, dither=True)
 
 
 class ProjectPersistenceTests(unittest.TestCase):

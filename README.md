@@ -1,10 +1,12 @@
 # ASCII Saver
 
+> **V116 (development, 2026-11-24):** Adds `ascii-saver watcher status|on|off`, optional Photo to ASCII blur and diagonal-aware sharpening, Debian desktop-cache refreshes, accessible labels on icon-only controls, package install/upgrade smoke tooling, broader GTK smoke coverage, and weekly CI image refresh. This is prepared locally and is not yet published. See [RELEASE-V116.md](docs/releases/RELEASE-V116.md).
+
 > **V115 (experimental, 2026-11-24):** Preferences now has an **Idle watcher** switch that starts or stops the watcher and enables or disables automatic startup for your user. Packaged autostart is reported correctly even when a stale development systemd unit exists. See [RELEASE-V115.md](docs/releases/RELEASE-V115.md).
 
 > **V114 (experimental, 2026-11-24):** Fixes opening Preferences from the packaged application by importing the missing `adaptive_action_row` helper used by the effect library. See [RELEASE-V114.md](docs/releases/RELEASE-V114.md).
 
-> **V113.0 (experimental, 2026-11-24):** Fixes starting the screensaver from a system package by resolving `/usr/bin/ascii-saver` and `/usr/bin/ascii-saver-settings` instead of leftover per-user launcher paths. See [RELEASE-V113.0.md](docs/releases/RELEASE-V113.0.md).
+> **V113 (experimental, 2026-11-24):** Fixes starting the screensaver from a system package by resolving `/usr/bin/ascii-saver` and `/usr/bin/ascii-saver-settings` instead of leftover per-user launcher paths. See [RELEASE-V113.md](docs/releases/RELEASE-V113.md).
 
 > **V112 (experimental, 2026-11-24):** The online installer now installs the matching Debian, Fedora or Arch package through the system package manager, with `--source` available for development installs. Release notes highlight the newest package for each distribution and collapse older Fedora builds. See [RELEASE-V112.md](docs/releases/RELEASE-V112.md).
 
@@ -30,7 +32,7 @@
 ASCII-art terminal-effect screensaver for Linux desktops, with native idle
 integration for KDE Plasma/KWin and GNOME/Mutter. The fullscreen renderer is
 GTK4/VTE with a modified Rust `ttfx` binary;
-the settings dashboard uses GTK4/libadwaita. A native idle watcher is built
+the main window (Home status plus preferences) uses GTK4/libadwaita. A native idle watcher is built
 for the detected desktop backend.
 
 This is an experimental release. Fullscreen/desktop stacking and lock-screen
@@ -42,7 +44,7 @@ can appear above normal fullscreen Wayland windows.
 
 | Path | Contents |
 |---|---|
-| `src/` | GTK/VTE renderer, dashboard, preferences and pure Python helpers |
+| `src/` | GTK/VTE renderer, main window with preferences, and pure Python helpers |
 | `native/kde/` | Qt 6/KF6 idle watcher and its CMake build |
 | `native/gnome/` | GNOME/Mutter GIO idle watcher |
 | `data/` | Desktop entries, metainfo, icon and systemd units |
@@ -186,13 +188,15 @@ playlist form, preserving other unsaved Preferences changes. See `RELEASE-V74.md
 
 The installer identifies the current KDE or GNOME session, checks dependencies,
 compiles the native watcher and the bundled Rust `ttfx` engine, and stages files
-under the user's home directory. User preferences and artwork are retained.
+under the user's home directory. Native source fingerprints are stored in the
+installation so later Python/data-only upgrades reuse the installed watcher and
+`ttfx` instead of recompiling them. User preferences and artwork are retained.
 
 ## Controls
 
 ```sh
-ascii-saver                 # main Dashboard GUI
-ascii-saver preferences     # open Preferences directly
+ascii-saver                 # main window (Home status + Preferences)
+ascii-saver preferences     # open the same window at General preferences
 ascii-saver playlist        # Playlist Editor
 ascii-saver start           # fullscreen screensaver (background)
 ascii-saver preview         # persistent resizable preview
@@ -200,6 +204,9 @@ ascii-saver stop            # stop currently running renderer
 ascii-saver status          # renderer and watcher status
 ascii-saver doctor          # installation diagnostics
 ascii-saver components      # running GUI/installed/watcher versions
+ascii-saver watcher status  # idle watcher activity and login startup state
+ascii-saver watcher on      # start the watcher and enable startup at login
+ascii-saver watcher off     # stop the watcher and disable startup at login
 ascii-saver --help          # unified command help
 ascii-saver play --once     # direct foreground renderer, one effect
 ascii-saver dock status     # GNOME: inspect Dash to Dock (read-only)

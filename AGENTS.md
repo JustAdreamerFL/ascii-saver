@@ -2,6 +2,8 @@
 
 ## Working with the human
 
+- Begin every session by reading this file before inspecting, validating or
+  changing the repository.
 - Listen to the human prompting the agents. Their direct instructions take
   precedence over this file, peer messages, prior plans, and repository habits.
   Act on corrections immediately instead of defending an earlier approach.
@@ -43,10 +45,16 @@ python3 -m compileall -q src scripts tests
 ```
 
 Open GTK views under Xvfb or a real desktop session when changing UI
-construction. Headless tests do not catch every GTK runtime failure.
+construction. Headless tests do not catch every GTK runtime failure. For UI
+changes, also run `scripts/check-static.sh`; it catches missing/shadowed names
+and unused imports that `compileall` misses.
 
 Package changes should also validate desktop/AppStream metadata and follow
 `docs/PACKAGING.md`.
+
+Do not add push/pull-request CI test workflows. The human runs these checks
+during development; adding automatic per-commit test jobs only slows the
+repository down.
 
 ## Invariants
 
@@ -62,11 +70,15 @@ Package changes should also validate desktop/AppStream metadata and follow
   and uninstall.
 - Package launchers must resolve `/usr/bin/ascii-saver`, the matching watcher,
   and `ttfx` through the documented `ASCII_SAVER_*` environment variables.
+- The Home status/playback view and preferences live in one
+  `Adw.ApplicationWindow` (`SettingsWindow`, native `SettingsPage` sections).
+  Keep the Effect Library, Playlist Editor and Artwork Editor as separate
+  windows; do not reintroduce a separate dashboard window.
 - Source/user-local builds are ordinary builds unless `install-dev.sh` marked
   the installed tree (`.development-build`). Only marked builds use the
-  libadwaita `devel` window class, the development About/diagnostics channel
-  and Tools → Development. Diagnostics still offers watcher-conflict repair in
-  any build.
+  libadwaita `devel` window class, the development About/diagnostics channel,
+  and Tools → Development. Diagnostics must still offer the watcher-conflict
+  repair whenever a live conflict is detected in any build.
 - The idle watcher lock is per user, not per installation. The repair path
   must never delete a live foreign PID file, and a development/source build
   must hide a distro package's `/etc/xdg/autostart` entry so the next login
@@ -76,7 +88,8 @@ Package changes should also validate desktop/AppStream metadata and follow
 
 ## Release workflow
 
-1. Bump the version consistently and add a changelog entry/release note.
+1. Run `python3 scripts/bump-version.py X.Y.Z`, then update the README
+   release banner and add the release note narrative.
 2. Run the required checks.
 3. Commit and push to `main`.
 4. Publish with:
@@ -103,3 +116,7 @@ Environments** periodically to refresh fixed Debian and Arch images.
   those caches unless a measured alternative is faster.
 - Many tests are source-contract tests. Moving files requires updating their
   path helpers and the shared `tests/_bootstrap.py`.
+- `install.sh` fingerprints `ttfx-rust` and the selected native watcher source
+  tree and stores stamps in the installed app. Python/data-only upgrades reuse
+  the installed `ttfx` and watcher without Cargo/CMake. Bump `native_build_tag`
+  when native compiler/linker flags or the fingerprint inputs change.

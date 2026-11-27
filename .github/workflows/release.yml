@@ -226,35 +226,34 @@ jobs:
           exists() {
             docker manifest inspect "$1" >/dev/null 2>&1
           }
-          debian=ghcr.io/justadreamerfl/ascii-saver-build-debian:latest
-          if exists "$debian"; then
-            echo "Present: $debian" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Building: $debian" >> "$GITHUB_STEP_SUMMARY"
-            docker build --file .github/images/debian.Dockerfile \
-              --tag "$debian" .github/images
-            docker push "$debian"
-          fi
-          while read -r version; do
-            image="ghcr.io/justadreamerfl/ascii-saver-build-fedora:$version"
+          ensure_image() {
+            local image=$1 dockerfile=$2 fedora_version=${3:-}
             if exists "$image"; then
               echo "Present: $image" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "Building: $image" >> "$GITHUB_STEP_SUMMARY"
-              docker build --file .github/images/fedora.Dockerfile \
-                --build-arg "FEDORA_VERSION=$version" --tag "$image" .github/images
-              docker push "$image"
+              return
             fi
+            echo "Building: $image" >> "$GITHUB_STEP_SUMMARY"
+            local args=()
+            if [[ -n "$fedora_version" ]]; then
+              args=(--build-arg "FEDORA_VERSION=$fedora_version")
+            fi
+            docker build --file ".github/images/$dockerfile" "${args[@]}" \
+              --tag "$image" .github/images
+            docker push "$image"
+          }
+
+          pids=()
+          ensure_image ghcr.io/justadreamerfl/ascii-saver-build-debian:latest \
+            debian.Dockerfile & pids+=($!)
+          ensure_image ghcr.io/justadreamerfl/ascii-saver-build-arch:base \
+            arch.Dockerfile & pids+=($!)
+          while read -r version; do
+            ensure_image "ghcr.io/justadreamerfl/ascii-saver-build-fedora:$version" \
+              fedora.Dockerfile "$version" & pids+=($!)
           done < <(jq -r '.[]' <<<"$FEDORA_VERSIONS")
-          arch=ghcr.io/justadreamerfl/ascii-saver-build-arch:base
-          if exists "$arch"; then
-            echo "Present: $arch" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Building: $arch" >> "$GITHUB_STEP_SUMMARY"
-            docker build --file .github/images/arch.Dockerfile \
-              --tag "$arch" .github/images
-            docker push "$arch"
-          fi
+          for pid in "${pids[@]}"; do
+            wait "$pid"
+          done
 
   fedora:
     name: Fedora ${{ matrix.version }} package

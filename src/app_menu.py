@@ -147,7 +147,7 @@ def show_help(parent):
         ('Getting started', (
             ('Start Now', 'Launches the fullscreen screensaver. Move the mouse or press a key to dismiss it.'),
             ('Preview', 'Opens a persistent, resizable window that plays the full effect sequence.'),
-            ('Preferences', 'Adjust activation, appearance, displays, animations and preview settings.'),
+            ('Home', 'Shows renderer and idle-watcher status. The same window contains activation, appearance, display, animation and preview settings.'),
         )),
         ('Explore', (
             ('Effect Library', 'Browse all effects, enable or disable them, and preview an individual effect.'),

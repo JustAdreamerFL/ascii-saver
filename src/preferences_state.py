@@ -1,25 +1,13 @@
 """Configuration read/write, validation, and change tracking."""
 from __future__ import annotations
-import os
-import sys
 import json
-import signal
-import threading
-import subprocess
-from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gio, Gdk, Pango
+from gi.repository import Gtk, Adw, GLib, Gdk, Pango
 import ctl
-from helpers import load_config, valid_color
-from playlist_engine import validate, DEFAULT_PLAYLISTS
-from effect_library import select_effects
-from animated_preview import update_visible_previews
-from effect_preview_window import EffectPreviewWindow
-from effect_profiles import read_records, profile
-from performance_ui import PerformanceWindow
-from effect_catalog import EFFECTS
+from helpers import load_config
+from playlist_engine import DEFAULT_PLAYLISTS
 from palette_engine import palette_color_for_round
 from preferences_model import validate_form
 from edit_state import EditBaseline
@@ -27,14 +15,14 @@ from monitor_config import merge_monitor_settings
 
 class PreferenceStateMixin:
     def _connect_dirty_signals(self):
-        controls = [self.enabled, self.respect_inhibitors, self.ignore_fullscreen,
+        controls = [self.respect_inhibitors, self.ignore_fullscreen,
                     self.per_monitor, self.per_monitor_visuals, self.shared_effect, self.cycle_palette, self.override_effect_colors, self.palette_ping_pong,
                     self.delay, self.frame_rate, self.effect_hold,
                     self.palette_steps, self.speed, self.duration_factor,
                     self.time_scale, self.simulation_hold, self.auto_fit_artwork]
         for widget in controls:
-            signal = "notify::active" if isinstance(widget, (Gtk.Switch, Adw.SwitchRow)) else "value-changed"
-            widget.connect(signal, self._mark_dirty)
+            signal_name = "notify::active" if isinstance(widget, (Gtk.Switch, Adw.SwitchRow)) else "value-changed"
+            widget.connect(signal_name, self._mark_dirty)
         self.font.connect("notify::font-desc", self._mark_dirty)
         self.font.connect("notify::font-desc", self._refresh_fit_warnings)
         self.per_monitor.connect("notify::active", self._refresh_fit_warnings)
@@ -103,7 +91,7 @@ class PreferenceStateMixin:
         font = self.font.get_font_desc()
         return (
             tuple(widget.get_active() for widget in (
-                self.enabled, self.respect_inhibitors, self.ignore_fullscreen,
+                self.respect_inhibitors, self.ignore_fullscreen,
                 self.per_monitor, self.per_monitor_visuals, self.shared_effect,
                 self.cycle_palette, self.override_effect_colors, self.palette_ping_pong,
                 self.auto_fit_artwork, self.playlist_mode)),
@@ -158,7 +146,6 @@ class PreferenceStateMixin:
         self.library_preview_mode.set_selected(self.effect_preview_mode.get_selected())
         playlists = config.get("playlists", DEFAULT_PLAYLISTS)
         self.playlists_text.get_buffer().set_text(json.dumps(playlists, indent=2))
-        self.enabled.set_active(bool(config["enabled"]))
         self.respect_inhibitors.set_active(bool(config.get("respect_inhibitors", True)))
         self.ignore_fullscreen.set_active(bool(config.get("ignore_fullscreen", True)))
         self.delay.set_value(int(config["idle_delay"]))
@@ -194,7 +181,7 @@ class PreferenceStateMixin:
         self._update_monitor_controls()
         self._refresh_fit_warnings()
         self._loading_preferences = False
-        self._refresh_watcher_control()
+        self._refresh_activation_control()
         self._refresh_gallery_palette()
         if hasattr(self, "_saved_snapshot"):
             self._mark_saved()
@@ -265,7 +252,6 @@ class PreferenceStateMixin:
                     "effect_preview_mode": (
                         "window" if self.effect_preview_mode.get_selected() == 0 else "inline"),
                     "playlists": checked.playlists,
-                    "enabled": self.enabled.get_active(),
                     "respect_inhibitors": self.respect_inhibitors.get_active(),
                     "ignore_fullscreen": self.ignore_fullscreen.get_active(),
                     "idle_delay": self.delay.get_value_as_int(),
@@ -298,10 +284,7 @@ class PreferenceStateMixin:
             return
         self._mark_saved()
         self._set_notice("Saved.")
-        # The dashboard belongs to this GApplication process. Update it now,
-        # without waiting for the normal two-second status poll.
-        app = self.get_application()
-        dashboard = getattr(app, "dashboard_window", None) if app else None
-        if dashboard is not None:
-            dashboard._refresh_status()
+        # The status and playback controls live in this same window. Refresh
+        # them immediately rather than waiting for the two-second poll.
+        self._refresh_status()
 

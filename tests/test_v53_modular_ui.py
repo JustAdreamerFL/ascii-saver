@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = {
+    "main_view": {"_make_main_view", "_refresh_status", "_run_command"},
     "preferences_shell": {"_make_shell", "_make_navigation"},
     "preferences_controls": {"_make_common_widgets", "_make_monitor_widgets"},
     "preferences_pages": {"_layout_preferences", "_make_raw_playlist"},
@@ -27,7 +28,7 @@ class ModularUITests(unittest.TestCase):
         source = ast.get_source_segment(source, init)
         for name in ('_make_shell', '_make_common_widgets', '_make_gallery_cards',
                      '_make_monitor_widgets', '_layout_preferences', '_make_gallery_window',
-                     '_make_navigation', '_make_raw_playlist'):
+                     '_make_main_view', '_make_navigation', '_make_raw_playlist'):
             self.assertIn('self.' + name + '()', source)
 
     def test_controllers_implement_their_methods(self):

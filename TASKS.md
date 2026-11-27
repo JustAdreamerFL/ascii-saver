@@ -1,6 +1,6 @@
 # ASCII Saver: current checklist
 
-Updated: 2026-11-09, V109. Source checks are **not** visual Wayland acceptance.
+Updated: 2026-11-24, V116 development. Source checks are **not** visual Wayland acceptance.
 
 ## V109: targeted Fedora fixes, source complete and live UI not verified
 
@@ -184,8 +184,9 @@ image-to-ASCII conversion, advanced tools and future online browsing, see
   Older projects/presets without the field remain readable; the three built-in
   ramps are unchanged. Source-level conversion, persistence and UI contracts
   tested; actual GTK/VTE glyph/caret/keyboard verification remains unchecked.
-- [ ] **M1.4d further polish** Optional blur or distinct sharpening modes,
-  only if they produce useful results beyond the existing edge definition.
+- [x] **M1.4d further polish** Optional softening blur before character
+  sampling and diagonal-aware fine sharpening after it, both neutral by default
+  and persisted in projects/presets. Live visual assessment remains pending.
 - [x] **M1.4e / V92** Optional local Artwork Details: tags, creator,
   description, stated license, and HTTPS source link, all stored in the
   existing metadata sidecar, with automatic read support for V90 tag-only
@@ -262,14 +263,13 @@ image-to-ASCII conversion, advanced tools and future online browsing, see
 
 ## Further user-reported improvements, not required for this release
 
-- [ ] **B212 (optional)** Consider a dedicated start/stop watcher-service control, but only after distinguishing service lifecycle from the existing automatic-activation preference.
+- [x] **B212 (optional)** Dedicated watcher lifecycle control: the Preferences **Idle watcher** switch and `ascii-saver watcher status|on|off` start/stop the watcher and manage login startup separately from the automatic-activation preference.
 - [ ] **B202** Visually verify slider current-value placement above its thumb (code uses Gtk.PositionType.TOP).
 - [ ] **A05/B211** Verify V83 bounded dashboard status and lack of redundant inline command logs on the real desktop.
 
 ## Deferred by request or lacking current evidence
 
 - [ ] Advanced transitions between **different** user-defined palettes (idea deferred by user).
-- [ ] KScreenLocker/wallpaper integration (future milestone; preserve secure authentication).
 - [ ] Reopen the old idle CPU ~8% report only if a fresh measurement reproduces it; not a confirmed current failure.
 
 The original observations and historical roadmaps are retained for context. See [MASTER-BACKLOG.md](MASTER-BACKLOG.md) for their full reconciliation; old unchecked boxes reflect historical snapshots, not current status.

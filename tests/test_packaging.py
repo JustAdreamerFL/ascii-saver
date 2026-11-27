@@ -51,6 +51,8 @@ class PackagingTests(unittest.TestCase):
         self.assertTrue((ROOT / "debian/control").is_file())
         self.assertTrue((ROOT / "packaging/fedora/ascii-saver.spec").is_file())
         self.assertTrue((ROOT / "packaging/arch/PKGBUILD").is_file())
+        for maintainer_script in ("ascii-saver.postinst", "ascii-saver.postrm", "triggers"):
+            self.assertTrue((ROOT / "debian" / maintainer_script).is_file())
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn("Debian package", workflow)
         self.assertIn("Fedora ${{ matrix.version }} package", workflow)

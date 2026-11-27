@@ -2,6 +2,8 @@ name: Build Environments
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
 
 permissions:
   contents: read
@@ -9,39 +11,45 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.image }}
+    name: Refresh dependency images
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - image: ascii-saver-build-debian
-            dockerfile: debian.Dockerfile
-            tag: latest
-            build_args: ""
-          - image: ascii-saver-build-fedora
-            dockerfile: fedora.Dockerfile
-            tag: "45"
-            build_args: FEDORA_VERSION=45
-          - image: ascii-saver-build-fedora
-            dockerfile: fedora.Dockerfile
-            tag: "44"
-            build_args: FEDORA_VERSION=44
-          - image: ascii-saver-build-arch
-            dockerfile: arch.Dockerfile
-            tag: base
-            build_args: ""
     steps:
       - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: .github/images
-          file: .github/images/${{ matrix.dockerfile }}
-          push: true
-          build-args: ${{ matrix.build_args }}
-          tags: ghcr.io/justadreamerfl/${{ matrix.image }}:${{ matrix.tag }}
+      - name: Resolve Fedora versions
+        id: fedora
+        shell: bash
+        run: |
+          latest=$(docker run --rm fedora:latest bash -lc \
+            "grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '\"'")
+          if [[ ! "$latest" =~ ^[0-9]+$ ]]; then
+            printf 'Could not resolve current Fedora release\n' >&2
+            exit 1
+          fi
+          printf 'versions=%s,%s\n' "$latest" "$((latest - 1))" >> "$GITHUB_OUTPUT"
+      - name: Build Debian environment
+        run: |
+          docker buildx build --push --file .github/images/debian.Dockerfile \
+            --tag ghcr.io/justadreamerfl/ascii-saver-build-debian:latest \
+            .github/images
+      - name: Build Arch environment
+        run: |
+          docker buildx build --push --file .github/images/arch.Dockerfile \
+            --tag ghcr.io/justadreamerfl/ascii-saver-build-arch:base \
+            .github/images
+      - name: Build Fedora environments
+        shell: bash
+        env:
+          FEDORA_VERSIONS: ${{ steps.fedora.outputs.versions }}
+        run: |
+          for version in ${FEDORA_VERSIONS//,/ }; do
+            docker buildx build --push --file .github/images/fedora.Dockerfile \
+              --build-arg "FEDORA_VERSION=$version" \
+              --tag "ghcr.io/justadreamerfl/ascii-saver-build-fedora:$version" \
+              .github/images
+          done

@@ -1,3 +1,10 @@
+ascii-saver (0.116.0) unstable; urgency=medium
+
+  * Add watcher CLI lifecycle controls, package smoke tooling and Photo blur/sharpening.
+  * Refresh desktop caches on install/removal and improve accessibility labels.
+
+ -- JustAdreamerFL <Slavouli@gmail.com>  Tue, 24 Nov 2026 00:00:00 +0000
+
 ascii-saver (0.115.0) unstable; urgency=medium
 
   * Add an idle watcher toggle to Preferences that starts/stops the watcher

@@ -245,7 +245,7 @@ class ArtworkEditor(Adw.Window):
         if not hasattr(self, "canvas_view"):
             return
         try:
-            shape = self.canvas_view.set_workspace(
+            self.canvas_view.set_workspace(
                 self.canvas_columns.get_value_as_int(), self.canvas_rows.get_value_as_int())
         except ValueError as error:
             self._canvas_error(str(error))
@@ -255,7 +255,7 @@ class ArtworkEditor(Adw.Window):
         self.canvas_workspace.get_popover().popdown()
 
     def _canvas_workspace_fit(self, *_unused):
-        shape = self.canvas_view.fit_workspace()
+        self.canvas_view.fit_workspace()
         self._sync_canvas_dimensions()
         self.canvas_workspace.get_popover().popdown()
 

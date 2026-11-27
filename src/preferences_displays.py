@@ -1,25 +1,10 @@
 """Monitor controls and text geometry diagnostics."""
 from __future__ import annotations
-import os
-import sys
-import json
-import signal
-import threading
-import subprocess
-from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gio, Gdk, Pango
+from gi.repository import Gdk, Pango
 import ctl
-from helpers import load_config, valid_color
-from playlist_engine import validate, DEFAULT_PLAYLISTS
-from effect_library import select_effects
-from animated_preview import update_visible_previews
-from effect_preview_window import EffectPreviewWindow
-from effect_profiles import read_records, profile
-from performance_ui import PerformanceWindow
-from effect_catalog import EFFECTS
 
 class DisplayControllerMixin:
     def _refresh_fit_warnings(self, *_args):

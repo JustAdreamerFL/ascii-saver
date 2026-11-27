@@ -11,6 +11,7 @@ missing GI methods/property mismatches not testable in an offline container.
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -21,9 +22,18 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Gio, Adw
 
-from settings import SettingsWindow, DashboardWindow
+from settings import SettingsWindow
 from adwaita_ui import LockablePreferencesGroup
 from component_versions import collect_versions
+from artwork_editor import ArtworkEditor
+from artwork_library_view import ArtworkLibraryWindow
+from artwork_online_view import OnlineArtworkWindow
+from artwork_templates_view import ArtworkTemplatesWindow
+from diagnostics_view import DiagnosticsWindow
+from effect_preview_window import EffectPreviewWindow
+from performance_ui import PerformanceWindow
+from photo_ascii_view import PhotoAsciiWindow
+from playlist_editor import Editor as PlaylistEditor
 
 
 def main():
@@ -33,16 +43,17 @@ def main():
         flags=Gio.ApplicationFlags.NON_UNIQUE,
     )
     app.register(None)
-    app.preferences_window = None
+    app.window = None
     window = SettingsWindow(app)
     try:
         assert isinstance(window, Adw.ApplicationWindow)
-        for name in ("general", "appearance", "displays", "animations", "preview"):
+        for name in ("home", "general", "appearance", "displays", "animations", "preview"):
             page = window._page_boxes[name]
             assert isinstance(page, Adw.PreferencesPage)
             window.sections.set_visible_child_name(name)
             assert window.sections.get_visible_child_name() == name
         assert isinstance(window.gallery_window, Adw.Window)
+        assert window.main_menu_button.get_menu_model() is not None
         for field in ("enabled", "respect_inhibitors", "ignore_fullscreen", "per_monitor", "cycle_palette", "playlist_mode"):
             assert isinstance(getattr(window, field), Adw.SwitchRow), field
         assert isinstance(window.section_groups["general"], LockablePreferencesGroup)
@@ -63,13 +74,71 @@ def main():
         assert all(not spin.is_sensitive() for spin in window.monitor_spins.values())
         assert isinstance(window.toast_overlay, Adw.ToastOverlay)
         assert isinstance(window.unsaved_banner, Gtk.Revealer)
-        dashboard = DashboardWindow(app)
+        assert isinstance(collect_versions(), dict)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            artworks = root / "artworks"
+            artworks.mkdir()
+            artwork = artworks / "smoke.txt"
+            artwork.write_text("@#*\n", encoding="utf-8")
+            for _ in range(2):
+                editor = ArtworkEditor(window, artwork, config_dir=root)
+                try:
+                    assert isinstance(editor, Adw.Window)
+                    assert editor.get_title() == "Edit Artwork · smoke.txt"
+                finally:
+                    editor.close()
+            photo = PhotoAsciiWindow(window, root, lambda _text: None)
+            try:
+                assert isinstance(photo, Adw.Window)
+                assert photo.get_title() == "Photo to ASCII"
+            finally:
+                photo.close()
+        diagnostics = DiagnosticsWindow(window)
         try:
-            assert dashboard.main_menu_button.get_menu_model() is not None
-            assert isinstance(collect_versions(), dict)
+            assert isinstance(diagnostics, Adw.Window)
         finally:
-            dashboard.close()
-        print("PASS: Adwaita pages, library, dashboard main menu and component status constructed")
+            diagnostics.close()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            library = ArtworkLibraryWindow(window, root)
+            try:
+                assert isinstance(library, Adw.Window)
+                assert library.get_title() == "My Artwork"
+            finally:
+                library.close()
+            online = OnlineArtworkWindow(window, root, lambda _text: None)
+            try:
+                assert isinstance(online, Adw.Window)
+                assert online.get_title() == "Explore Online Artwork"
+            finally:
+                online.close()
+            templates = ArtworkTemplatesWindow(window, lambda _text: None)
+            try:
+                assert isinstance(templates, Adw.Window)
+                assert templates.get_title() == "Explore ASCII styles"
+            finally:
+                templates.close()
+            preview = EffectPreviewWindow(window)
+            try:
+                assert isinstance(preview, Adw.Window)
+                assert preview.get_title() == "ASCII Saver · Effect preview"
+            finally:
+                preview.close()
+            performance_file = root / "performance.jsonl"
+            performance_file.write_text("", encoding="utf-8")
+            performance = PerformanceWindow(performance_file)
+            try:
+                assert isinstance(performance, Adw.Window)
+            finally:
+                performance.close()
+        playlists = PlaylistEditor(app)
+        try:
+            assert isinstance(playlists, Adw.ApplicationWindow)
+            assert playlists.get_title() == "ASCII Saver · Playlists"
+        finally:
+            playlists.close()
+        print("PASS: all major GTK windows, main view and component status constructed")
     finally:
         window.close()
     return 0

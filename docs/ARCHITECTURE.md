@@ -10,10 +10,11 @@ new desktop service.
 
 | Module | Responsibility |
 |---|---|
-| `settings.py` | Application entry point and lightweight composition of windows. |
-| `preferences_shell.py` | ViewStack, adaptive view switchers, unsaved-changes banner, header navigation. |
+| `settings.py` | Application entry point and single-window composition. |
+| `main_view.py` | Home page status and manual playback controls embedded in the application window. |
+| `preferences_shell.py` | ViewStack, adaptive navigation, unsaved-changes banner, header and primary menu. |
 | `preferences_controls.py` | Constructs preference controls and monitor-specific inputs without laying out pages. |
-| `preferences_pages.py` | Places controls in native Adw pages and groups for General, Appearance, Displays, Animations and Preview. |
+| `preferences_pages.py` | Places controls in native Adw pages and groups for Home, General, Appearance, Displays, Animations, Preview and Tools. |
 | `preferences_gallery_view.py` | Builds the Effect Library window, animated cards, filters and dedicated preview container. |
 | `preferences_gallery.py` | Lazy thumbnail playback, live preview process lifetime and library controller actions. |
 | `preferences_displays.py` | Monitor-specific control visibility and font-fit diagnostics. |
@@ -30,7 +31,9 @@ animated previews and time-series graphs).
 
 ### Startup and save path
 
-1. `SettingsApplication.open_preferences()` creates a `SettingsWindow`.
+1. `SettingsApplication.open_preferences()` or activation ensures one
+   `SettingsWindow` where the Home status/playback page and the configuration
+   pages share a single adaptive navigation shell.
 2. Window calls UI builders in their declared order; all signals are connected
    only after the full widget tree exists.
 3. `PreferenceStateMixin._load_preferences()` loads the user's configuration.
@@ -43,13 +46,14 @@ animated previews and time-series graphs).
 
 ### GNOME HIG / libadwaita decisions
 
-- Preferences use native `Adw.PreferencesPage` + `Adw.PreferencesGroup` and
-  labeled rows, instead of arbitrary tables and nested frames.
+- The Home page and configuration pages use native `Adw.PreferencesPage` +
+  `Adw.PreferencesGroup` and labeled rows, instead of arbitrary tables and
+  nested frames.
 - Boolean preferences are `Adw.SwitchRow` (title, explanatory subtitle,
   whole-row activation); independent monitor options are revealed only when
   that mode is active.
-- Navigation has five flat sections, adapting between an `Adw.ViewSwitcher`
-  and an `Adw.ViewSwitcherBar` as the window narrows.
+- Navigation has seven flat sections including Home, adapting between a wide
+  labeled sidebar and a compact selector as the window narrows.
 - Persistent unsaved state uses a non-reflowing overlay with Save/Discard,
   rather than a transient toast. Short action feedback can use `Adw.ToastOverlay`.
 - Dedicated effect browsing and playlist editing remain separate windows

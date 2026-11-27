@@ -97,6 +97,8 @@ class PhotoFinishingTests(unittest.TestCase):
             payload = json.loads(manifest.read_text())
             payload['settings'].pop('posterize')
             payload['settings'].pop('alpha_background')
+            payload['settings'].pop('blur')
+            payload['settings'].pop('sharpen')
             manifest.write_text(json.dumps(payload), encoding='utf-8')
             self.assertEqual(load_photo_project(root, ref).settings, self.defaults)
             payload['settings']['made_up_feature'] = 22
@@ -117,6 +119,8 @@ class PhotoFinishingTests(unittest.TestCase):
             payload = json.loads(file.read_text())
             payload['settings'].pop('posterize')
             payload['settings'].pop('alpha_background')
+            payload['settings'].pop('blur')
+            payload['settings'].pop('sharpen')
             file.write_text(json.dumps(payload), encoding='utf-8')
             loaded, skipped = list_presets(root)
             self.assertEqual(skipped, 0)
@@ -134,6 +138,10 @@ class FinishingUIContracts(unittest.TestCase):
         ast.parse(view)
         for part in ("self.advanced.set_expanded(False)",
                      "self.posterize = Adw.ComboRow(",
+                     "self.blur = Adw.SpinRow.new_with_range(0, 100, 10)",
+                     "self.sharpen = Adw.SwitchRow(title='Fine sharpening'",
+                     "blur=int(self.blur.get_value())",
+                     "sharpen=self.sharpen.get_active()",
                      "self.alpha_background = Adw.ComboRow(",
                      "self.alpha_background.set_sensitive(pixbuf.get_has_alpha())",
                      "(self.posterize, 'notify::selected')",

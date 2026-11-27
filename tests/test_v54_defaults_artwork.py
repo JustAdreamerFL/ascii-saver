@@ -1,6 +1,5 @@
 """Headless regression checks for Round 2 UI and artwork-library requests."""
 from _bootstrap import SRC, read_source  # noqa: F401
-import ast
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest

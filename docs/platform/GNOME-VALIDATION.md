@@ -13,7 +13,7 @@ This is a **deferred test**, not a claim of compatibility or a scheduled reminde
 
 - [ ] Fullscreen cursor may remain visible on Mutter Wayland. V61 reapplies the blank cursor at GTK map and at the underlying GDK surface. Confirm actual cursor behavior on GNOME; pointer visibility outside app-owned surfaces remains compositor-controlled.
 - [ ] Dash to Dock can remain visible *over* the fullscreen ASCII Saver after lock/unlock if the extension has kept its actor shown. This is **not** a missing `gtk4-layer-shell` package: Mutter does not implement `wlr-layer-shell`, and a normal Wayland client cannot promise to raise above GNOME Shell extension actors. Reproduce both with and without Dash to Dock; investigate an **optional** GNOME Shell extension integration or extension-specific fullscreen/auto-hide setting. Do not secretly disable another extension or modify its settings.
-- [ ] Test live monitor hotplug/unplug while the dashboard and preferences are open. V61 labels subscribe to GdkDisplay's items-changed signal, without polling. Future improvement: dynamically add/remove *per-monitor configuration rows*, preserving unsaved and disconnected monitor settings.
+- [ ] Test live monitor hotplug/unplug while the main window is open. V61 labels subscribe to GdkDisplay's items-changed signal, without polling. Future improvement: dynamically add/remove *per-monitor configuration rows*, preserving unsaved and disconnected monitor settings.
 - [ ] After core GNOME screensaver works, explicitly test regular fullscreen window stacking, focus, input dismissal and GNOME locking without Layer Shell.
 
 ## V62 verification after V61 unsuccessful cursor mitigation

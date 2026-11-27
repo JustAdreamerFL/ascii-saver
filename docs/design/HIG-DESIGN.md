@@ -6,16 +6,15 @@ the KDE idle watcher remains C++/Qt6. Neither has a libadwaita equivalent.
 
 ## Design decisions
 
-- **Navigation:** five named preference categories with `Adw.ViewStack`,
-  `Adw.ViewSwitcher`, `Adw.ViewSwitcherBar`, and `Adw.Breakpoint`. The latter
-  puts navigation at the bottom for narrower windows. HIG recommends 3–5 views
-  for switchers and bottom navigation when the header is too narrow.
+- **Navigation:** the Home status/playback view and the configuration pages
+  share one `Adw.ViewStack` with seven named sections. A labeled sidebar is
+  used on wide windows and a single compact selector on narrow windows.
 - **Preferences:** native `Adw.PreferencesPage`, `Adw.PreferencesGroup` and
   `Adw.ActionRow` replace the large label/control grids. Control descriptions
   now appear below their labels rather than exclusively as tooltips. Native
   `Adw.ExpanderRow` groups advanced controls.
-- **Scroll-safe editing:** every slider and spin button carries a small flat
-  padlock beside it, following Riff's preference lock. Each control starts
+- **Scroll-safe editing:** every slider and spin button carries a small
+  flat padlock beside it, following Riff's preference lock. Each control starts
   insensitive, so wheel scrolling or a stray click cannot change that value
   until its padlock is unlocked. Switches, action rows, page scrolling and
   navigation stay usable, and locks reset when a new Preferences window opens.
@@ -25,8 +24,8 @@ the KDE idle watcher remains C++/Qt6. Neither has a libadwaita equivalent.
   at wide sizes and a navigable single page on narrow sizes. `Adw.EntryRow` and
   `Adw.SwitchRow` replace plain name and enable/shuffle controls.
 - **Other windows:** the library, effect live preview and performance monitor
-  use `Adw.Window`, `Adw.ToolbarView` and `Adw.HeaderBar`; the main dashboard
-  uses Adwaita groups for controls.
+  use `Adw.Window`, `Adw.ToolbarView` and `Adw.HeaderBar`; the Home page uses
+  the same Adwaita groups inside the main application window.
 - **Feedback:** pending Save/Discard is a persistent overlay, not a transient
   toast, since it represents ongoing unsaved state. Brief action results also
   use `Adw.ToastOverlay`. Detailed diagnostics remain readable in the page.
@@ -47,9 +46,9 @@ the KDE idle watcher remains C++/Qt6. Neither has a libadwaita equivalent.
 
 `Adw.PreferencesWindow` has been deprecated since libadwaita 1.6, and
 `Adw.PreferencesDialog` (1.5+) is preferred for a dialog. This application
-needs a separate persistent preferences **window** with user-requested view
-switching, so we use `Adw.ApplicationWindow` containing the nondeprecated
-`Adw.PreferencesPage` and related widgets instead of `PreferencesWindow`.
+needs one persistent main window with user-requested view switching, so we use
+`Adw.ApplicationWindow` containing the nondeprecated `Adw.PreferencesPage` and
+related widgets instead of `PreferencesWindow`.
 
 ## Verification limits
 

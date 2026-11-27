@@ -41,6 +41,8 @@ class PhotoSettings:
     cell_aspect: float = 0.52  # monospace glyph physical width / line height
     gamma: float = 1.0  # 0.5..2.5, >1 brightens midtones
     edge: int = 0  # 0..100, local unsharp masking after sampling
+    blur: int = 0  # 0..100, local softening before edge/dither
+    sharpen: bool = False  # diagonal-aware local contrast after blur
     dither: bool = False  # Floyd-Steinberg luminance error diffusion
     posterize: int = 0  # 0 = off; otherwise 2..8 luminance bands
     alpha_background: str = 'white'  # white, gray or black behind RGBA pixels
@@ -62,6 +64,10 @@ class PhotoSettings:
             raise ValueError('Gamma must be between 0.5 and 2.5.')
         if not 0 <= self.edge <= 100:
             raise ValueError('Edge definition must be between 0 and 100.')
+        if not 0 <= self.blur <= 100:
+            raise ValueError('Blur must be between 0 and 100.')
+        if not isinstance(self.sharpen, bool):
+            raise ValueError('Fine sharpening must be on or off.')
         if not isinstance(self.dither, bool):
             raise ValueError('Dithering must be on or off.')
         if type(self.posterize) is not int or self.posterize not in (0, 2, 3, 4, 5, 6, 7, 8):
@@ -157,6 +163,51 @@ def photo_to_ascii(pixels: bytes, width: int, height: int, *,
                 gray = 255 * int(gray * bands / 255 + 0.5) / bands
             samples.append(gray)
         values.append(samples)
+
+    if opts.blur:
+        strength = opts.blur / 100
+        softened: list[list[float | None]] = []
+        for row, samples in enumerate(values):
+            line: list[float | None] = []
+            for col, center in enumerate(samples):
+                if center is None:
+                    line.append(None)
+                    continue
+                neighbors = [
+                    values[y][x]
+                    for y in range(max(0, row - 1), min(opts.rows, row + 2))
+                    for x in range(max(0, col - 1), min(opts.columns, col + 2))
+                    if (y, x) != (row, col) and values[y][x] is not None
+                ]
+                if not neighbors:
+                    line.append(center)
+                    continue
+                local_mean = sum(neighbors) / len(neighbors)
+                line.append(center * (1 - strength) + local_mean * strength)
+            softened.append(line)
+        values = softened
+
+    if opts.sharpen:
+        sharpened: list[list[float | None]] = []
+        for row, samples in enumerate(values):
+            line: list[float | None] = []
+            for col, center in enumerate(samples):
+                if center is None:
+                    line.append(None)
+                    continue
+                neighbors = [
+                    values[y][x]
+                    for y in range(max(0, row - 1), min(opts.rows, row + 2))
+                    for x in range(max(0, col - 1), min(opts.columns, col + 2))
+                    if (y, x) != (row, col) and values[y][x] is not None
+                ]
+                if not neighbors:
+                    line.append(center)
+                    continue
+                local_mean = sum(neighbors) / len(neighbors)
+                line.append(min(255, max(0, center + 1.2 * (center - local_mean))))
+            sharpened.append(line)
+        values = sharpened
 
     if opts.edge:
         # Use the original sampled grid for every neighbor lookup, so one

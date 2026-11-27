@@ -1,20 +1,15 @@
-"""Dedicated libadwaita preference screen builders."""
+"""Adaptive single-window shell shared by the Home and preference views."""
 from __future__ import annotations
-import os
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gdk
-import ctl
+from gi.repository import Gtk, Adw, GLib
 from adwaita_ui import SettingsPage
 from build_channel import development_build
-from animated_preview import AnimatedPreview
-from effect_catalog import EFFECTS
-from pathlib import Path
 
 class ShellBuilderMixin:
     def _make_shell(self):
-        self.set_default_size(670, 660)
+        self.set_default_size(700, 680)
         self.set_size_request(360, 320)
         self._loading_preferences = True
         self._pending_changes = False
@@ -25,6 +20,7 @@ class ShellBuilderMixin:
         self.sections = Adw.ViewStack()
         self._page_boxes = {}
         for name, title, icon in (
+            ("home", "Home", "go-home-symbolic"),
             ("general", "General", "preferences-system-symbolic"),
             ("appearance", "Appearance", "applications-graphics-symbolic"),
             ("displays", "Displays", "video-display-symbolic"),
@@ -38,14 +34,9 @@ class ShellBuilderMixin:
             page_info = self.sections.add_titled(page, name, title)
             page_info.set_icon_name(icon)
             self._page_boxes[name] = page
-        general = self._page_boxes["general"]
-        appearance = self._page_boxes["appearance"]
-        displays = self._page_boxes["displays"]
-        animations = self._page_boxes["animations"]
-        preview_page = self._page_boxes["preview"]
 
-        # Preferences contain settings only. Renderer/watchdog process states
-        # belong to the main dashboard, not among editable preferences.
+        # The Home page shows renderer/watchdog process state. Configuration
+        # pages remain settings-only.
 
         # Save / Discard live outside page scroll and appear only when dirty.
         self.unsaved_banner = Gtk.Revealer()
@@ -81,9 +72,9 @@ class ShellBuilderMixin:
         narrow breakpoint from ever activating and clips settings horizontally.
         Prefer one keyboard-accessible selector with the current page name.
         """
-        names = ("general", "appearance", "displays", "animations", "preview", "tools")
+        names = ("home", "general", "appearance", "displays", "animations", "preview", "tools")
         self.compact_categories = Gtk.DropDown.new_from_strings(
-            ["General", "Appearance", "Displays", "Animations", "Preview", "Tools"])
+            ["Home", "General", "Appearance", "Displays", "Animations", "Preview", "Tools"])
         self.compact_categories.set_tooltip_text("Choose preferences section")
         self.compact_categories.set_size_request(130, -1)
         self._categories_sync = False
@@ -122,7 +113,7 @@ class ShellBuilderMixin:
         self.navigation_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.navigation_list.add_css_class("navigation-sidebar")
         self.navigation_rows = []
-        for label in ("General", "Appearance", "Displays", "Animations", "Preview", "Tools"):
+        for label in ("Home", "General", "Appearance", "Displays", "Animations", "Preview", "Tools"):
             row = Gtk.ListBoxRow()
             row.set_child(Gtk.Label(label=label, xalign=0, margin_start=12,
                                     margin_end=12, margin_top=9, margin_bottom=9))
@@ -138,7 +129,7 @@ class ShellBuilderMixin:
         self.sections.set_hexpand(True)
         self.navigation_list.select_row(self.navigation_rows[0])
         self.header_title = Gtk.Label(
-            label="ASCII Saver (Development)" if development_build() else "Preferences",
+            label="ASCII Saver (Development)" if development_build() else "ASCII Saver",
             css_classes=["title"])
         self.header_stack = Gtk.Stack()
         self.header_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
@@ -197,6 +188,9 @@ class ShellBuilderMixin:
         title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         title_box.append(self.header_stack)
         header.set_title_widget(title_box)
+        # The primary menu belongs to the one application window, not a
+        # separate dashboard window.
+        header.pack_end(self.main_menu_button)
         toolbar_view = Adw.ToolbarView()
         toolbar_view.add_top_bar(header)
         self.toast_overlay = Adw.ToastOverlay()

@@ -106,6 +106,12 @@ Updated 2026-11-08 for experimental V105. This **expands**, but does not replace
 - [x] **B212** Dashboard distinguishes watcher process, automatic activation, and manual playback (V82). **Optional watcher-service start/stop control remains a proposal, not part of V82.**
 - [x] **B213 (source)** Effect Library is now an application-owned, non-transient top-level window (V84). **KDE Task Manager visibility/grouping needs runtime confirmation.**
 - [x] **B214** The single visible preview-mode selector lives in Effect Library (V81).
+- [ ] **B215** Make replacing the screensaver's default artwork a direct action.
+  "Edit Artwork" only opens `logo.txt`, while an artwork imported into My
+  Artwork must be selected again per display (and per-display artwork was
+  ignored unless per-display palettes were enabled). Add a visible
+  "Use as default artwork" action in My Artwork and keep the selected-artwork
+  path honored whenever per-display playback is enabled. Reported 2026-11-26.
 
 ## Measurements, diagnostics and artwork editing (C)
 

@@ -31,7 +31,6 @@ class DiagnosticsModelTests(unittest.TestCase):
 
     def test_doctor_uses_separate_window_not_general_notice(self):
         src = source('preferences_actions.py')
-        tree = ast.parse(src)
         self.assertIn('if command == "doctor":\n            self._open_diagnostics(_button)\n            return', src)
         self.assertIn('from diagnostics_view import DiagnosticsWindow', src)
         view = source('diagnostics_view.py')

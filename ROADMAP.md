@@ -4,7 +4,7 @@ Fedora screenshots of the V106 Preferences proved the earlier breakpoint-based d
 
 # ASCII Saver: active product roadmap
 
-Updated: **2026-11-09** (V109). This is the maintained roadmap for planned work, UX
+Updated: **2026-11-24** (V116 development). This is the maintained roadmap for planned work, UX
 principles and milestones. It does not replace the bug register in
 [MASTER-BACKLOG.md](MASTER-BACKLOG.md), the actionable checkboxes in
 [TASKS.md](TASKS.md), or the dated release history in [CHANGELOG.md](CHANGELOG.md).
@@ -124,9 +124,9 @@ milestone. Implemented iteratively in experimental source releases.
   project or reusable preset. Old V89/V91 files remain loadable with neutral
   defaults, and existing artwork stays unchanged until explicit export.
   Pure headless regression tests pass; real GTK visual assessment remains open.
-- [ ] Further polish: optional blur or distinct sharpening styles, only if
-  genuinely helpful beyond the existing edge definition. Do not confuse
-  edge-definition with an edge-only conversion.
+- [x] Optional softening blur before character sampling and diagonal-aware
+  fine sharpening after it, both neutral by default and persisted in
+  projects/presets. Live visual assessment remains open.
 - [x] **V94: safe custom ASCII ramps.** The basic style menu now includes
   Custom. Selecting it expands Advanced and reveals a 2–63-character ramp
   entry ordered from dark to light, with an implicit lightest space. Only

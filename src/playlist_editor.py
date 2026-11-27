@@ -15,7 +15,7 @@ from animated_preview import AnimatedPreview, update_visible_previews
 from palette_engine import palette_color_for_round
 from effect_preview_window import EffectPreviewWindow
 from window_shortcuts import install_close_shortcuts
-from adwaita_ui import make_group, action_row
+from adwaita_ui import make_group
 from edit_state import EditBaseline
 from playlist_gallery_model import visible_effects, selection_caption
 from effect_metadata import effect_caption
@@ -63,6 +63,7 @@ class Editor(Adw.ApplicationWindow):
         ]:
             button = Gtk.Button.new_from_icon_name(icon)
             button.set_tooltip_text(tip)
+            button.update_property([Gtk.AccessibleProperty.LABEL], [tip])
             button.set_hexpand(True)
             button.connect('clicked', callback)
             buttons.append(button)
@@ -337,7 +338,6 @@ class Editor(Adw.ApplicationWindow):
         self._mark_playlist_dirty()
 
     def generate_measured_playlists(self, _button):
-        from pathlib import Path
         import os
         cache=Path(os.environ.get("XDG_CACHE_HOME",str(Path.home()/".cache"))) / "ascii-saver"
         pattern=list(PATTERNS)[self.pattern.get_selected()]
@@ -454,6 +454,7 @@ class Editor(Adw.ApplicationWindow):
             controls.append(check)
             play = Gtk.Button.new_from_icon_name('media-playback-start-symbolic')
             play.set_tooltip_text(f'Play {effect} with your own artwork in a separate preview window')
+            play.update_property([Gtk.AccessibleProperty.LABEL], [f'Play {effect}'])
             play.connect('clicked', self._play_effect, effect)
             controls.append(play)
             tile.append(controls)

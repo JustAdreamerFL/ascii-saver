@@ -53,13 +53,13 @@ class ActivationStatusTests(unittest.TestCase):
         self.assertIn('Paused', result['automatic'])
         self.assertIn('automatic launch disabled', result['watcher'])
 
-    def test_dashboard_configure_does_not_mutate_unsaved_preferences(self):
-        src = (SRC / 'settings.py').read_text()
+    def test_main_view_configure_does_not_mutate_unsaved_preferences(self):
+        src = (SRC / 'main_view.py').read_text()
         self.assertIn('"Automatic activation", "Configure"', src)
         self.assertIn('application.open_preferences("general")', src)
         self.assertIn('self.automatic_row.set_subtitle(status["automatic"])', src)
         self.assertNotIn('ctl.update_config("enabled"', src)
-        for item in ('settings.py','status_model.py','effect_metadata.py',
+        for item in ('settings.py','main_view.py','status_model.py','effect_metadata.py',
                      'playlist_editor.py','preferences_gallery_view.py'):
             ast.parse(read_source(item))
 

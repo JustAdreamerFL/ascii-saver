@@ -1,31 +1,24 @@
 """Dedicated libadwaita preference screen builders."""
 from __future__ import annotations
-import os
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gdk, Pango
-import ctl
-from adwaita_ui import (SettingsPage, make_group, make_lockable_group, action_row,
-                        adaptive_action_row, AdaptiveControlRow, adaptive_append_action)
+from gi.repository import Gtk, Adw, Gdk
+from adwaita_ui import (make_group, make_lockable_group, adaptive_action_row,
+                        AdaptiveControlRow, adaptive_append_action)
 from build_channel import development_build
-from animated_preview import AnimatedPreview
-from effect_catalog import EFFECTS
-from preferences_defaults import NUMERIC_DEFAULTS, default_for, install_numeric_reset
+from preferences_defaults import default_for, install_numeric_reset
 from window_shortcuts import install_close_shortcuts
 
 class PageBuilderMixin:
 
 
     def _layout_preferences(self):
-        general = self._page_boxes["general"]
         appearance = self._page_boxes["appearance"]
         displays = self._page_boxes["displays"]
         animations = self._page_boxes["animations"]
-        preview_page = self._page_boxes["preview"]
         rows = (
             ("general", "Automatic activation", self.enabled),
-            ("general", "Idle watcher", self.watcher),
             ("general", "Respect application inhibitors", self.respect_inhibitors),
             ("general", "Protect fullscreen apps", self.ignore_fullscreen),
             ("general", "Idle delay (seconds)", self.delay),
@@ -43,8 +36,7 @@ class PageBuilderMixin:
             ("displays", "Independent monitor settings", self.per_monitor),
         )
         subtitles = {
-            "Automatic activation": "Start after the idle delay if no application is inhibiting it.",
-            "Idle watcher": "Background service that detects when the desktop becomes idle.",
+            "Automatic activation": "Start the idle watcher at login and show the screensaver when the desktop is idle.",
             "Respect application inhibitors": "Do not interrupt videos, games and presentations.",
             "Protect fullscreen apps": "Avoid launching over fullscreen windows (requires the KWin helper).",
             "Idle delay (seconds)": "",
@@ -98,6 +90,8 @@ class PageBuilderMixin:
         background_reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         background_reset.add_css_class("flat")
         background_reset.set_tooltip_text("Restore default background color")
+        background_reset.update_property(
+            [Gtk.AccessibleProperty.LABEL], ["Restore default background color"])
         def reset_background(*_args):
             rgba = Gdk.RGBA()
             rgba.parse("#000000")

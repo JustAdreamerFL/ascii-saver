@@ -11,7 +11,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 gi.require_version('GdkPixbuf', '2.0')
-from gi.repository import Gtk, Adw, Gio, GLib, GdkPixbuf
+from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GdkPixbuf
 from window_shortcuts import install_close_shortcuts
 
 from photo_ascii import (AVAILABLE_RAMPS, CUSTOM_RAMP_NAME, DEFAULT_CUSTOM_RAMP,
@@ -185,6 +185,14 @@ class PhotoAsciiWindow(Adw.Window):
         self.edge.set_subtitle('Emphasize local detail without changing the photo')
         self.edge.set_digits(0)
         self.advanced.add_row(self.edge)
+        self.blur = Adw.SpinRow.new_with_range(0, 100, 10)
+        self.blur.set_title('Softening blur')
+        self.blur.set_subtitle('Smooth fine noise before character sampling; 0 is neutral')
+        self.blur.set_digits(0)
+        self.advanced.add_row(self.blur)
+        self.sharpen = Adw.SwitchRow(title='Fine sharpening',
+                                     subtitle='Diagonal-aware local contrast, distinct from edge definition')
+        self.advanced.add_row(self.sharpen)
         self.dither = Adw.SwitchRow(title='Dithering',
                                     subtitle='Mix different character densities to smooth gradients')
         self.advanced.add_row(self.dither)
@@ -207,7 +215,7 @@ class PhotoAsciiWindow(Adw.Window):
             subtitle='Type 2–63 different ASCII symbols, darkest first. A blank for highlights is added automatically.'))
         self.ramp.connect('notify::selected', self._ramp_selected)
         reset_row = Adw.ActionRow(title='Restore advanced defaults',
-                                  subtitle='Neutral gamma, no edge boost or dithering, default custom symbols, no posterization, white background')
+                                  subtitle='Neutral gamma, no edge boost, blur or fine sharpening, no dithering or posterization, default symbols, white background')
         reset_button = Gtk.Button(label='Reset', valign=Gtk.Align.CENTER)
         reset_button.connect('clicked', self._reset_advanced)
         reset_row.add_suffix(reset_button)
@@ -222,6 +230,8 @@ class PhotoAsciiWindow(Adw.Window):
                                (self.invert, 'notify::active'),
                                (self.gamma, 'notify::value'),
                                (self.edge, 'notify::value'),
+                               (self.blur, 'notify::value'),
+                               (self.sharpen, 'notify::active'),
                                (self.dither, 'notify::active'),
                                (self.posterize, 'notify::selected'),
                                (self.alpha_background, 'notify::selected'),
@@ -294,6 +304,8 @@ class PhotoAsciiWindow(Adw.Window):
             self.invert.set_active(settings.invert)
             self.gamma.set_value(settings.gamma)
             self.edge.set_value(settings.edge)
+            self.blur.set_value(settings.blur)
+            self.sharpen.set_active(settings.sharpen)
             self.dither.set_active(settings.dither)
             self.posterize.set_selected(0 if settings.posterize == 0 else settings.posterize - 1)
             self.alpha_background.set_selected(('white', 'gray', 'black').index(settings.alpha_background))
@@ -369,6 +381,8 @@ class PhotoAsciiWindow(Adw.Window):
         # Every changed control schedules the same coalesced preview update.
         self.gamma.set_value(1.0)
         self.edge.set_value(0)
+        self.blur.set_value(0)
+        self.sharpen.set_active(False)
         self.dither.set_active(False)
         self.posterize.set_selected(0)
         self.alpha_background.set_selected(0)
@@ -467,6 +481,8 @@ class PhotoAsciiWindow(Adw.Window):
                              custom_ramp=custom,
                              gamma=round(self.gamma.get_value(), 1),
                              edge=int(self.edge.get_value()),
+                             blur=int(self.blur.get_value()),
+                             sharpen=self.sharpen.get_active(),
                              dither=self.dither.get_active(),
                              posterize=0 if self.posterize.get_selected() == 0 else self.posterize.get_selected() + 1,
                              alpha_background=('white', 'gray', 'black')[self.alpha_background.get_selected()])

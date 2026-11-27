@@ -112,7 +112,7 @@ class EditStateTests(unittest.TestCase):
     def test_playlist_editor_closed_does_not_reload_other_preferences(self):
         code = (SRC / 'preferences_actions.py').read_text()
         self.assertIn('self.get_application().open_playlist_editor()', code)
-        self.assertIn('self.preferences_window._reload_external_playlists()', (SRC / 'application_actions.py').read_text())
+        self.assertIn('self.window._reload_external_playlists()', (SRC / 'application_actions.py').read_text())
         self.assertNotIn('GLib.idle_add(self._load_preferences)', code)
 
     def test_external_playlists_refresh_preserves_unsaved_other_widgets(self):

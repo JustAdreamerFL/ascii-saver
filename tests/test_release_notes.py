@@ -47,6 +47,8 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn("sudo dnf install ./ascii-saver-0.111.0-1.fc44.x86_64.rpm", text)
         self.assertIn("Source archives", text)
         self.assertIn("SHA256SUMS", text)
+        self.assertIn("### Install automatically", text)
+        self.assertIn("install-online.sh | bash", text)
         self.assertNotIn("/tmp/", text)
 
     def test_details_are_omitted_when_no_older_versions_exist(self):

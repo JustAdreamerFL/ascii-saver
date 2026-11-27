@@ -92,6 +92,6 @@ cp -a "$root/integrations/gnome-shell-extension/ascii-saver-cursor@ascii-saver.l
     "$destdir$datadir/gnome-shell/extensions/ascii-saver-cursor@ascii-saver.local/"
 find "$destdir$datadir/kwin/scripts/ascii-saver-fullscreen" \
      "$destdir$datadir/gnome-shell/extensions/ascii-saver-cursor@ascii-saver.local" \
-    -type f -exec chmod 0644 {} +
+     -type f -exec chmod 0644 {} +
 
 printf 'ASCII Saver %s payload installed under %s\n' "$version" "$destdir"

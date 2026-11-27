@@ -60,7 +60,6 @@ class CanvasEngineTests(unittest.TestCase):
                 paint_stroke('a', ((0, 0),), ink)
 
     def test_single_column_unicode_box_art_remains_drawable(self):
-        from pathlib import Path
         logo = (ROOT / 'config/logo.txt').read_text(encoding='utf-8')
         self.assertEqual(canvas_shape(logo), CanvasShape(48, 18))
         self.assertIn('╭', paint_stroke(logo, ((10, 2),), '#'))

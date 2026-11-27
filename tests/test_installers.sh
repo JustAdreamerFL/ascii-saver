@@ -114,6 +114,40 @@ for check in \
     [[ "$output" == *"$expected_package"* ]] || \
         fail "package mode selected the wrong file for $os_file"
 done
+cat >"$test_dir/os-fedora-46" <<'EOF'
+ID=fedora
+VERSION_ID=46
+EOF
+cat >"$test_dir/os-debian-12" <<'EOF'
+ID=debian
+VERSION_ID="12"
+EOF
+if ASCII_SAVER_RELEASE_BASE_URL="file://$test_dir/package-release" \
+    ASCII_SAVER_OS_RELEASE="$test_dir/os-fedora-46" \
+    "$project_dir/install-online.sh" --version "v$version" --check >/dev/null 2>&1; then
+    fail 'package mode accepted a Fedora release without a matching package'
+fi
+if ASCII_SAVER_RELEASE_BASE_URL="file://$test_dir/package-release" \
+    ASCII_SAVER_OS_RELEASE="$test_dir/os-debian-12" \
+    "$project_dir/install-online.sh" --version "v$version" --check >/dev/null 2>&1; then
+    fail 'package mode accepted unsupported Debian 12'
+fi
+
+# Package mode must not require Python or Cargo on the installed machine.
+mkdir -p "$test_dir/no-python"
+cat >"$test_dir/no-python/python3" <<'EOF'
+#!/bin/sh
+echo 'python3 must not be invoked in package mode' >&2
+exit 99
+EOF
+chmod 0755 "$test_dir/no-python/python3"
+if ! PATH="$test_dir/no-python:$PATH" \
+    ASCII_SAVER_RELEASE_BASE_URL="file://$test_dir/package-release" \
+    ASCII_SAVER_OS_RELEASE="$test_dir/os-debian" \
+    "$project_dir/install-online.sh" --version "v$version" --check >/dev/null 2>&1; then
+    fail 'package mode unexpectedly invoked Python'
+fi
+
 printf '0%.0s' {1..64} >"$package_release/ascii-saver_${version}_amd64.deb"
 (
     cd -- "$package_release"
@@ -126,6 +160,7 @@ if ASCII_SAVER_RELEASE_BASE_URL="file://$test_dir/package-release" \
     "$project_dir/install-online.sh" --version "v$version" --check >/dev/null 2>&1; then
     fail 'package mode accepted the wrong checksum'
 fi
+
 
 # Exercise an upgrade and rollback without building or contacting the live
 # session. The fakes only replace the expensive build/venv steps.

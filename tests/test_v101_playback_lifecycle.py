@@ -143,7 +143,7 @@ class DashboardAndStatusTests(unittest.TestCase):
         self.assertIn('playback mode: preview', output.getvalue())
 
     def test_gui_blocks_start_and_preview_during_running_command(self):
-        source = (SRC / 'settings.py').read_text()
+        source = (SRC / 'main_view.py').read_text()
         ast.parse(source)
         self.assertIn('self._playback_busy = True', source)
         self.assertIn('if self._closed or self._playback_busy:', source)

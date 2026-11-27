@@ -81,7 +81,7 @@ def _validated_settings(raw: object) -> PhotoSettings:
     # Older recipes lack V93 finishing tools and V94 custom ramp.
     # Only these fields may be absent. Unknown keys or missing core fields
     # remain invalid, rather than silently discarding a damaged recipe.
-    optional = {'posterize', 'alpha_background', 'custom_ramp'}
+    optional = {'posterize', 'alpha_background', 'custom_ramp', 'blur', 'sharpen'}
     if (not isinstance(raw, dict) or not set(raw) <= expected
             or not (expected - optional) <= set(raw)):
         raise ValueError('Unknown or missing photo settings.')

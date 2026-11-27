@@ -73,9 +73,9 @@ class IntegrationContracts(unittest.TestCase):
         self.assertIn('self.section_groups["displays"].add(self.auto_fit_artwork)', pages_src)
         self.assertNotIn('monitor_options.add(self.auto_fit_artwork)', pages_src)
 
-    def test_dashboard_refresh_is_immediate_after_save(self):
+    def test_status_refresh_is_immediate_after_save(self):
         src = (SRC / 'preferences_state.py').read_text()
-        self.assertIn('dashboard._refresh_status()', src)
+        self.assertIn('self._refresh_status()', src)
         self.assertIn('self._set_notice("Saved.")', src)
 
     def test_editor_installed_not_only_in_source(self):

@@ -21,10 +21,12 @@ class MonitorBehaviorTests(unittest.TestCase):
         self.assertEqual(connected_displays(0), "0 displays connected")
 
     def test_gtk_hotplug_subscription(self):
-        content = (SRC / "settings.py").read_text()
-        self.assertGreaterEqual(content.count('"items-changed"'), 2)
-        self.assertIn('self.start_row.set_title(playback_title(count))', content)
-        self.assertIn('self._monitor_model.disconnect(self._monitor_handler)', content)
+        settings = (SRC / "settings.py").read_text()
+        main_view = (SRC / "main_view.py").read_text()
+        self.assertIn('"items-changed"', settings)
+        self.assertIn('self._update_playback_row(n)', settings)
+        self.assertIn('self.start_row.set_title(playback_title(count))', main_view)
+        self.assertIn('self._monitor_model.disconnect(self._monitor_handler)', settings)
         self.assertIn('"$py_src/monitor_labels.py"', (ROOT / "install.sh").read_text())
 
     def test_cursor_reapplies_on_map_and_surface(self):

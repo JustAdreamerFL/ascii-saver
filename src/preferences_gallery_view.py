@@ -11,15 +11,10 @@ from effect_metadata import effect_caption
 from animated_preview import AnimatedPreview
 from palette_engine import palette_color_for_round
 from helpers import load_config
-from adwaita_ui import make_group, adaptive_append_action, adaptive_action_row, append_action, action_row, center_string_dropdown
+from adwaita_ui import make_group, adaptive_action_row, center_string_dropdown
 
 class GalleryViewMixin:
     def _make_gallery_cards(self):
-        general = self._page_boxes["general"]
-        appearance = self._page_boxes["appearance"]
-        displays = self._page_boxes["displays"]
-        animations = self._page_boxes["animations"]
-        preview_page = self._page_boxes["preview"]
         self.effect_switches = {}
         self._effect_preview_generation = 0
         self._effect_preview_terminal = None
@@ -51,7 +46,7 @@ class GalleryViewMixin:
         palette_config = load_config(ctl.config_file)
         thumbnail_color = palette_color_for_round(palette_config, None, 0)
         thumbnail_background = palette_config.get('background', '#000000')
-        for pos, name in enumerate(EFFECTS):
+        for name in EFFECTS:
             card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
             card.add_css_class("effect-library-card")
             card.set_size_request(205, 166)
@@ -88,6 +83,8 @@ class GalleryViewMixin:
             actions.append(check)
             button = Gtk.Button.new_from_icon_name("media-playback-start-symbolic")
             button.set_tooltip_text(f"Preview {name} with your own artwork")
+            button.update_property(
+                [Gtk.AccessibleProperty.LABEL], [f"Preview {name}"])
             button.connect("clicked", self._preview_effect, name)
             actions.append(button)
             card.append(actions)
@@ -104,10 +101,6 @@ class GalleryViewMixin:
         check.set_active(not check.get_active())
 
     def _make_gallery_window(self):
-        general = self._page_boxes["general"]
-        appearance = self._page_boxes["appearance"]
-        displays = self._page_boxes["displays"]
-        animations = self._page_boxes["animations"]
         preview_page = self._page_boxes["preview"]
         effect_grid = self.library_grid
         style = Gtk.CssProvider()

@@ -1,10 +1,8 @@
 """Regression tests for GNOME Shell cursor bridge: no GTK or Shell required."""
 from _bootstrap import SRC, read_source  # noqa: F401
 import json
-import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock
 
 from gnome_cursor_bridge import FULLSCREEN_BUS_NAME, FullscreenCursorLease
 

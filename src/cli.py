@@ -33,7 +33,7 @@ def make_parser() -> argparse.ArgumentParser:
     commands.add_parser("dashboard", help="open the main control window")
     commands.add_parser("gui", help="alias of dashboard")
     for name in ("preferences", "prefs", "settings"):
-        commands.add_parser(name, help="open Preferences directly" if name == "preferences" else "alias of preferences")
+        commands.add_parser(name, help="open the main window at Preferences" if name == "preferences" else "alias of preferences")
     commands.add_parser("playlist", help="open the Playlist Editor")
     play = commands.add_parser("play", help="run renderer in foreground (for scripts/debugging)")
     play.add_argument("--windowed", action="store_true", help="one decorated renderer window")
@@ -51,6 +51,8 @@ def make_parser() -> argparse.ArgumentParser:
     delay.add_argument("seconds", type=int)
     dock = commands.add_parser("dock", help="GNOME dock integration")
     dock.add_argument("action", nargs="?", choices=("status", "apply", "restore"), default="status")
+    watcher = commands.add_parser("watcher", help="inspect or start/stop the idle watcher")
+    watcher.add_argument("action", nargs="?", choices=("status", "on", "off"), default="status")
     return parser
 
 
@@ -82,6 +84,8 @@ def target_for(args: argparse.Namespace) -> tuple[str, list[str]]:
         return "ctl.py", ["delay", str(args.seconds)]
     if command == "dock":
         return "ctl.py", ["dock", args.action]
+    if command == "watcher":
+        return "ctl.py", ["watcher", args.action]
     return "ctl.py", [command]
 
 

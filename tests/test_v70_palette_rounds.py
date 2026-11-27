@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from helpers import load_config, new_config
-from palette_engine import palette_color_for_round, palette_color, palette_for_monitor
+from palette_engine import palette_color_for_round, palette_color
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,7 +136,6 @@ class RendererPaletteIntegrationTests(unittest.TestCase):
     def argv_method():
         import ast
         import os
-        from types import SimpleNamespace
         source = ast.parse((SRC / 'app.py').read_text())
         saver = next(node for node in source.body
                      if isinstance(node, ast.ClassDef) and node.name == 'SaverWindow')
