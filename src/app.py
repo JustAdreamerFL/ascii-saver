@@ -110,7 +110,7 @@ class SaverWindow(Adw.ApplicationWindow):
         self.child_pid = None
         self.effect_label = "unknown"
         self.effect_started = None
-        self._preview_padding = 24
+        self._preview_padding = 32
         self._preview_fitted = False
         self.set_decorated(windowed)
         self.set_resizable(True)
@@ -142,6 +142,15 @@ class SaverWindow(Adw.ApplicationWindow):
         if windowed:
             toolbar = Adw.ToolbarView()
             header = Adw.HeaderBar()
+            header.set_show_start_title_buttons(False)
+            header.set_show_end_title_buttons(False)
+            title = Gtk.Label(label="ASCII Saver · Preview")
+            title.set_ellipsize(Pango.EllipsizeMode.END)
+            header.set_title_widget(title)
+            close = Gtk.Button(icon_name="window-close-symbolic")
+            close.set_tooltip_text("Close preview")
+            close.connect("clicked", lambda *_args: self.close())
+            header.pack_end(close)
             toolbar.add_top_bar(header)
             self._preview_header = header
             for setter in (self.terminal.set_margin_top, self.terminal.set_margin_bottom,
@@ -705,7 +714,13 @@ class SaverApplication(Gtk.Application):
             display is not None and Gtk4LayerShell is not None and Gtk4LayerShell.is_supported()
         )
         css = Gtk.CssProvider()
-        css.load_from_data(b"window, vte-terminal { background: #000; padding: 0; margin: 0; }")
+        # The window is black even under a light GTK theme. Style the window
+        # header explicitly so the title and close button remain visible.
+        css.load_from_data(
+            b"window, vte-terminal { background: #000; padding: 0; margin: 0; }"
+            b"headerbar { background: #1f1f1f; color: #f2f2f2; }"
+            b"headerbar button { color: #f2f2f2; }"
+        )
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )

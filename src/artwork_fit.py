@@ -27,7 +27,8 @@ def preview_window_size(art_cells: tuple[int, int],
                         padding: int, header_height: int = 0):
     """Outer preview size that shows the whole artwork plus padding.
 
-    ``char_size`` is the rendered VTE cell size. The result includes the
+    ``char_size`` is the rendered VTE cell size. One spare cell is added on
+    each axis for VTE's internal padding and rounding; the result includes the
     header bar because Gtk.Window sizes count window chrome. Return ``None``
     until both the artwork and the terminal font have been measured.
     """
@@ -35,8 +36,8 @@ def preview_window_size(art_cells: tuple[int, int],
     char_width, char_height = char_size
     if columns <= 0 or rows <= 0 or char_width <= 0 or char_height <= 0:
         return None
-    return (columns * char_width + 2 * padding,
-            rows * char_height + 2 * padding + max(0, header_height))
+    return ((columns + 1) * char_width + 2 * padding,
+            (rows + 1) * char_height + 2 * padding + max(0, header_height))
 
 
 def suggested_point_size(size_pt: float, logo_cells: tuple[int, int],

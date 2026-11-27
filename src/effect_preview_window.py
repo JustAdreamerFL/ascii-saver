@@ -34,13 +34,10 @@ class EffectPreviewWindow(Adw.Window):
         self._terminal = None
         self._last_play = None
         self._current_artwork = None
-        self._preview_padding = 24
+        self._preview_padding = 32
         self._preview_fitted = False
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        for setter in (root.set_margin_top, root.set_margin_bottom,
-                       root.set_margin_start, root.set_margin_end):
-            setter(10)
         # Native header only: the titlebar already supplies a Close button.
         # Replay is kept *in* the preview so it is useful after an effect ends.
         self.title_label = Gtk.Label(label='Effect preview', xalign=0)
@@ -55,7 +52,13 @@ class EffectPreviewWindow(Adw.Window):
         self.terminal_area.set_vexpand(True)
         root.append(self.terminal_area)
         header = Adw.HeaderBar()
+        header.set_show_start_title_buttons(False)
+        header.set_show_end_title_buttons(False)
         header.set_title_widget(self.title_label)
+        close = Gtk.Button(icon_name='window-close-symbolic')
+        close.set_tooltip_text('Close preview')
+        close.connect('clicked', lambda *_args: self.close())
+        header.pack_end(close)
         header.pack_end(replay)
         self._preview_header = header
         toolbar = Adw.ToolbarView()

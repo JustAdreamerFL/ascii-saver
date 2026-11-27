@@ -27,13 +27,13 @@ class ArtworkFitTests(unittest.TestCase):
 
     def test_preview_window_fits_artwork_and_padding(self):
         self.assertEqual(
-            preview_window_size((46, 21), (14, 34), padding=24, header_height=46),
-            (46 * 14 + 48, 21 * 34 + 48 + 46),
+            preview_window_size((46, 21), (14, 34), padding=32, header_height=46),
+            ((46 + 1) * 14 + 64, (21 + 1) * 34 + 64 + 46),
         )
 
     def test_preview_window_requires_measured_terminal(self):
-        self.assertIsNone(preview_window_size((46, 21), (0, 0), padding=24))
-        self.assertIsNone(preview_window_size((0, 0), (14, 34), padding=24))
+        self.assertIsNone(preview_window_size((46, 21), (0, 0), padding=32))
+        self.assertIsNone(preview_window_size((0, 0), (14, 34), padding=32))
 
 
 if __name__ == '__main__':
