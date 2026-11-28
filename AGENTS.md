@@ -33,6 +33,18 @@ not assume a specific desktop, compositor, or session type.
 - `scripts/`, `tests/`, `docs/`: tooling, offline tests and documentation.
 - `config/`: default user configuration and artwork.
 
+## Feature worktree
+
+The KDE lock-stream work lives in a separate worktree and branch:
+
+- Main worktree: `~/Projects/ascii-saver` on `main`
+- Feature worktree: `~/Projects/ascii-saver-lock` on
+  `feature/kde-lock-stream`
+
+Build from the feature worktree for lock-stream changes. The installer guard
+disables the lock-stream listener/wallpaper on builds without the feature and
+keeps it aligned on feature builds.
+
 ## Validation
 
 Run before committing:
