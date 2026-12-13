@@ -4,6 +4,8 @@
 
 pub(super) const JUMP_STEPS: usize = 3584;
 
+/// Only the x86_64 AVX-512 lane path reads JUMP outside tests.
+#[allow(dead_code)]
 #[rustfmt::skip]
 pub(super) static JUMP: [[u64; 4]; 256] = [
     [0xa03cad8b8df4cec6, 0xece68f9acd16639c, 0xb5d48c4cfa079710, 0x640d52322979004b],

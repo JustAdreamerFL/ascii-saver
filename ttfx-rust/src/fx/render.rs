@@ -209,6 +209,8 @@ pub struct Render {
     /// A row's dirty runs of blocks (render_rows' scratch).
     runs: Vec<(u32, u32)>,
     /// The emission code's level: 0 baseline, 3 x86-64-v3, 4 x86-64-v4.
+    /// Read only by the x86_64 dispatch in render_rows.
+    #[allow(dead_code)]
     tier: u8,
     rows: Vec<Row>,
     spare: Row,

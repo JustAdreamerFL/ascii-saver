@@ -6,6 +6,9 @@
 //! sequences given the same seed (plan.md §7). Do not change any helper's
 //! algorithm without updating the shim in lockstep.
 
+// JUMP is read only by the x86_64 AVX-512 lane path and by the jump_matrix
+// test, so it is unused on other architectures.
+#[allow(unused_imports)]
 use super::rng_jump::{JUMP, JUMP_STEPS};
 
 /// A batch is LANES runs of LANE consecutive draws.
