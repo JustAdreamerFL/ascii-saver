@@ -737,7 +737,7 @@ install -m 0644 "$py_src/adwaita_ui.py" "$staged_app/adwaita_ui.py"
 install -m 0644 "$py_src/monitor_labels.py" "$staged_app/monitor_labels.py"
 install -m 0644 "$py_src/monitor_config.py" "$staged_app/monitor_config.py"
 # Modular libadwaita screens, state tracking, preview and diagnostics.
-for module in effect_catalog preferences_model main_view preferences_shell preferences_controls preferences_pages preferences_state preferences_gallery preferences_gallery_view preferences_displays preferences_actions preferences_defaults artwork_library artwork_catalog artwork_library_view artwork_online artwork_online_view artwork_editor artwork_editor_io artwork_retouch artwork_canvas artwork_canvas_view artwork_templates artwork_templates_view photo_ascii photo_ascii_view photo_project photo_presets diagnostics_model diagnostics_view measurements_ui build_channel; do
+for module in effect_catalog preferences_model main_view preferences_shell preferences_controls preferences_pages preferences_state preferences_gallery preferences_gallery_view preferences_displays preferences_actions preferences_defaults artwork_library artwork_catalog artwork_library_view artwork_online artwork_online_view artwork_editor artwork_editor_io artwork_retouch artwork_canvas artwork_canvas_view artwork_templates artwork_templates_view photo_ascii photo_ascii_view photo_project photo_presets diagnostics_model diagnostics_view measurements_ui build_channel updates_ui updater update_prefs; do
     install -m 0644 "$py_src/$module.py" "$staged_app/$module.py"
 done
 install -m 0644 "$py_src/final_frame.py" "$staged_app/final_frame.py"

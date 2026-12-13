@@ -86,8 +86,16 @@ jobs:
           bash -n uninstall.sh
 
   ttfx:
-    name: Prebuilt ttfx
-    runs-on: ubuntu-latest
+    name: Prebuilt ttfx (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,7 +105,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ttfx-rust/target/release/ttfx
-          key: ${{ runner.os }}-ttfx-bin-${{ hashFiles('ttfx-rust/Cargo.lock', 'ttfx-rust/Cargo.toml', 'ttfx-rust/src/**') }}
+          key: ${{ runner.os }}-${{ matrix.arch }}-ttfx-bin-${{ hashFiles('ttfx-rust/Cargo.lock', 'ttfx-rust/Cargo.toml', 'ttfx-rust/src/**') }}
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         if: steps.ttfx_binary.outputs.cache-hit != 'true'
         with:
@@ -110,9 +118,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             ttfx-rust/target
-          key: ${{ runner.os }}-ttfx-${{ hashFiles('ttfx-rust/Cargo.lock') }}
+          key: ${{ runner.os }}-${{ matrix.arch }}-ttfx-${{ hashFiles('ttfx-rust/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-ttfx-
+            ${{ runner.os }}-${{ matrix.arch }}-ttfx-
       - name: Build
         if: steps.ttfx_binary.outputs.cache-hit != 'true'
         run: |
@@ -123,7 +131,7 @@ jobs:
           cp ttfx-rust/target/release/ttfx out/ttfx
       - uses: actions/upload-artifact@v4
         with:
-          name: ttfx-linux-x86_64
+          name: ttfx-linux-${{ matrix.arch }}
           path: out/ttfx
           if-no-files-found: error
 
@@ -300,6 +308,56 @@ jobs:
           path: artifacts/*.rpm
           if-no-files-found: error
 
+  fedora_aarch64:
+    name: Fedora ${{ matrix.version }} aarch64 package
+    needs: [prepare, ttfx, fedora_matrix]
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.fedora_matrix.outputs.versions) }}
+    container:
+      image: registry.fedoraproject.org/fedora:${{ matrix.version }}
+    steps:
+      - name: Report build target
+        run: |
+          echo "### Fedora ${{ matrix.version }} aarch64 build target" >> "$GITHUB_STEP_SUMMARY"
+          grep PRETTY_NAME /etc/os-release >> "$GITHUB_STEP_SUMMARY"
+          uname -m >> "$GITHUB_STEP_SUMMARY"
+      - name: Install build dependencies
+        run: |
+          dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
+            cmake gcc-c++ git glib2-devel json-glib-devel kf6-kidletime-devel \
+            pkgconf-pkg-config python3 qt6-qtbase-devel rpm-build tar gzip \
+          && dnf clean all
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ttfx-linux-aarch64
+          path: ttfx-bin
+      - name: Build
+        shell: bash
+        run: |
+          install -m 0755 ttfx-bin/ttfx .package-ttfx
+          version=$(head -n 1 VERSION)
+          topdir="$PWD/rpmbuild"
+          mkdir -p "$topdir/SOURCES" "$topdir/SPECS" artifacts
+          tar --exclude=.git --exclude=build --exclude=out --exclude=rpmbuild \
+            --transform "s,^\\./,ascii-saver-$version/," \
+            -czf "$topdir/SOURCES/ascii-saver-$version.tar.gz" .
+          rpmbuild -bb --nodeps packaging/fedora/ascii-saver.spec \
+            --define "_topdir $topdir" \
+            --define "_sourcedir $topdir/SOURCES"
+          cp "$topdir"/RPMS/aarch64/*.rpm artifacts/
+          ls -l artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-fedora-aarch64-${{ matrix.version }}
+          path: artifacts/*.rpm
+          if-no-files-found: error
+
   arch:
     name: Arch package
     needs: [prepare, ttfx, environments]
@@ -343,7 +401,7 @@ jobs:
 
   publish:
     name: Publish GitHub release
-    needs: [prepare, source, debian, fedora, arch]
+    needs: [prepare, source, debian, fedora, fedora_aarch64, arch]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:

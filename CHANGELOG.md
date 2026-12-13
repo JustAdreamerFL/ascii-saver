@@ -6,6 +6,15 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 
 
 ## 0.116.0 (experimental) - 2026-11-24
+- Add a self-update mechanism for user-local installations, modelled on the
+  nonsteam games updater. Preferences > Tools > Updates shows the version,
+  the last check result, an automatic-check switch and a Check now button.
+  Checks stage a SHA-256 verified source release, and Install and restart
+  applies it after the app closes, then starts the new version. System
+  packages, development builds and source checkouts show how they are
+  updated instead.
+- Publish aarch64 Fedora packages from the Release workflow, so ARM builds
+  are available for machines such as Fedora Asahi.
 - Merge Automatic activation and Idle watcher into one Preferences switch that
   starts or stops the watcher and persists the activation preference.
 - Add `ascii-saver watcher status|on|off` for explicit idle-watcher lifecycle

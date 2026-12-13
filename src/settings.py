@@ -23,11 +23,12 @@ from preferences_actions import PreferenceActionsMixin
 from preferences_pages import PageBuilderMixin
 from preferences_controls import PreferenceControlsMixin
 from preferences_shell import ShellBuilderMixin
+from updates_ui import UpdatesUiMixin
 from main_view import MainViewMixin
 from window_shortcuts import install_close_shortcuts
 
 
-class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin, GalleryViewMixin, DisplayControllerMixin, PreferenceActionsMixin, PreferenceControlsMixin, PageBuilderMixin, ShellBuilderMixin, Adw.ApplicationWindow):
+class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin, GalleryViewMixin, DisplayControllerMixin, PreferenceActionsMixin, PreferenceControlsMixin, PageBuilderMixin, ShellBuilderMixin, UpdatesUiMixin, Adw.ApplicationWindow):
     def __init__(self, application: Gtk.Application):
         development = development_build()
         super().__init__(
@@ -61,6 +62,9 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
                 "items-changed", self._on_display_count_changed
             )
         self._on_display_count_changed()
+        # Silent startup check. The result is recorded for the Tools page,
+        # so an available update never interrupts the other pages.
+        GLib.timeout_add(150, self._check_updates_in_background)
 
     def _on_display_count_changed(self, *_args):
         if self._closed:

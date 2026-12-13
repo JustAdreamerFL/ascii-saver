@@ -47,7 +47,7 @@ def main():
     window = SettingsWindow(app)
     try:
         assert isinstance(window, Adw.ApplicationWindow)
-        for name in ("home", "general", "appearance", "displays", "animations", "preview"):
+        for name in ("home", "general", "appearance", "displays", "animations", "preview", "tools"):
             page = window._page_boxes[name]
             assert isinstance(page, Adw.PreferencesPage)
             window.sections.set_visible_child_name(name)
@@ -73,6 +73,13 @@ def main():
         assert not window.palette_steps.is_sensitive()
         assert all(not spin.is_sensitive() for spin in window.monitor_spins.values())
         assert isinstance(window.toast_overlay, Adw.ToastOverlay)
+        assert isinstance(window.updates_expander, Adw.ExpanderRow)
+        assert isinstance(window.update_auto_row, Adw.SwitchRow)
+        assert isinstance(window.update_row, Adw.ActionRow)
+        assert isinstance(window.update_button, Gtk.Button)
+        assert isinstance(window.install_button, Gtk.Button)
+        assert window.update_managed_row.get_subtitle() or window.update_row.get_title()
+        window.sections.set_visible_child_name("tools")
         assert isinstance(window.unsaved_banner, Gtk.Revealer)
         assert isinstance(collect_versions(), dict)
         with tempfile.TemporaryDirectory() as temporary:

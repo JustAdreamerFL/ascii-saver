@@ -33,6 +33,8 @@ def package_row(label: str, name: str | Path, command: str, repository: str, tag
 def render(assets: Path, version: str, tag: str, repository: str) -> str:
     debs = sorted(assets.glob("*.deb"))
     rpms = sorted(assets.glob("*.rpm"), key=rpm_number, reverse=True)
+    rpms_x86 = [name for name in rpms if name.name.endswith(".x86_64.rpm")]
+    rpms_arm = [name for name in rpms if name.name.endswith(".aarch64.rpm")]
     arch = sorted(assets.glob("*.pkg.tar.zst"))
     sources = sorted(assets.glob("*.tar.gz"))
     source_checksums = sorted(assets.glob("*.tar.gz.sha256"))
@@ -60,23 +62,32 @@ def render(assets: Path, version: str, tag: str, repository: str) -> str:
     ]
 
     primary_deb = debs[0] if debs else None
-    primary_rpm = rpms[0] if rpms else None
+    primary_rpm = rpms_x86[0] if rpms_x86 else None
+    primary_arm = rpms_arm[0] if rpms_arm else None
     primary_arch = arch[0] if arch else None
 
     if primary_deb:
         lines.append(package_row("Debian", primary_deb.name, f"sudo apt install ./{primary_deb.name}", repository, tag))
     if primary_rpm:
         lines.append(package_row(fedora_label(primary_rpm.name), primary_rpm.name, f"sudo dnf install ./{primary_rpm.name}", repository, tag))
+    if primary_arm:
+        lines.append(package_row(f"{fedora_label(primary_arm.name)} (aarch64)", primary_arm.name, f"sudo dnf install ./{primary_arm.name}", repository, tag))
     if primary_arch:
         lines.append(package_row("Arch Linux", primary_arch.name, f"sudo pacman -U {primary_arch.name}", repository, tag))
 
     older = []
-    if len(rpms) > 1:
+    if len(rpms_x86) > 1:
         rows = [
-            package_row(fedora_label(name), name, f"sudo dnf install ./{name.name}", repository, tag)
-            for name in rpms[1:]
+            package_row(fedora_label(name.name), name, f"sudo dnf install ./{name.name}", repository, tag)
+            for name in rpms_x86[1:]
         ]
         older.append(("Other Fedora versions", rows))
+    if len(rpms_arm) > 1:
+        rows = [
+            package_row(f"{fedora_label(name.name)} (aarch64)", name, f"sudo dnf install ./{name.name}", repository, tag)
+            for name in rpms_arm[1:]
+        ]
+        older.append(("Other Fedora aarch64 versions", rows))
     if len(debs) > 1:
         rows = [
             package_row("Debian", name, f"sudo apt install ./{name.name}", repository, tag)

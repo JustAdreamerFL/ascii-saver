@@ -51,6 +51,23 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn("install-online.sh | bash", text)
         self.assertNotIn("/tmp/", text)
 
+    def test_aarch64_fedora_package_gets_its_own_primary_row(self):
+        text = self.render(
+            [
+                "ascii-saver_0.111.0_amd64.deb",
+                "ascii-saver-0.111.0-1.fc45.x86_64.rpm",
+                "ascii-saver-0.111.0-1.fc45.aarch64.rpm",
+                "ascii-saver-0.111.0-1.fc44.aarch64.rpm",
+                "ascii-saver-0.111.0.tar.gz",
+                "SHA256SUMS",
+            ]
+        )
+        primary, details = text.split("<details>", 1)
+        self.assertIn("Fedora 45 (aarch64)", primary)
+        self.assertIn("sudo dnf install ./ascii-saver-0.111.0-1.fc45.aarch64.rpm", primary)
+        self.assertNotIn("fc44.aarch64", primary)
+        self.assertIn("ascii-saver-0.111.0-1.fc44.aarch64.rpm", details)
+
     def test_details_are_omitted_when_no_older_versions_exist(self):
         text = self.render(
             [

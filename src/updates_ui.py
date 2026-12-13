@@ -1,0 +1,216 @@
+"""Updates group for the Preferences Tools page.
+
+The layout follows the nonsteam games updater screen. An expander carries
+the current version and the state of the last check, a switch controls the
+automatic startup check, and one action row holds either the check button or
+the install button, never both. This build only updates a user-local
+installation. Other builds show one row explaining how they are updated.
+"""
+from __future__ import annotations
+
+import threading
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, GLib, Gtk
+
+import updater
+from adwaita_ui import make_group
+from build_info import BUILD_VERSION
+from update_prefs import AVAILABLE, FAILED, UP_TO_DATE, UpdateSettings
+
+
+class UpdatesUiMixin:
+
+    def _layout_updates(self, tools_box) -> None:
+        group = make_group("Updates")
+        self.updates_group = group
+        self.updates_expander = Adw.ExpanderRow(
+            title=f"Version {BUILD_VERSION}", subtitle="Not checked yet"
+        )
+        self.update_auto_row = Adw.SwitchRow(
+            title="Check for updates automatically",
+            subtitle="Installs when the app closes.",
+        )
+        self.update_row = Adw.ActionRow(title="Check for updates")
+        self.update_spinner = Gtk.Spinner()
+        self.update_spinner.set_visible(False)
+        self.update_spinner.set_valign(Gtk.Align.CENTER)
+        self.update_button = Gtk.Button(label="Check now")
+        self.update_button.set_valign(Gtk.Align.CENTER)
+        self.update_button.connect("clicked", lambda _button: self._start_update_check())
+        self.install_button = Gtk.Button(label="Install and restart")
+        self.install_button.set_valign(Gtk.Align.CENTER)
+        self.install_button.set_visible(False)
+        self.install_button.add_css_class("suggested-action")
+        self.install_button.connect("clicked", lambda _button: self._install_update())
+        self.update_row.add_suffix(self.update_spinner)
+        self.update_row.add_suffix(self.update_button)
+        self.update_row.add_suffix(self.install_button)
+        self.updates_expander.add_row(self.update_auto_row)
+        self.updates_expander.add_row(self.update_row)
+        group.add(self.updates_expander)
+        self.update_managed_row = Adw.ActionRow(title="This build does not update itself")
+        self.update_managed_row.set_visible(False)
+        group.add(self.update_managed_row)
+        tools_box.append(group)
+        self._update_check_busy = False
+        self._bind_updates()
+        self._render_updates()
+
+    def _bind_updates(self) -> None:
+        found = updater.availability()
+        self._updates_availability = found
+        if found.ready:
+            settings = UpdateSettings.load()
+            # Set the switch before connecting, so writing the stored value
+            # back does not look like a user action.
+            self.update_auto_row.set_active(settings.auto)
+
+            def auto_changed(row, _pspec):
+                try:
+                    UpdateSettings.load().set_auto(row.get_active())
+                except OSError as error:
+                    self._notice(f"Could not save update preference: {error}", error=True)
+
+            self.update_auto_row.connect("notify::active", auto_changed)
+            return
+        self.updates_expander.set_visible(False)
+        self.update_managed_row.set_visible(True)
+        self.update_managed_row.set_subtitle(self._unsupported_update_text(found.reason))
+
+    @staticmethod
+    def _unsupported_update_text(reason: str | None) -> str:
+        if reason == updater.FLATPAK:
+            return "Updates are managed by Flatpak. Use your software center or flatpak update."
+        if reason == updater.PACKAGE_MANAGER:
+            return (
+                "This copy was installed by your package manager. "
+                "Update it there, or run install-online.sh."
+            )
+        if reason == updater.DEVELOPMENT:
+            return (
+                "Development builds do not update themselves. "
+                "Update the source and rebuild with install-dev.sh."
+            )
+        return (
+            "This build is not a user-local installation, so it cannot update itself. "
+            "Install with install-online.sh to enable updates."
+        )
+
+    def _notice(self, message: str, error: bool = False) -> None:
+        toast_overlay = getattr(self, "toast_overlay", None)
+        if toast_overlay is not None and not getattr(self, "_closed", True):
+            toast_overlay.add_toast(Adw.Toast.new(message[:350]))
+
+    def _start_update_check(self) -> None:
+        if self._update_check_busy or getattr(self, "_updates_availability", None) is None:
+            return
+        if not self._updates_availability.ready:
+            return
+        self._update_check_busy = True
+        self.update_spinner.set_visible(True)
+        self.update_button.set_sensitive(False)
+        self.install_button.set_sensitive(False)
+        self.updates_expander.set_expanded(True)
+        self.updates_expander.set_subtitle("Checking for updates...")
+        self.update_row.set_subtitle("")
+
+        def worker() -> None:
+            try:
+                report = updater.check_now()
+            except Exception as error:
+                report = updater.Report(
+                    FAILED, BUILD_VERSION, message=f"update check failed: {error}"
+                )
+
+            def finished() -> bool:
+                self._update_check_busy = False
+                if getattr(self, "_closed", False):
+                    return GLib.SOURCE_REMOVE
+                self.update_spinner.set_visible(False)
+                self.update_button.set_sensitive(True)
+                self.install_button.set_sensitive(True)
+                self.updates_expander.set_title(f"Version {report.current}")
+                self._render_updates()
+                return GLib.SOURCE_REMOVE
+
+            GLib.idle_add(finished)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _render_updates(self) -> None:
+        found = getattr(self, "_updates_availability", None)
+        if found is None or not found.ready:
+            return
+        self.updates_expander.set_title(f"Version {updater.current_version(found.root)}")
+        settings = UpdateSettings.load()
+        pending = updater.pending_version()
+        # One action per row. While an update waits, the check button gives
+        # way to the install button instead of sitting next to it.
+        self.update_button.set_visible(pending is None)
+        self.install_button.set_visible(pending is not None)
+        if pending is not None:
+            self.updates_expander.set_subtitle(f"Version {pending} is available")
+            self.update_row.set_title("Install update")
+            self.update_row.set_subtitle("")
+            self.updates_expander.set_expanded(True)
+            return
+        self.update_row.set_title("Check for updates")
+        self.update_row.set_subtitle("")
+        if settings.last_result == UP_TO_DATE:
+            state = "Current version"
+        elif settings.last_result == AVAILABLE:
+            if settings.offered_version:
+                state = f"Version {settings.offered_version} is available"
+            else:
+                state = "An update is available"
+        elif settings.last_result == FAILED:
+            state = settings.message or "The last check failed"
+        else:
+            state = "Not checked yet"
+        self.updates_expander.set_subtitle(state)
+
+    def _install_update(self) -> None:
+        if self._update_check_busy:
+            return
+        if getattr(self, "_pending_changes", False):
+            self._notice(
+                "Save or discard your Preferences changes before installing the update.",
+                error=True,
+            )
+            return
+        try:
+            updater.request_install_and_restart()
+        except OSError as error:
+            self._notice(f"Could not start the update: {error}", error=True)
+            return
+        # The running process cannot replace its own files. The detached
+        # helper waits for this process to exit, applies the staged update
+        # and starts the new version.
+        application = self.get_application()
+        if application is not None:
+            application.quit()
+        else:
+            self.close()
+
+    def _check_updates_in_background(self) -> bool:
+        if getattr(self, "_closed", True) or not updater.auto_check_due():
+            return GLib.SOURCE_REMOVE
+
+        def worker() -> None:
+            try:
+                updater.check_now()
+            except Exception:
+                pass
+            GLib.idle_add(self._render_updates_once)
+
+        threading.Thread(target=worker, daemon=True).start()
+        return GLib.SOURCE_REMOVE
+
+    def _render_updates_once(self) -> bool:
+        if not getattr(self, "_closed", False):
+            self._render_updates()
+        return GLib.SOURCE_REMOVE

@@ -175,6 +175,7 @@ class PageBuilderMixin:
         ):
             adaptive_append_action(tools_group, label, action, callback)
         tools.append(tools_group)
+        self._layout_updates(tools)
         if development_build():
             development_group = make_group(
                 "Development",
