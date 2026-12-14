@@ -1,3 +1,9 @@
+ascii-saver (0.117.0) unstable; urgency=medium
+
+  * Release 0.117.0.
+
+ -- JustAdreamerFL <Slavouli@gmail.com>  Mon, 14 Dec 2026 00:00:00 +0000
+
 ascii-saver (0.116.0) unstable; urgency=medium
 
   * Add watcher CLI lifecycle controls, package smoke tooling and Photo blur/sharpening.

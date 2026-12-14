@@ -5,6 +5,15 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 **Historical dates:** These are development milestones reconstructed from dated project conversations and surviving release notes, not claims that every experimental version was publicly published on that date. The label `(estimated)` means the day is approximate. V22 and V30 have no surviving release-note entries and have not been invented.
 
 
+## 0.117.0 (experimental) - 2026-12-14
+- Harden preferences persistence across versions. Saving Preferences or
+  playlists from an older build now preserves top-level keys, per-monitor
+  fields and playlist entries written by a newer build, including unknown
+  effects and order values. Playback filters per entry instead of dropping
+  the whole playlist list when one entry cannot be played.
+- Fields that fail validation load as defaults for playback, but an
+  untouched field no longer overwrites its raw future value on save.
+
 ## 0.116.0 (experimental) - 2026-11-24
 - Add a self-update mechanism for user-local installations, modelled on the
   nonsteam games updater. Preferences > Tools > Updates shows the version,
