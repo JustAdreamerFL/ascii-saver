@@ -144,7 +144,11 @@ class PreferenceStateMixin:
         self.effect_preview_mode.set_selected(
             0 if config.get("effect_preview_mode", "window") == "window" else 1)
         self.library_preview_mode.set_selected(self.effect_preview_mode.get_selected())
-        playlists = config.get("playlists", DEFAULT_PLAYLISTS)
+        # Show the file as written, not the validated playback view. A newer
+        # version may have written effects or fields this version cannot
+        # play, and editing preferences here must not delete them first.
+        raw_playlists = ctl.load_raw_config().get("playlists")
+        playlists = raw_playlists if isinstance(raw_playlists, list) else config.get("playlists", DEFAULT_PLAYLISTS)
         self.playlists_text.get_buffer().set_text(json.dumps(playlists, indent=2))
         self.respect_inhibitors.set_active(bool(config.get("respect_inhibitors", True)))
         self.ignore_fullscreen.set_active(bool(config.get("ignore_fullscreen", True)))
@@ -194,7 +198,7 @@ class PreferenceStateMixin:
         """
         if self._closed or not hasattr(self, "_saved_snapshot"):
             return GLib.SOURCE_REMOVE
-        raw = load_config(ctl.config_file)
+        raw = ctl.load_raw_config()
         latest = json.dumps(raw.get("playlists", DEFAULT_PLAYLISTS), indent=2)
         buffer = self.playlists_text.get_buffer()
         current = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
@@ -238,16 +242,18 @@ class PreferenceStateMixin:
             return
         # Never replace saved maps with only today's connected displays.
         # Those monitors may be unplugged, with preferences still on disk.
+        # Merge against the file as written, not the validated view, so
+        # per-monitor fields from a newer version also stay intact.
+        validated = load_config(ctl.config_file)
+        raw_saved = ctl.load_raw_config()
         stored_monitor_settings = merge_monitor_settings(
-            load_config(ctl.config_file),
+            raw_saved or validated,
             {name: spin.get_value_as_int() for name, spin in self.monitor_spins.items()},
             checked.monitor_artwork,
             {name: [self._rgba_hex(button) for button in buttons]
              for name, buttons in self.monitor_palette_buttons.items()},
         )
-        try:
-            ctl.update_config_values(
-                {
+        updates = {
                     "playlist_mode": self.playlist_mode.get_active(),
                     "effect_preview_mode": (
                         "window" if self.effect_preview_mode.get_selected() == 0 else "inline"),
@@ -277,8 +283,13 @@ class PreferenceStateMixin:
                     "palette": ["#%02X%02X%02X" % tuple(round(ch * 255) for ch in (b.get_rgba().red,b.get_rgba().green,b.get_rgba().blue)) for b in self.palette_entries],
                     "monitor_visuals": stored_monitor_settings["monitor_visuals"],
                     "monitor_artwork": stored_monitor_settings["monitor_artwork"],
-                }
-            )
+        }
+        # Fields this version could not validate loaded as defaults. If the
+        # user did not change such a field, keep the raw future value from
+        # the file instead of overwriting it with the default.
+        updates = ctl.preserve_unmodified_values(updates, validated, raw_saved)
+        try:
+            ctl.update_config_values(updates)
         except (OSError, SystemExit) as error:
             self._set_notice(f"Could not save preferences: {error}", error=True)
             return

@@ -222,7 +222,7 @@ class PageBuilderMixin:
         source = self.playlists_text.get_buffer()
         editor.get_buffer().set_text(source.get_text(source.get_start_iter(), source.get_end_iter(), False))
         def apply_edit(*_args):
-            from playlist_engine import validate
+            from playlist_engine import validate_preserving as validate
             import json
             buf = editor.get_buffer()
             value = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)

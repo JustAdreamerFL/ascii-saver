@@ -8,7 +8,7 @@ gi.require_version('Adw','1')
 from gi.repository import Gtk, GLib, Adw, Gdk, Pango
 import ctl
 from helpers import load_config
-from playlist_engine import EFFECTS, DEFAULT_PLAYLISTS, group, validate
+from playlist_engine import EFFECTS, DEFAULT_PLAYLISTS, group, validate_preserving
 from auto_playlists import PATTERNS, generate
 from measured_playlists import generate_from_measurements
 from animated_preview import AnimatedPreview, update_visible_previews
@@ -27,7 +27,11 @@ class Editor(Adw.ApplicationWindow):
         raw=load_config(ctl.config_file)
         self.thumbnail_foreground = palette_color_for_round(raw, None, 0)
         self.thumbnail_background = raw.get('background', '#000000')
-        self.items=[dict(p, effects=list(p['effects'])) for p in (raw.get('playlists') or DEFAULT_PLAYLISTS)]
+        # Edit the file as written so entries with effects or fields from a
+        # newer version are not dropped before the editor even opens.
+        raw_playlists=ctl.load_raw_config().get('playlists')
+        source_playlists=raw_playlists if isinstance(raw_playlists, list) and raw_playlists else raw.get('playlists')
+        self.items=[dict(p, effects=list(p['effects'])) if isinstance(p, dict) and isinstance(p.get('effects'), list) else dict(p) for p in (source_playlists or DEFAULT_PLAYLISTS)]
         self._playlist_baseline = EditBaseline(self.items)
         self.current=0
         self.loading=False
@@ -513,7 +517,7 @@ class Editor(Adw.ApplicationWindow):
 
     def save(self,*_):
         try:
-            playlists=validate(self.items)
+            playlists=validate_preserving(self.items)
             ctl.update_config_values({'playlists':playlists})
             self.items = [dict(p, effects=list(p['effects'])) for p in playlists]
             self._playlist_baseline.commit(self.items)

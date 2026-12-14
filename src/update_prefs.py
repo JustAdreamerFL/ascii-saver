@@ -28,6 +28,9 @@ def settings_path(path: Path | None = None) -> Path:
     return config_home / "ascii-saver" / SETTINGS_FILE
 
 
+KNOWN_FIELDS = ("auto", "checked_at", "last_result", "offered_version", "message")
+
+
 class UpdateSettings:
     """Last-check record plus the automatic-check choice.
 
@@ -43,12 +46,16 @@ class UpdateSettings:
         last_result: str | None = None,
         offered_version: str | None = None,
         message: str | None = None,
+        extra: dict | None = None,
     ) -> None:
         self.auto = bool(auto)
         self.checked_at = checked_at
         self.last_result = last_result if last_result in RESULTS else None
         self.offered_version = offered_version or None
         self.message = message or None
+        # Fields written by a newer version stay in the file on save instead
+        # of being rebuilt from only the fields this version knows.
+        self.extra = dict(extra) if isinstance(extra, dict) else {}
 
     @classmethod
     def parse(cls, text: str | None) -> "UpdateSettings":
@@ -71,6 +78,7 @@ class UpdateSettings:
             last_result=data.get("last_result"),
             offered_version=offered if isinstance(offered, str) and offered else None,
             message=message if isinstance(message, str) and message else None,
+            extra={key: value for key, value in data.items() if key not in KNOWN_FIELDS},
         )
 
     @classmethod
@@ -83,13 +91,15 @@ class UpdateSettings:
         return cls.parse(text)
 
     def to_dict(self) -> dict:
-        return {
+        data = dict(self.extra)
+        data.update({
             "auto": self.auto,
             "checked_at": self.checked_at,
             "last_result": self.last_result,
             "offered_version": self.offered_version,
             "message": self.message,
-        }
+        })
+        return data
 
     def save(self, path: Path | None = None) -> None:
         target = settings_path(path)

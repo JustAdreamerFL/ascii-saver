@@ -122,7 +122,7 @@ class EditStateTests(unittest.TestCase):
         saved = tuple(list(range(10)) + [old])
         fn = method_from_source("preferences_state.py", "PreferenceStateMixin",
                                 "_reload_external_playlists", {
-            "ctl": types.SimpleNamespace(config_file=Path('/config')),
+            "ctl": types.SimpleNamespace(config_file=Path('/config'), load_raw_config=lambda: {"playlists": new_items}),
             "load_config": lambda _: {"playlists": new_items},
             "DEFAULT_PLAYLISTS": [],
             "json": json,
@@ -146,7 +146,7 @@ class EditStateTests(unittest.TestCase):
         buffer = FakeBuffer(changed)
         fn = method_from_source("preferences_state.py", "PreferenceStateMixin",
                                 "_reload_external_playlists", {
-            "ctl": types.SimpleNamespace(config_file=Path('/config')),
+            "ctl": types.SimpleNamespace(config_file=Path('/config'), load_raw_config=lambda: {"playlists": [{"name": "saved elsewhere"}]}),
             "load_config": lambda _: {"playlists": [{"name": "saved elsewhere"}]},
             "DEFAULT_PLAYLISTS": [],
             "json": json,

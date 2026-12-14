@@ -240,8 +240,8 @@ def _apply_config(config: dict, loaded: dict, origin: Path) -> dict:
         config["playlist_mode"] = loaded["playlist_mode"]
     if isinstance(loaded.get("playlists"), list):
         try:
-            from playlist_engine import validate
-            config["playlists"] = validate(loaded["playlists"])
+            from playlist_engine import sanitize
+            config["playlists"] = sanitize(loaded["playlists"])
         except (ValueError, ImportError) as error:
             _warn(f"invalid playlists: {error}")
     return config

@@ -383,6 +383,44 @@ def load_config() -> dict:
     return load_config_file(config_file)
 
 
+def load_raw_config() -> dict:
+    """The config file as written, without validated defaults applied.
+
+    Save paths use this so values a newer version wrote, including keys and
+    nested fields this version does not know or cannot validate, survive a
+    round trip through this version instead of being rebuilt from defaults.
+    """
+    try:
+        loaded = json.loads(config_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
+def preserve_unmodified_values(updates: dict, validated: dict, raw: dict) -> dict:
+    """Drop updates that only restate the validated in-memory value.
+
+    A form loaded from a newer config shows defaults for values this version
+    rejects, such as a future enum or an out-of-range number. Saving the
+    form would then overwrite those future values with the defaults even
+    though the user never touched the field. Dropping an update whose value
+    equals the validated loaded value, while the file holds a different raw
+    value, keeps the raw value when update_config_values merges the file.
+    A deliberate change to any other value still wins.
+    """
+    kept = {}
+    for key, value in updates.items():
+        if (
+            key in raw
+            and key in validated
+            and value == validated[key]
+            and raw[key] != validated[key]
+        ):
+            continue
+        kept[key] = value
+    return kept
+
+
 def save_config(config: dict) -> None:
     config_dir.mkdir(parents=True, exist_ok=True)
     descriptor, temporary_name = tempfile.mkstemp(

@@ -11,7 +11,7 @@ from collections.abc import Mapping, Iterable
 
 from helpers import valid_color
 from artwork_library import valid_artwork_reference
-from playlist_engine import validate as validate_playlists
+from playlist_engine import validate_preserving as validate_playlists
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,9 @@ def validate_form(
     """Validate every human-editable free-form value before persistence.
 
     Invalid monitor artwork names are rejected with an actionable error rather
-    than silently removed from the saved configuration.
+    than silently removed from the saved configuration. Playlist entries are
+    validated structurally but keep unknown effects, order values and extra
+    fields, so a config written by a newer version survives saving here.
     """
     try:
         playlists = validate_playlists(json.loads(playlist_json))

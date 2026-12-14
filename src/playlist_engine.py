@@ -60,9 +60,75 @@ def validate(playlists):
                        "order":order,"effects":list(effects)})
     return result
 
+def validate_preserving(playlists):
+    """Structural validation for persistence that keeps future data intact.
+
+    Unknown effect names, unknown order values and extra entry fields are
+    preserved verbatim. A newer version may have written them, and saving
+    from this version must not silently delete them. Playback uses
+    sanitize() instead, which filters down to what this version can play.
+    """
+    if not isinstance(playlists, list) or len(playlists)>100:
+        raise ValueError("playlists must be a list with at most 100 entries")
+    result=[]
+    for item in playlists:
+        if not isinstance(item, dict):
+            raise ValueError("playlist entries must be objects")
+        name=item.get("name")
+        effects=item.get("effects")
+        order=item.get("order","sequential")
+        if not isinstance(name,str) or not name.strip() or len(name)>80:
+            raise ValueError("each playlist needs a nonempty name (max 80 chars)")
+        if type(item.get("enabled", True)) is not bool:
+            raise ValueError("enabled must be a boolean")
+        if not isinstance(order,str) or not order:
+            raise ValueError("order must be a string")
+        if (not isinstance(effects,list) or not effects
+                or any(not isinstance(e,str) or not e for e in effects)):
+            raise ValueError(f"{name}: add at least one effect")
+        entry=dict(item)
+        entry["name"]=name.strip()
+        entry["enabled"]=item.get("enabled",True)
+        entry["order"]=order
+        entry["effects"]=list(effects)
+        result.append(entry)
+    return result
+
+def sanitize(playlists):
+    """Best-effort playback view across versions.
+
+    Entries that cannot play in this version are skipped or filtered one by
+    one instead of discarding the whole list, so one future effect or one
+    malformed entry never takes the remaining playlists down with it.
+    """
+    if not isinstance(playlists, list):
+        return []
+    result=[]
+    for item in playlists[:100]:
+        if not isinstance(item, dict):
+            continue
+        name=item.get("name")
+        if not isinstance(name,str) or not name.strip() or len(name)>80:
+            continue
+        effects=item.get("effects")
+        if not isinstance(effects,list):
+            continue
+        known=[e for e in effects if e in EFFECTS]
+        if not known:
+            continue
+        order=item.get("order","sequential")
+        if order not in ("sequential","shuffle"):
+            order="sequential"
+        enabled=item.get("enabled",True)
+        if type(enabled) is not bool:
+            enabled=True
+        result.append({"name":name.strip(),"enabled":enabled,
+                       "order":order,"effects":known})
+    return result
+
 class Scheduler:
     def __init__(self, playlists, excluded=(), seed=None):
-        self.playlists=[p for p in validate(playlists) if p["enabled"]]
+        self.playlists=[p for p in sanitize(playlists) if p["enabled"]]
         self.excluded=set(excluded)
         self.random=random.Random(seed)
         self.position=0
