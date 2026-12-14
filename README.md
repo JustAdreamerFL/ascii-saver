@@ -1,5 +1,7 @@
 # ASCII Saver
 
+> **V118 (experimental, 2026-12-14):** Performance History and Measured Durations windows are now reused instead of stacked, Preferences closes its transient tool windows cleanly, and closing Preferences respects the artwork editor unsaved-edit confirmation. See [RELEASE-V118.md](docs/releases/RELEASE-V118.md).
+
 > **V117 (experimental, 2026-12-14):** Preferences and playlist saves now preserve values written by newer versions, including unknown keys, per-monitor fields and playlist entries with future effects, when opened and saved by an older build. See [RELEASE-V117.md](docs/releases/RELEASE-V117.md).
 
 > **V116 (development, 2026-11-24):** Adds `ascii-saver watcher status|on|off`, optional Photo to ASCII blur and diagonal-aware sharpening, Debian desktop-cache refreshes, accessible labels on icon-only controls, package install/upgrade smoke tooling, broader GTK smoke coverage, and weekly CI image refresh. This is prepared locally and is not yet published. See [RELEASE-V116.md](docs/releases/RELEASE-V116.md).

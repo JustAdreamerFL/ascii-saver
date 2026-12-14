@@ -5,6 +5,16 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 **Historical dates:** These are development milestones reconstructed from dated project conversations and surviving release notes, not claims that every experimental version was publicly published on that date. The label `(estimated)` means the day is approximate. V22 and V30 have no surviving release-note entries and have not been invented.
 
 
+## 0.118.0 (experimental) - 2026-12-14
+- Reuse the Performance History and Measured Durations windows instead of
+  opening a new one on every click, and clear their references on close.
+- Closing Preferences now closes transient diagnostics and tool windows
+  explicitly, and stays open while the artwork editor asks about unsaved
+  edits instead of bypassing its confirmation.
+- Narrow-window visual QA at 360px found no clipped Preferences sections,
+  and a fresh idle measurement of the KDE watcher on a live desktop showed
+  about 0.02 percent CPU, so the old idle CPU report stays closed.
+
 ## 0.117.0 (experimental) - 2026-12-14
 - Harden preferences persistence across versions. Saving Preferences or
   playlists from an older build now preserves top-level keys, per-monitor
