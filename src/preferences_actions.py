@@ -52,17 +52,36 @@ class PreferenceActionsMixin:
 
     def _open_duration_profiles(self, _button):
         from measurements_ui import build_window
-        cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home()/".cache"))) / "ascii-saver"
+        existing = getattr(self, "duration_window", None)
+        if existing is not None:
+            existing.present()
+            return
+        cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "ascii-saver"
         rows = profile(read_records(cache), min_runs=1)
         window = build_window(self, rows, self.monitor_labels)
         self.duration_window = window
+        window.connect("close-request", self._duration_closed)
         window.present()
 
+    def _duration_closed(self, *_args):
+        self.duration_window = None
+        return False
+
     def _open_performance(self, _button):
-        cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home()/".cache")))
+        existing = getattr(self, "_performance_window", None)
+        if existing is not None:
+            existing.present()
+            return
+        cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache")))
         window = PerformanceWindow(cache / "ascii-saver" / "performance.jsonl")
         window.set_transient_for(self)
+        self._performance_window = window
+        window.connect("close-request", self._performance_closed)
         window.present()
+
+    def _performance_closed(self, *_args):
+        self._performance_window = None
+        return False
 
     def _set_notice(self, message: str, error: bool = False) -> None:
         # Avoid permanent success/error rows that fill Preferences with state.

@@ -81,6 +81,15 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
         self.present()
 
     def _preferences_closing(self, *_args):
+        # An open artwork editor owns its unsaved-edit confirmation. Closing
+        # it here either finishes it (its callback clears the reference) or
+        # opens that confirmation, in which case Preferences must stay open.
+        artwork_editor = getattr(self, "_default_artwork_editor", None)
+        if artwork_editor is not None:
+            artwork_editor.close()
+            if getattr(self, "_default_artwork_editor", None) is not None:
+                artwork_editor.present()
+                return True
         self._closed = True
         if getattr(self, "_status_timer", None) is not None:
             GLib.source_remove(self._status_timer)
@@ -91,6 +100,13 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
         if getattr(self, "_playlist_json_window", None) is not None:
             self._playlist_json_window.close()
             self._playlist_json_window = None
+        # Read-only tool windows are transient to this window. Close them
+        # explicitly instead of leaving orphans over a destroyed parent.
+        for attribute in ("_diagnostics_window", "duration_window", "_performance_window"):
+            tool_window = getattr(self, attribute, None)
+            if tool_window is not None:
+                tool_window.close()
+                setattr(self, attribute, None)
         self._stop_effect_preview()
         if self._effect_preview_window is not None:
             self._effect_preview_window.close()
