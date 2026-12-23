@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:04+0100\n"
+"POT-Creation-Date: 2026-12-23 19:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1716,6 +1716,22 @@ msgstr ""
 
 #: src/performance_ui.py:309
 msgid "No samples"
+msgstr ""
+
+#: src/photo_ascii.py:14
+msgid "Classic"
+msgstr ""
+
+#: src/photo_ascii.py:15
+msgid "Fine detail"
+msgstr ""
+
+#: src/photo_ascii.py:16
+msgid "Minimal"
+msgstr ""
+
+#: src/photo_ascii.py:21
+msgid "Custom"
 msgstr ""
 
 #: src/photo_ascii.py:30

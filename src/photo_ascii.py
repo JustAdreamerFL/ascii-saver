@@ -7,18 +7,18 @@ into a grid of terminal cells, not square bitmap pixels.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from i18n import _
+from i18n import _, N_
 
 # Dark to light; preserve a final space for white paper/background.
 RAMPS = {
-    'Classic': '@%#*+=-:. ',
-    'Fine detail': '$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,"^`\'. ',
-    'Minimal': '#*:. ',
+    N_('Classic'): '@%#*+=-:. ',
+    N_('Fine detail'): '$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,"^`\'. ',
+    N_('Minimal'): '#*:. ',
 }
 # The custom option is not a built-in ramp; saved recipes carry its own
 # validated, printable ASCII density characters. The lightest cell is always
 # a blank space, appended automatically for predictable white backgrounds.
-CUSTOM_RAMP_NAME = 'Custom'
+CUSTOM_RAMP_NAME = N_('Custom')
 AVAILABLE_RAMPS = (*RAMPS, CUSTOM_RAMP_NAME)
 DEFAULT_CUSTOM_RAMP = '@#*:.'
 
