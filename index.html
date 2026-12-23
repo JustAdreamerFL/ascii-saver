@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafafb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#222226" media="(prefers-color-scheme: dark)">
+  <title>ascii saver</title>
+  <meta name="description" content="An animated ASCII screensaver for Linux and Windows.">
+  <link rel="canonical" href="https://justadreamerfl.github.io/ascii-saver/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ascii saver">
+  <meta property="og:description" content="An animated ASCII screensaver for Linux and Windows.">
+  <meta property="og:url" content="https://justadreamerfl.github.io/ascii-saver/">
+  <meta property="og:image" content="https://justadreamerfl.github.io/ascii-saver/assets/demo.gif">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="shared/adwaita.css">
+  <style>
+    /* Page-specific additions on top of shared/adwaita.css. */
+    :root {
+      /* The 720x450 demo plus header bar, copy and controls must fit 100svh. */
+      --shot-width: min(680px, calc(100vw - 40px), max(280px, calc((100svh - 486px) * 1.6)));
+    }
+
+    .title {
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <nav class="lang" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="sk" aria-pressed="false">SK</button>
+  </nav>
+
+  <main class="stage">
+    <header class="identity">
+      <img class="app-icon" src="assets/icon.svg" width="96" height="96" alt="ascii saver">
+      <h1 class="title">ascii saver</h1>
+    </header>
+
+    <figure class="window" aria-label="ascii saver window">
+      <div class="window-bar">
+        <span class="window-title">ascii saver</span>
+        <div class="window-controls">
+          <span class="control minimize" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><path d="M2.5 6h7"/></svg>
+          </span>
+          <span class="control maximize" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><rect x="2.75" y="2.75" width="6.5" height="6.5" rx="1"/></svg>
+          </span>
+          <span class="control close" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><path d="m3.25 3.25 5.5 5.5M8.75 3.25l-5.5 5.5"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="window-body">
+        <img id="demo" src="assets/demo.gif" alt="Animated ASCII art that draws the ASCII Saver logo" width="720" height="450" draggable="false">
+      </div>
+    </figure>
+
+    <p class="tagline" data-i18n="tagline">An animated ASCII screensaver for your desktop.</p>
+
+    <div class="actions">
+      <div class="split">
+        <a class="btn primary" id="download" role="button" aria-disabled="true" href="https://github.com/JustADreamerFL/ascii-saver/releases">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M8 2.25v7.5"/>
+            <path d="M4.75 6.75 8 10l3.25-3.25"/>
+            <path d="M3 12.5h10"/>
+          </svg>
+          <span id="download-label" data-i18n="download">Download</span>
+        </a>
+        <div class="mode-wrap">
+          <button class="btn mode" id="mode-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mode-menu">
+            <span id="mode-label" data-i18n="mode_installer">Windows installer</span>
+            <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m2.75 4.5 3.25 3.25L9.25 4.5"/>
+            </svg>
+          </button>
+          <div class="menu" id="mode-menu" role="menu" hidden>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="true" data-choice="windows" tabindex="-1">
+              <span data-i18n="mode_installer">Windows installer</span>
+              <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.5 8.25 3 3 6-6.5"/></svg>
+            </button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-choice="linux" tabindex="-1">
+              <span data-i18n="mode_linux">Linux packages</span>
+              <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.5 8.25 3 3 6-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <a class="all-releases" id="all-releases" href="https://github.com/JustADreamerFL/ascii-saver/releases" data-i18n="all_releases">All releases</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <a class="github-link" href="https://github.com/JustADreamerFL/ascii-saver">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      <span>GitHub</span>
+    </a>
+  </footer>
+
+  <script src="shared/adwaita.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const REPO = "JustADreamerFL/ascii-saver";
+      const RELEASES_URL = `https://github.com/${REPO}/releases`;
+
+      const FALLBACK_RELEASE = {
+        tag_name: "v0.119.0",
+        html_url: `${RELEASES_URL}/tag/v0.119.0`,
+        assets: [
+          {
+            name: "ASCII-Saver-0.119.0-win64-x86_64-installable.exe",
+            browser_download_url: `${RELEASES_URL}/download/v0.119.0/ASCII-Saver-0.119.0-win64-x86_64-installable.exe`,
+          },
+        ],
+      };
+
+      const state = {
+        mode: detectOs(),
+        release: FALLBACK_RELEASE,
+      };
+
+      const I18N = Adwaita.createI18n({
+        storageKey: "ascii-saver-lang",
+        strings: {
+          en: {
+            tagline: "An animated ASCII screensaver for your desktop.",
+            download_windows: "Download for Windows",
+            download_linux: "Download for Linux",
+            mode_installer: "Windows installer",
+            mode_linux: "Linux packages",
+            all_releases: "All releases",
+            demo_alt: "Animated ASCII art that draws the ASCII Saver logo",
+          },
+          sk: {
+            tagline: "Animovaný ASCII šetrič obrazovky pre tvoj desktop.",
+            download_windows: "Stiahnuť pre Windows",
+            download_linux: "Stiahnuť pre Linux",
+            mode_installer: "Windows inštalátor",
+            mode_linux: "Linux balíky",
+            all_releases: "Všetky vydania",
+            demo_alt: "Animované ASCII umenie, ktoré kreslí logo ASCII Saver",
+          },
+        },
+        onApply: () => applyMode(),
+      });
+
+      const $ = (id) => document.getElementById(id);
+      const download = $("download");
+      const downloadLabel = $("download-label");
+      const modeButton = $("mode-button");
+      const modeLabel = $("mode-label");
+      const modeMenu = $("mode-menu");
+      const demo = $("demo");
+
+      function detectOs() {
+        const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+        const ua = navigator.userAgent || "";
+        if (/win/i.test(platform) || /windows/i.test(ua)) return "windows";
+        if (/linux/i.test(platform) || /linux/i.test(ua)) return "linux";
+        return "windows";
+      }
+
+      function windowsAsset() {
+        return (state.release.assets || []).find((asset) =>
+          /win64-x86_64-installable\.exe$/i.test(asset.name)
+        );
+      }
+
+      function applyMode() {
+        const asset = windowsAsset();
+        demo.alt = I18N.t("demo_alt");
+        modeLabel.textContent = state.mode === "windows" ? I18N.t("mode_installer") : I18N.t("mode_linux");
+        modeButton.setAttribute("aria-label", modeLabel.textContent);
+        if (state.mode === "windows") {
+          downloadLabel.textContent = I18N.t("download_windows");
+          download.href = asset ? asset.browser_download_url : state.release.html_url || RELEASES_URL;
+          download.setAttribute("aria-disabled", String(!asset));
+        } else {
+          downloadLabel.textContent = I18N.t("download_linux");
+          download.href = RELEASES_URL;
+          download.setAttribute("aria-disabled", "false");
+        }
+        modeMenu.querySelectorAll(".menu-item").forEach((item) => {
+          item.setAttribute("aria-checked", String(item.dataset.choice === state.mode));
+        });
+      }
+
+      function closeMenu() {
+        modeMenu.hidden = true;
+        modeButton.setAttribute("aria-expanded", "false");
+      }
+
+      function openMenu() {
+        modeMenu.hidden = false;
+        modeButton.setAttribute("aria-expanded", "true");
+        const checked = modeMenu.querySelector('[aria-checked="true"]');
+        if (checked) checked.focus();
+      }
+
+      modeButton.addEventListener("click", () => {
+        if (modeMenu.hidden) openMenu(); else closeMenu();
+      });
+      modeMenu.querySelectorAll(".menu-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          state.mode = item.dataset.choice;
+          closeMenu();
+          applyMode();
+        });
+      });
+      document.addEventListener("click", (event) => {
+        if (!modeMenu.hidden && !event.target.closest(".mode-wrap")) closeMenu();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modeMenu.hidden) {
+          closeMenu();
+          modeButton.focus();
+        }
+      });
+
+      I18N.apply();
+      Adwaita.latestRelease(REPO).then((release) => {
+        if (release) {
+          state.release = release;
+          applyMode();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
