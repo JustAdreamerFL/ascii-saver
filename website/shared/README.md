@@ -88,7 +88,8 @@ and override tokens there, for example `--shot-width` to fit an image.
 |---|---|
 | `.stage` | main column, fills the space above the footer and centers its content |
 | `.identity`, `.app-icon`, `.title` | icon above the page title |
-| `.shot` | plain screenshot frame (rounded, shadowed) |
+| `.shot`, `.shot.plain` | screenshot frame; `.plain` drops the frame for images that already contain window chrome |
+| `.scheme-swap`, `img.light-only`, `img.dark-only` | show a different image per light/dark colour scheme |
 | `.window`, `.window-bar`, `.window-title`, `.window-controls`, `.window-body` | Adwaita window chrome around any content (GIF, screenshot, live demo) |
 | `.tagline` | muted centered description |
 | `.actions`, `.split`, `.btn`, `.btn.primary`, `.btn.mode`, `.mode-wrap`, `.chevron` | split download button |
