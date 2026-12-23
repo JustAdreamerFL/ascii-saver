@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           ascii-saver
-Version:        0.118.0
+Version:        0.119.0
 Release:        1%{?dist}
 Summary:        Animated terminal effect screensaver for Linux desktops
 
@@ -64,6 +64,9 @@ LIBDIR=%{_libdir} bash packaging/linux/build-payload.sh %{buildroot}
 %doc ttfx-rust/NOTICE ttfx-rust/LICENSE
 
 %changelog
+* Wed Dec 23 2026 JustAdreamerFL <Slavouli@gmail.com> - 0.119.0-1
+- Release 0.119.0.
+
 * Mon Dec 14 2026 JustAdreamerFL <Slavouli@gmail.com> - 0.118.0-1
 - Release 0.118.0.
 

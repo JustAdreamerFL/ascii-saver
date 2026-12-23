@@ -1,5 +1,7 @@
 # ASCII Saver
 
+> **V119 (experimental, 2026-12-23):** Runs on Windows with a self-contained Inno Setup installer, and adds the "Inhibit screen lock while running" preference for Linux and Windows. The Release workflow now builds the Windows installer too. See [RELEASE-V119.md](docs/releases/RELEASE-V119.md).
+
 > **V118 (experimental, 2026-12-14):** Performance History and Measured Durations windows are now reused instead of stacked, Preferences closes its transient tool windows cleanly, and closing Preferences respects the artwork editor unsaved-edit confirmation. See [RELEASE-V118.md](docs/releases/RELEASE-V118.md).
 
 > **V117 (experimental, 2026-12-14):** Preferences and playlist saves now preserve values written by newer versions, including unknown keys, per-monitor fields and playlist entries with future effects, when opened and saved by an older build. See [RELEASE-V117.md](docs/releases/RELEASE-V117.md).

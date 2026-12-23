@@ -5,6 +5,17 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 **Historical dates:** These are development milestones reconstructed from dated project conversations and surviving release notes, not claims that every experimental version was publicly published on that date. The label `(estimated)` means the day is approximate. V22 and V30 have no surviving release-note entries and have not been invented.
 
 
+## 0.119.0 (experimental) - 2026-12-23
+- Run on Windows: MSYS2 UCRT64 build with a GTK4 ANSI surface in place of VTE,
+  a Windows idle watcher, Win32 platform hooks, Windows launcher and autostart,
+  and a self-contained Inno Setup installer with an uninstaller that keeps
+  user settings.
+- Add the "Inhibit screen lock while running" preference for Linux and
+  Windows. It keeps the animation on screen instead of handing over to the
+  lock screen while the saver runs, and is off by default.
+- The Release workflow now builds the Windows installer next to the Debian,
+  Fedora and Arch packages.
+
 ## 0.118.0 (experimental) - 2026-12-14
 - Reuse the Performance History and Measured Durations windows instead of
   opening a new one on every click, and clear their references on close.
