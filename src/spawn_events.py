@@ -1,5 +1,6 @@
 """Pure functions for accurate ttfx child-start lifecycle telemetry."""
 from __future__ import annotations
+from i18n import _
 
 def spawn_event(pending, success: bool, *, message: str = "", pid=None, timestamp: float):
     if pending is None:
@@ -9,7 +10,7 @@ def spawn_event(pending, success: bool, *, message: str = "", pid=None, timestam
                   wall_timestamp=timestamp)
     if success:
         if not isinstance(pid, int) or pid <= 0:
-            raise ValueError("successful launch needs a positive PID")
+            raise ValueError(_("successful launch needs a positive PID"))
         record["pid"] = pid
     else:
         record["error"] = str(message)

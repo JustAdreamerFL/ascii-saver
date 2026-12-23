@@ -22,6 +22,7 @@ from adwaita_ui import (
     set_status_labels,
 )
 from app_menu import new_main_menu_button
+from i18n import _
 
 
 class MainViewMixin:
@@ -30,24 +31,24 @@ class MainViewMixin:
         self._playback_busy = False
         self.main_menu_button = new_main_menu_button()
         page = self._page_boxes["home"]
-        status_group = make_group("Screensaver status")
+        status_group = make_group(_("Screensaver status"))
         self.renderer_status = Gtk.Label(xalign=1, selectable=True)
         self.watcher_status = Gtk.Label(xalign=1, selectable=True)
         compact_status_labels(self.renderer_status, self.watcher_status)
-        action_row(status_group, "Renderer", self.renderer_status,
-                   "The currently running full-screen animation or preview")
-        action_row(status_group, "Idle watcher", self.watcher_status,
-                   "Automatic activation service")
+        action_row(status_group, _("Renderer"), self.renderer_status,
+                   _("The currently running full-screen animation or preview"))
+        action_row(status_group, _("Idle watcher"), self.watcher_status,
+                   _("Automatic activation service"))
         # Report saved auto-launch separately from watcher process status.
         application = self.get_application()
         self.automatic_row, _automatic_button = append_action(
-            status_group, "Automatic activation", "Configure",
+            status_group, _("Automatic activation"), _("Configure"),
             lambda _button: application.open_preferences("general"),
-            "Starts on idle when enabled; independent of the manual controls below")
+            _("Starts on idle when enabled; independent of the manual controls below"))
         page.append(status_group)
         playback = make_group(
-            "Playback",
-            "Manual controls; automatic activation is configured in Playback.")
+            _("Playback"),
+            _("Manual controls; automatic activation is configured in Playback."))
         for title, label, command, subtitle in (
             ("Start on displays", "Start Now", "start",
              "Launch the fullscreen screensaver"),

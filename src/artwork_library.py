@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
+from i18n import _
 
 ARTWORK_FOLDER = 'artworks'
 
@@ -37,9 +38,9 @@ def import_artwork_file(source: Path, config_dir: Path) -> str:
     """
     source = Path(source).expanduser().resolve(strict=True)
     if not source.is_file() or not valid_artwork_reference(source.name):
-        raise ValueError('Choose a regular .txt artwork file.')
+        raise ValueError(_('Choose a regular .txt artwork file.'))
     if source.stat().st_size > 2_000_000:
-        raise ValueError('Artwork is too large (maximum 2 MB).')
+        raise ValueError(_('Artwork is too large (maximum 2 MB).'))
     destination = Path(config_dir).expanduser() / ARTWORK_FOLDER
     destination.mkdir(parents=True, exist_ok=True)
     dest_dir = destination.resolve(strict=True)
@@ -78,16 +79,16 @@ def save_generated_artwork(config_dir: Path, name: str, text: str) -> str:
     import os
 
     if not isinstance(text, str) or not text or '\x00' in text:
-        raise ValueError('Artwork must contain nonempty text without NUL.')
+        raise ValueError(_('Artwork must contain nonempty text without NUL.'))
     data = text.encode('utf-8')
     if len(data) > 2_000_000:
-        raise ValueError('Artwork is too large (maximum 2 MB).')
+        raise ValueError(_('Artwork is too large (maximum 2 MB).'))
     slug = artwork_filename_stem(name)
     root = Path(config_dir).expanduser().resolve(strict=True)
     folder = root / ARTWORK_FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     if folder.is_symlink() or folder.resolve(strict=True).parent != root:
-        raise ValueError('Artwork directory must be inside the configuration folder.')
+        raise ValueError(_('Artwork directory must be inside the configuration folder.'))
     for number in range(1, 10_001):
         suffix = '' if number == 1 else f'-{number}'
         filename = f'{slug}{suffix}.txt'
@@ -107,4 +108,4 @@ def save_generated_artwork(config_dir: Path, name: str, text: str) -> str:
             if created:
                 target.unlink(missing_ok=True)
             raise
-    raise FileExistsError('Too many artworks with the same name.')
+    raise FileExistsError(_('Too many artworks with the same name.'))

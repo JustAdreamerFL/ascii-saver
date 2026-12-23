@@ -82,8 +82,10 @@ class EditStateTests(unittest.TestCase):
                                    "effect_preview_mode": "window"}])
         self.assertFalse(dummy._library_baseline.changed((("waves", "rain"), "window")))
         self.assertEqual(dummy._saved_snapshot[0], original[0])
+        # Snapshot layout: preview mode at 4, effect switches at 7.
         self.assertEqual(dummy._saved_snapshot[4], current[4])
-        self.assertEqual(dummy._saved_snapshot[6], current[6])
+        self.assertEqual(dummy._saved_snapshot[7], current[7])
+        self.assertEqual(dummy._saved_snapshot[6], original[6])
         self.assertEqual(dummy._saved_snapshot[10], original[10])
         dummy._mark_dirty.assert_called_once()
 
@@ -112,7 +114,7 @@ class EditStateTests(unittest.TestCase):
     def test_playlist_editor_closed_does_not_reload_other_preferences(self):
         code = (SRC / 'preferences_actions.py').read_text()
         self.assertIn('self.get_application().open_playlist_editor()', code)
-        self.assertIn('self.window._reload_external_playlists()', (SRC / 'application_actions.py').read_text())
+        self.assertIn('self.host._reload_external_playlists()', (SRC / 'playlist_editor.py').read_text())
         self.assertNotIn('GLib.idle_add(self._load_preferences)', code)
 
     def test_external_playlists_refresh_preserves_unsaved_other_widgets(self):
@@ -166,7 +168,7 @@ class EditStateTests(unittest.TestCase):
         source = (SRC / 'playlist_editor.py').read_text()
         tree = ast.parse(source)
         editor = next(item for item in tree.body if isinstance(item, ast.ClassDef)
-                      and item.name == 'Editor')
+                      and item.name == 'PlaylistEditor')
         for name in ('generate_playlists', 'generate_measured_playlists',
                      'modify', 'toggle_effect', 'add', 'remove', 'move', 'save', 'discard'):
             fn = next(item for item in editor.body if isinstance(item, ast.FunctionDef)

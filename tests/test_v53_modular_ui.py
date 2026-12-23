@@ -11,8 +11,8 @@ MODULES = {
     "preferences_shell": {"_make_shell", "_make_navigation"},
     "preferences_controls": {"_make_common_widgets", "_make_monitor_widgets"},
     "preferences_pages": {"_layout_preferences", "_make_raw_playlist"},
-    "preferences_gallery": {"_preview_effect", "_close_gallery"},
-    "preferences_gallery_view": {"_make_gallery_cards", "_make_gallery_window"},
+    "preferences_gallery": {"_preview_effect", "_library_visibility_changed"},
+    "preferences_gallery_view": {"_make_gallery_cards", "_make_library_page"},
     "preferences_displays": {"_refresh_fit_warnings", "_update_monitor_controls"},
     "preferences_state": {"_preference_snapshot", "_load_preferences", "_on_save", "_mark_dirty"},
     "preferences_actions": {"_open_performance", "_set_notice", "_on_command"},
@@ -27,7 +27,8 @@ class ModularUITests(unittest.TestCase):
         init = next(node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == '__init__')
         source = ast.get_source_segment(source, init)
         for name in ('_make_shell', '_make_common_widgets', '_make_gallery_cards',
-                     '_make_monitor_widgets', '_layout_preferences', '_make_gallery_window',
+                     '_make_monitor_widgets', '_layout_preferences', '_make_library_page',
+                     '_make_playlist_page',
                      '_make_main_view', '_make_navigation', '_make_raw_playlist'):
             self.assertIn('self.' + name + '()', source)
 

@@ -16,6 +16,7 @@ from pathlib import Path
 
 DEFAULT_CONFIG = {
     "enabled": True,
+    "language": "system",
     "respect_inhibitors": True,
     "ignore_fullscreen": True,
     "inhibit_lock": False,

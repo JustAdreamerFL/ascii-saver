@@ -18,6 +18,7 @@ import shutil
 
 from artwork_library import ARTWORK_FOLDER, artwork_filename_stem, valid_artwork_reference
 from photo_ascii import PhotoSettings
+from i18n import _
 
 PROJECT_FOLDER = 'photo-projects'
 PROJECT_FORMAT = 'ascii-saver-photo'
@@ -53,10 +54,10 @@ def _directory(root: Path, name: str) -> Path:
 
 def _project_location(root: Path, reference: str) -> Path:
     if not valid_artwork_reference(reference) or not reference.startswith(ARTWORK_FOLDER + '/'):
-        raise ValueError('Not a managed artwork reference.')
+        raise ValueError(_('Not a managed artwork reference.'))
     stem = Path(reference).stem
     if not stem or stem.startswith('.'):
-        raise ValueError('Invalid artwork name.')
+        raise ValueError(_('Invalid artwork name.'))
     return root / PROJECT_FOLDER / stem
 
 
@@ -84,7 +85,7 @@ def _validated_settings(raw: object) -> PhotoSettings:
     optional = {'posterize', 'alpha_background', 'custom_ramp', 'blur', 'sharpen'}
     if (not isinstance(raw, dict) or not set(raw) <= expected
             or not (expected - optional) <= set(raw)):
-        raise ValueError('Unknown or missing photo settings.')
+        raise ValueError(_('Unknown or missing photo settings.'))
     defaults = PhotoSettings()
     for name, value in raw.items():
         default = getattr(defaults, name)
@@ -114,16 +115,16 @@ def save_photo_project(config_dir: Path, name: str, text: str,
     never overwrite or truncate an existing asset.
     """
     if not isinstance(text, str) or not text or '\x00' in text:
-        raise ValueError('Invalid ASCII artwork.')
+        raise ValueError(_('Invalid ASCII artwork.'))
     encoded = text.encode('utf-8')
     if len(encoded) > MAX_TEXT_BYTES:
-        raise ValueError('Artwork exceeds 2 MB.')
+        raise ValueError(_('Artwork exceeds 2 MB.'))
     if not isinstance(image_bytes, bytes) or not 0 < len(image_bytes) <= MAX_SOURCE_BYTES:
-        raise ValueError('Source photo is missing or exceeds 25 MB.')
+        raise ValueError(_('Source photo is missing or exceeds 25 MB.'))
     if extension not in SOURCE_EXTENSIONS:
-        raise ValueError('Unsupported image extension.')
+        raise ValueError(_('Unsupported image extension.'))
     if not isinstance(settings, PhotoSettings):
-        raise ValueError('Invalid conversion settings.')
+        raise ValueError(_('Invalid conversion settings.'))
     settings.validate()
     root = _root(config_dir)
     artwork_dir = _directory(root, ARTWORK_FOLDER)
@@ -154,7 +155,7 @@ def save_photo_project(config_dir: Path, name: str, text: str,
             }
             raw_manifest = (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode('utf-8')
             if len(raw_manifest) > MAX_MANIFEST_BYTES:
-                raise ValueError('Project manifest too large.')
+                raise ValueError(_('Project manifest too large.'))
             for filename, content in ((manifest['source'], image_bytes),
                                       ('project.json', raw_manifest)):
                 with (project / filename).open('xb') as out:
@@ -176,7 +177,7 @@ def save_photo_project(config_dir: Path, name: str, text: str,
                 target.unlink(missing_ok=True)
             shutil.rmtree(project)
             raise
-    raise FileExistsError('Too many artworks with that name.')
+    raise FileExistsError(_('Too many artworks with that name.'))
 
 
 def load_photo_project(config_dir: Path, reference: str) -> SavedPhotoProject:
@@ -184,37 +185,37 @@ def load_photo_project(config_dir: Path, reference: str) -> SavedPhotoProject:
     root = _root(config_dir)
     project = _project_location(root, reference)
     if (root / PROJECT_FOLDER).is_symlink():
-        raise ValueError('Project library cannot be a symlink.')
+        raise ValueError(_('Project library cannot be a symlink.'))
     if project.is_symlink() or not project.is_dir() or project.resolve(strict=True).parent != root / PROJECT_FOLDER:
-        raise ValueError('Artwork does not have a saved photo project.')
+        raise ValueError(_('Artwork does not have a saved photo project.'))
     manifest_path = project / 'project.json'
     if manifest_path.is_symlink() or not manifest_path.is_file() or manifest_path.stat().st_size > MAX_MANIFEST_BYTES:
-        raise ValueError('Project metadata is missing or oversized.')
+        raise ValueError(_('Project metadata is missing or oversized.'))
     try:
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     except (UnicodeError, json.JSONDecodeError) as error:
-        raise ValueError('Invalid project metadata.') from error
+        raise ValueError(_('Invalid project metadata.')) from error
     if (not isinstance(manifest, dict) or set(manifest) != {
             'format', 'version', 'artwork', 'artwork_sha256', 'source',
             'source_sha256', 'settings'} or manifest['format'] != PROJECT_FORMAT
             or type(manifest['version']) is not int or manifest['version'] != PROJECT_VERSION
             or manifest['artwork'] != reference):
-        raise ValueError('Unsupported or mismatched project metadata.')
+        raise ValueError(_('Unsupported or mismatched project metadata.'))
     source_name = manifest['source']
     if not isinstance(source_name, str) or source_name not in {'source' + x for x in SOURCE_EXTENSIONS}:
-        raise ValueError('Invalid embedded photo name.')
+        raise ValueError(_('Invalid embedded photo name.'))
     source = project / source_name
     if source.is_symlink() or not source.is_file() or not 0 < source.stat().st_size <= MAX_SOURCE_BYTES:
-        raise ValueError('Embedded source photo is missing or oversized.')
+        raise ValueError(_('Embedded source photo is missing or oversized.'))
     if sha256(source.read_bytes()).hexdigest() != manifest['source_sha256']:
-        raise ValueError('Embedded photo has been modified or damaged.')
+        raise ValueError(_('Embedded photo has been modified or damaged.'))
     if any(not isinstance(manifest[key], str) or len(manifest[key]) != 64 or
            any(c not in '0123456789abcdef' for c in manifest[key])
            for key in ('source_sha256', 'artwork_sha256')):
-        raise ValueError('Invalid project checksum.')
+        raise ValueError(_('Invalid project checksum.'))
     opts = _validated_settings(manifest['settings'])
     art_path = root / reference
     if art_path.is_symlink() or not art_path.is_file() or art_path.stat().st_size > MAX_TEXT_BYTES:
-        raise ValueError('Project artwork is missing or oversized.')
+        raise ValueError(_('Project artwork is missing or oversized.'))
     modified = sha256(art_path.read_bytes()).hexdigest() != manifest['artwork_sha256']
     return SavedPhotoProject(reference, source, opts, modified)

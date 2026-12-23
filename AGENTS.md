@@ -84,8 +84,15 @@ repository down.
   and `ttfx` through the documented `ASCII_SAVER_*` environment variables.
 - The Home status/playback view and preferences live in one
   `Adw.ApplicationWindow` (`SettingsWindow`, native `SettingsPage` sections).
-  Keep the Effect Library, Playlist Editor and Artwork Editor as separate
-  windows; do not reintroduce a separate dashboard window.
+  The Effect Library and Playlist Editor are pages of that window
+  (`Adw.BreakpointBin` in the `sections` view stack), not separate toplevels;
+  the Artwork Editor may stay a window. Do not reintroduce a separate
+  dashboard window.
+- English is the gettext source language. Wrap displayed text in `_()` where
+  it is shown, and use `N_()` only for text translated later (module tables,
+  data tuples). Every new string needs an entry in `po/sk.po`: run
+  `scripts/update-po.sh` and `scripts/build-locales.sh` in the same change.
+  The compiled catalog under `src/locale/` is committed and installed.
 - Source/user-local builds are ordinary builds unless `install-dev.sh` marked
   the installed tree (`.development-build`). Only marked builds use the
   libadwaita `devel` window class, the development About/diagnostics channel,
@@ -127,7 +134,13 @@ Environments** periodically to refresh fixed Debian and Arch images.
 - CI package jobs use prebuilt GHCR images and cached `ttfx` binaries; preserve
   those caches unless a measured alternative is faster.
 - Many tests are source-contract tests. Moving files requires updating their
-  path helpers and the shared `tests/_bootstrap.py`.
+  path helpers and the shared `tests/_bootstrap.py`. `_bootstrap.py` strips
+  `_()`/`N_()` markers before comparing source text, so contracts stay
+  written against the English source.
+- `packaging/linux/build-run-installer.sh` builds the per-user
+  `dist/AsciiSaver-<version>-linux-<arch>-installer.run`. Its payload carries
+  prebuilt native binaries and runs the payload's `install.sh` with
+  `ASCII_SAVER_TTFX`/`ASCII_SAVER_WATCHER`.
 - `install.sh` fingerprints `ttfx-rust` and the selected native watcher source
   tree and stores stamps in the installed app. Python/data-only upgrades reuse
   the installed `ttfx` and watcher without Cargo/CMake. Bump `native_build_tag`

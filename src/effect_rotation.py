@@ -1,5 +1,6 @@
 """Randomized without-replacement effect rotation for synchronized displays."""
 import random
+from i18n import _
 
 class EffectShuffleBag:
     def __init__(self, rng=None):
@@ -11,7 +12,7 @@ class EffectShuffleBag:
     def next(self, choices):
         available = tuple(dict.fromkeys(choices))
         if not available:
-            raise ValueError("No enabled effects")
+            raise ValueError(_("No enabled effects"))
         if available != self.available:
             self.available = available
             self.remaining.clear()

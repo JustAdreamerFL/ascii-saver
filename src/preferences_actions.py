@@ -8,12 +8,109 @@ from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
+from gi.repository import Gtk, Adw, GLib, Gio
 import ctl
 from effect_profiles import read_records, profile
 from performance_ui import PerformanceWindow
+from i18n import _
 
 class PreferenceActionsMixin:
+    def _default_artwork_path(self) -> Path:
+        return ctl.config_dir / "logo.txt"
+
+    def _refresh_artwork_preview(self) -> None:
+        """Show the file the renderer will actually read, not a cached copy."""
+        if not hasattr(self, "artwork_preview"):
+            return
+        path = self._default_artwork_path()
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            text = ""
+        lines = text.splitlines()
+        self.artwork_preview.set_text("\n".join(lines[:6]))
+        self.artwork_name.set_text(
+            f"{path.name} · {len(lines)} lines" if lines else _("No artwork file"))
+
+    def _write_default_artwork(self, text: str) -> None:
+        target = self._default_artwork_path()
+        temporary = target.with_name(target.name + ".tmp")
+        temporary.write_text(text, encoding="utf-8")
+        os.replace(temporary, target)
+
+    def _choose_default_artwork(self, _button=None) -> None:
+        library = ctl.config_dir / "artworks"
+        library.mkdir(parents=True, exist_ok=True)
+        dialog = Gtk.FileDialog()
+        dialog.set_title(_("Choose ASCII artwork"))
+        dialog.set_initial_folder(Gio.File.new_for_path(str(library)))
+        file_filter = Gtk.FileFilter()
+        file_filter.set_name("Text artwork (*.txt)")
+        file_filter.add_pattern("*.txt")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(file_filter)
+        dialog.set_filters(filters)
+        dialog.open(self, None, self._default_artwork_chosen)
+
+    def _default_artwork_chosen(self, chooser, result) -> None:
+        try:
+            chosen = chooser.open_finish(result)
+        except GLib.Error:
+            return  # Dismissing the dialog is not an error.
+        if chosen is None or not chosen.get_path():
+            return
+        source = Path(chosen.get_path())
+        try:
+            if not source.is_file() or not source.name.lower().endswith(".txt"):
+                raise ValueError(_("Choose a regular .txt artwork file."))
+            if source.stat().st_size > 2_000_000:
+                raise ValueError(_("Artwork is too large (maximum 2 MB)."))
+            text = source.read_text(encoding="utf-8")
+            if "\x00" in text:
+                raise ValueError(_("Artwork must not contain NUL bytes."))
+            self._write_default_artwork(text)
+        except (OSError, UnicodeError, ValueError) as error:
+            self._set_notice(f"Cannot change artwork: {error}", error=True)
+            return
+        self._refresh_artwork_preview()
+        self._refresh_fit_warnings()
+        self._set_notice("Default artwork updated.")
+
+    def _open_artwork_library(self, _button=None) -> None:
+        from artwork_library_view import ArtworkLibraryWindow
+        existing = getattr(self, "_artwork_library_window", None)
+        if existing is not None:
+            existing.present()
+            return
+        window = ArtworkLibraryWindow(self, ctl.config_dir)
+        self._artwork_library_window = window
+        window.connect("close-request", self._artwork_library_closed)
+        window.present()
+
+    def _artwork_library_closed(self, *_args):
+        self._artwork_library_window = None
+        # The library can edit the default artwork in place.
+        self._refresh_artwork_preview()
+        return False
+
+    def _reset_default_artwork(self, _button=None) -> None:
+        packaged = os.environ.get("ASCII_SAVER_DEFAULT_ARTWORK")
+        candidates = [Path(packaged)] if packaged else []
+        candidates.append(ctl.data_dir / "logo.txt")
+        candidates.append(Path(__file__).resolve().parent.parent / "config" / "logo.txt")
+        source = next((candidate for candidate in candidates if candidate.is_file()), None)
+        if source is None:
+            self._set_notice("Shipped artwork not found.", error=True)
+            return
+        try:
+            self._write_default_artwork(source.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError) as error:
+            self._set_notice(f"Cannot restore artwork: {error}", error=True)
+            return
+        self._refresh_artwork_preview()
+        self._refresh_fit_warnings()
+        self._set_notice("Shipped artwork restored.")
+
     def _edit_default_artwork(self, _button=None) -> None:
         """Open a real Adwaita text editor, never a terminal editor in a pipe.
 
@@ -34,6 +131,7 @@ class PreferenceActionsMixin:
         def finished(message):
             # Report completion only when the editor actually closes.
             self._default_artwork_editor = None
+            self._refresh_artwork_preview()
             self._set_notice(message)
 
         try:

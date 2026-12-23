@@ -5,6 +5,7 @@ coverage masks. At runtime expansion to RGBA is a small native `bytes.join`
 over a 256-entry color lookup table. We never need Pillow or a live renderer.
 """
 from __future__ import annotations
+from i18n import _
 
 # Original upstream GIF gallery frames have a common opaque #12121A backing.
 # Do not sample the top-left pixel: some moving effects cover that position.
@@ -20,7 +21,7 @@ def coverage_mask(rgba: bytes) -> bytes:
     is ignored. The sample alpha remains respected, if present.
     """
     if len(rgba) % 4:
-        raise ValueError("RGBA frame size is not a multiple of four")
+        raise ValueError(_("RGBA frame size is not a multiple of four"))
     result = bytearray(len(rgba) // 4)
     br, bg, bb = SOURCE_BACKGROUND
     for pixel in range(len(result)):

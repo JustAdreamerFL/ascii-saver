@@ -17,8 +17,10 @@ class PreviewScopeTests(unittest.TestCase):
         self.assertNotIn('("preview", "Preview behavior",', CONTROLS)
         self.assertIn('self.library_preview_mode = Gtk.DropDown.new_from_strings([', GALLERY)
         self.assertIn('preview_mode_row.append(self.library_preview_mode)', GALLERY)
-        self.assertIn('preview_page.append(preview_group)', GALLERY)
-        self.assertIn('adaptive_action_row(preview_group, "Effect preview mode", self.effect_preview_mode)', GALLERY)
+        # The standalone preview page and its duplicate selector are gone; the
+        # library toolbar owns the only visible control and mirrors the setting.
+        self.assertNotIn('preview_group', GALLERY)
+        self.assertIn('self.effect_preview_mode.connect("notify::selected", self._preview_mode_changed_from_settings)', GALLERY)
         self.assertIn('tools.append(tools_group)', PAGES)
 
     def test_saved_preview_modes_and_library_partial_save_are_unchanged(self):
@@ -28,7 +30,7 @@ class PreviewScopeTests(unittest.TestCase):
         self.assertIn('self.effect_preview_mode.connect("notify::selected", self._mark_library_dirty)', STATE)
         self.assertIn('"window" if self.library_preview_mode.get_selected() == 0 else "inline"', GALLERY_LOGIC)
         self.assertIn('self.effect_preview_mode.set_selected(selected)', GALLERY_LOGIC)
-        self.assertIn('self._saved_snapshot, self._preference_snapshot(), (4, 6)', GALLERY_LOGIC)
+        self.assertIn('self._saved_snapshot, self._preference_snapshot(), (4, 7)', GALLERY_LOGIC)
 
     def test_changelog_contains_complete_chronological_recent_releases(self):
         changelog = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')

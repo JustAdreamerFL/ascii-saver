@@ -11,11 +11,12 @@ from window_shortcuts import install_close_shortcuts
 import ctl
 from component_versions import collect_versions
 from diagnostics_model import diagnostic_report, diagnostic_summary
+from i18n import _
 
 
 class DiagnosticsWindow(Adw.Window):
     def __init__(self, parent):
-        super().__init__(transient_for=parent, title="System Information & Diagnostics")
+        super().__init__(transient_for=parent, title=_("System Information & Diagnostics"))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(690, 640)
         self._closed = False
@@ -26,18 +27,18 @@ class DiagnosticsWindow(Adw.Window):
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         # Adw.HeaderBar already supplies the native window close control.
-        self.clear_button = Gtk.Button(label="Clear")
+        self.clear_button = Gtk.Button(label=_("Clear"))
         self.clear_button.connect("clicked", self._clear)
         header.pack_end(self.clear_button)
-        self.copy_button = Gtk.Button(label="Copy results")
+        self.copy_button = Gtk.Button(label=_("Copy results"))
         self.copy_button.connect("clicked", self._copy)
         header.pack_end(self.copy_button)
-        self.run_button = Gtk.Button(label="Run checks")
+        self.run_button = Gtk.Button(label=_("Run checks"))
         self.run_button.add_css_class("suggested-action")
         self.run_button.connect("clicked", self._run)
         header.pack_end(self.run_button)
         self.refresh_button = Gtk.Button(icon_name="view-refresh-symbolic",
-                                         tooltip_text="Refresh component status")
+                                         tooltip_text=_("Refresh component status"))
         self.refresh_button.update_property(
             [Gtk.AccessibleProperty.LABEL], ["Refresh component status"])
         self.refresh_button.connect("clicked", self._refresh_components)
@@ -75,8 +76,8 @@ class DiagnosticsWindow(Adw.Window):
 
     def _build_components(self):
         components = Adw.PreferencesGroup(
-            title="Installed components",
-            description="Versions and whether the running watcher matches the installed build.")
+            title=_("Installed components"),
+            description=_("Versions and whether the running watcher matches the installed build."))
         self._version_rows = {}
         for key, title, subtitle in (
             ("ui", "Application", "Running graphical interface"),
@@ -90,7 +91,7 @@ class DiagnosticsWindow(Adw.Window):
         ):
             self._version_rows[key] = self._component_row(components, title, subtitle)
         self.body.append(components)
-        environment = Adw.PreferencesGroup(title="Environment")
+        environment = Adw.PreferencesGroup(title=_("Environment"))
         self._version_rows["session"] = self._component_row(
             environment, "Desktop session", "Active session reported by the system")
         self.body.append(environment)
@@ -119,7 +120,7 @@ class DiagnosticsWindow(Adw.Window):
         self._generation += 1
         self._checks = None
         self._empty_rows()
-        self.summary.set_text("No diagnostic results. Run checks to inspect this installation.")
+        self.summary.set_text(_("No diagnostic results. Run checks to inspect this installation."))
         self.copy_button.set_sensitive(False)
         self.clear_button.set_sensitive(False)
         self.run_button.set_sensitive(True)
@@ -135,7 +136,7 @@ class DiagnosticsWindow(Adw.Window):
         generation = self._generation
         self._checks = None
         self._empty_rows()
-        self.summary.set_text("Running installation checks…")
+        self.summary.set_text(_("Running installation checks…"))
         self.run_button.set_sensitive(False)
         self.copy_button.set_sensitive(False)
         self.clear_button.set_sensitive(True)
@@ -156,7 +157,7 @@ class DiagnosticsWindow(Adw.Window):
         self.run_button.set_sensitive(True)
         self._empty_rows()
         if error is not None:
-            self.summary.set_text("Diagnostics could not complete.")
+            self.summary.set_text(_("Diagnostics could not complete."))
             self._checks = [("Diagnostic execution", False, error)]
         else:
             self._checks = list(checks)
@@ -164,8 +165,8 @@ class DiagnosticsWindow(Adw.Window):
         self.clear_button.set_sensitive(True)
         self.copy_button.set_sensitive(bool(self._checks))
         if self._checks:
-            group = Adw.PreferencesGroup(title="Installation checks",
-                                         description="Read-only checks; no settings are changed.")
+            group = Adw.PreferencesGroup(title=_("Installation checks"),
+                                         description=_("Read-only checks; no settings are changed."))
             for name, ok, detail in self._checks:
                 row = Adw.ActionRow(title=name, subtitle=detail)
                 icon = Gtk.Image.new_from_icon_name(
@@ -187,12 +188,12 @@ class DiagnosticsWindow(Adw.Window):
         if not conflicts:
             return
         group = Adw.PreferencesGroup(
-            title="Resolve installation conflict",
-            description="Another ASCII Saver installation shares this user's idle-watcher lock. "
-                        "Stop it and make this build authoritative.")
-        row = Adw.ActionRow(title="Conflicting idle watcher",
+            title=_("Resolve installation conflict"),
+            description=_("Another ASCII Saver installation shares this user's idle-watcher lock. "
+                        "Stop it and make this build authoritative."))
+        row = Adw.ActionRow(title=_("Conflicting idle watcher"),
                             subtitle="; ".join(conflicts)[:240])
-        resolve = Gtk.Button(label="Resolve")
+        resolve = Gtk.Button(label=_("Resolve"))
         resolve.add_css_class("suggested-action")
         resolve.connect("clicked", self._repair_conflicts)
         row.add_suffix(resolve)
@@ -202,7 +203,7 @@ class DiagnosticsWindow(Adw.Window):
 
     def _repair_conflicts(self, button):
         button.set_sensitive(False)
-        self.summary.set_text("Resolving installation conflict…")
+        self.summary.set_text(_("Resolving installation conflict…"))
 
         def worker():
             try:

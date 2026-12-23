@@ -18,11 +18,12 @@ from window_shortcuts import install_close_shortcuts
 from artwork_online import (PROVIDER_HOME, SOURCE_URL, LICENSE_NOTE,
                             load_collection, filter_collection, top_tags,
                             import_remote, sort_collection, SORT_OPTIONS, PAGE_SIZE)
+from i18n import _
 
 
 class OnlineArtworkWindow(Adw.Window):
     def __init__(self, parent, config_dir: Path, on_import):
-        super().__init__(transient_for=parent, title='Explore Online Artwork')
+        super().__init__(transient_for=parent, title=_('Explore Online Artwork'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(930, 650)
         self.config_dir = Path(config_dir)
@@ -42,13 +43,13 @@ class OnlineArtworkWindow(Adw.Window):
         view = Adw.ToolbarView()
         header = Adw.HeaderBar()
         view.add_top_bar(header)
-        self.refresh_button = Gtk.Button(label='Refresh Online')
+        self.refresh_button = Gtk.Button(label=_('Refresh Online'))
         self.refresh_button.connect('clicked', self._refresh)
         header.pack_start(self.refresh_button)
         source = Gtk.LinkButton.new_with_label(PROVIDER_HOME, 'Provider & License')
-        source.set_tooltip_text('Open ascii-bin on GitHub to read its terms and provenance notice')
+        source.set_tooltip_text(_('Open ascii-bin on GitHub to read its terms and provenance notice'))
         header.pack_start(source)
-        self.import_button = Gtk.Button(label='Import a Copy')
+        self.import_button = Gtk.Button(label=_('Import a Copy'))
         self.import_button.add_css_class('suggested-action')
         self.import_button.set_sensitive(False)
         self.import_button.connect('clicked', self._confirm_import)
@@ -59,32 +60,32 @@ class OnlineArtworkWindow(Adw.Window):
         frame.set_margin_end(16)
         frame.set_margin_top(12)
         frame.set_margin_bottom(16)
-        warning = Gtk.Label(label='Community collection: CC0 is claimed, but rights to individual artworks are not verified. Review the source before reusing or publishing.',
+        warning = Gtk.Label(label=_('Community collection: CC0 is claimed, but rights to individual artworks are not verified. Review the source before reusing or publishing.'),
                             xalign=0, wrap=True)
         warning.add_css_class('dim-label')
         warning.set_visible(False)  # Provider & License link remains in the header.
         frame.append(warning)
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self.search = Gtk.SearchEntry(placeholder_text='Search descriptions and tags')
+        self.search = Gtk.SearchEntry(placeholder_text=_('Search descriptions and tags'))
         self.search.set_hexpand(True)
         self.search.connect('search-changed', self._apply_filter)
         controls.append(self.search)
-        self.tag = Gtk.DropDown.new_from_strings(['All'])
-        self.tag.set_tooltip_text('Filter by online artwork tag')
+        self.tag = Gtk.DropDown.new_from_strings([_('All')])
+        self.tag.set_tooltip_text(_('Filter by online artwork tag'))
         self.tag.connect('notify::selected', self._apply_filter)
         controls.append(self.tag)
-        self.orientation = Gtk.DropDown.new_from_strings(['All shapes', 'Landscape', 'Square', 'Portrait'])
+        self.orientation = Gtk.DropDown.new_from_strings([_('All shapes'), _('Landscape'), _('Square'), _('Portrait')])
         self.orientation.connect('notify::selected', self._apply_filter)
         controls.append(self.orientation)
         self.sort = Gtk.DropDown.new_from_strings(list(SORT_OPTIONS))
-        self.sort.set_tooltip_text('Reorder artworks without changing or downloading them')
+        self.sort.set_tooltip_text(_('Reorder artworks without changing or downloading them'))
         self.sort.connect('notify::selected', self._apply_filter)
         controls.append(self.sort)
-        shuffle = Gtk.Button(label='Surprise Me')
-        shuffle.set_tooltip_text('Discover a different random order of matching artworks')
+        shuffle = Gtk.Button(label=_('Surprise Me'))
+        shuffle.set_tooltip_text(_('Discover a different random order of matching artworks'))
         shuffle.connect('clicked', self._shuffle)
         controls.append(shuffle)
-        reset = Gtk.Button(label='Clear Filters')
+        reset = Gtk.Button(label=_('Clear Filters'))
         reset.connect('clicked', self._clear_filters)
         controls.append(reset)
         frame.append(controls)
@@ -92,7 +93,7 @@ class OnlineArtworkWindow(Adw.Window):
         panels = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, hexpand=True, vexpand=True)
         frame.append(panels)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7, hexpand=True, vexpand=True)
-        self.status = Gtk.Label(label='Online artwork has not been loaded.', xalign=0, wrap=True)
+        self.status = Gtk.Label(label=_('Online artwork has not been loaded.'), xalign=0, wrap=True)
         self.status.add_css_class('dim-label')
         left.append(self.status)
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
@@ -103,14 +104,14 @@ class OnlineArtworkWindow(Adw.Window):
         listing_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         listing_scroll.set_child(self.listbox)
         left.append(listing_scroll)
-        self.show_more = Gtk.Button(label='Show More Artwork')
+        self.show_more = Gtk.Button(label=_('Show More Artwork'))
         self.show_more.set_visible(False)
         self.show_more.connect('clicked', self._load_more)
         left.append(self.show_more)
         panels.append(left)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, vexpand=True)
-        right.append(Gtk.Label(label='Preview', xalign=0, css_classes=['heading']))
+        right.append(Gtk.Label(label=_('Preview'), xalign=0, css_classes=['heading']))
         self.details = Gtk.Label(xalign=0, wrap=True, selectable=True)
         self.details.add_css_class('dim-label')
         right.append(self.details)
@@ -145,7 +146,7 @@ class OnlineArtworkWindow(Adw.Window):
         generation = self._generation
         self._loading = True
         self.refresh_button.set_sensitive(False)
-        self.status.set_text('Loading from ascii-bin…')
+        self.status.set_text(_('Loading from ascii-bin…'))
         self.import_button.set_sensitive(False)
         def worker():
             try:
@@ -275,7 +276,7 @@ class OnlineArtworkWindow(Adw.Window):
         item = self._selected
         self.import_button.set_sensitive(item is not None and not self._loading)
         if item is None:
-            self.details.set_text('Choose an artwork to preview its content and source.')
+            self.details.set_text(_('Choose an artwork to preview its content and source.'))
             self.preview.get_buffer().set_text('')
             return
         self.details.set_text(f'{item.title}\n{item.description or "No description provided"}\n'

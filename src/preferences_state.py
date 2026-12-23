@@ -12,6 +12,7 @@ from palette_engine import palette_color_for_round
 from preferences_model import validate_form
 from edit_state import EditBaseline
 from monitor_config import merge_monitor_settings
+from i18n import LANGUAGE_CHOICES
 
 class PreferenceStateMixin:
     def _connect_dirty_signals(self):
@@ -31,6 +32,7 @@ class PreferenceStateMixin:
         self.background.connect("notify::rgba", self._refresh_gallery_palette)
         self.effect_preview_mode.connect("notify::selected", self._mark_dirty)
         self.effect_preview_mode.connect("notify::selected", self._mark_library_dirty)
+        self.language.connect("notify::selected", self._mark_dirty)
         self.playlist_mode.connect("notify::active", self._mark_dirty)
         self.playlists_text.get_buffer().connect("changed", self._mark_dirty)
         for widget in self.effect_switches.values():
@@ -103,6 +105,7 @@ class PreferenceStateMixin:
             font.to_string() if font else "",
             self._rgba_hex(self.background),
             self.effect_preview_mode.get_selected(),
+            self.language.get_selected(),
             tuple(self._rgba_hex(widget) for widget in self.palette_entries),
             tuple((name, self.effect_switches[name].get_active()) for name in sorted(self.effect_switches)),
             tuple((name, spin.get_value()) for name, spin in sorted(self.monitor_spins.items())),
@@ -116,11 +119,7 @@ class PreferenceStateMixin:
         if self._loading_preferences:
             return
         self._pending_changes = self._preference_snapshot() != self._saved_snapshot
-        gallery_active = (hasattr(self, "gallery_window")
-                          and self.gallery_window.is_active())
-        # The gallery owns its Save/Discard actions while it has focus.
-        # Restore Preferences' own banner as soon as focus returns.
-        is_dirty = self._pending_changes and not gallery_active
+        is_dirty = self._pending_changes
         self.changes_tray.set_reveal_child(is_dirty)
         self.changes_tray.set_visible(is_dirty)
 
@@ -146,6 +145,9 @@ class PreferenceStateMixin:
         self.effect_preview_mode.set_selected(
             0 if config.get("effect_preview_mode", "window") == "window" else 1)
         self.library_preview_mode.set_selected(self.effect_preview_mode.get_selected())
+        saved_language = load_config(ctl.config_file).get("language", "system")
+        self.language.set_selected(
+            LANGUAGE_CHOICES.index(saved_language) if saved_language in LANGUAGE_CHOICES else 0)
         # Show the file as written, not the validated playback view. A newer
         # version may have written effects or fields this version cannot
         # play, and editing preferences here must not delete them first.
@@ -260,6 +262,7 @@ class PreferenceStateMixin:
                     "playlist_mode": self.playlist_mode.get_active(),
                     "effect_preview_mode": (
                         "window" if self.effect_preview_mode.get_selected() == 0 else "inline"),
+                    "language": LANGUAGE_CHOICES[self.language.get_selected()],
                     "playlists": checked.playlists,
                     "respect_inhibitors": self.respect_inhibitors.get_active(),
                     "ignore_fullscreen": self.ignore_fullscreen.get_active(),

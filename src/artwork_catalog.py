@@ -16,6 +16,7 @@ import unicodedata
 
 from artwork_library import ARTWORK_FOLDER, valid_artwork_reference
 from photo_project import reference_for_artwork
+from i18n import _
 
 META_FOLDER = 'artwork-meta'
 MAX_ASSET_BYTES = 2_000_000
@@ -66,29 +67,29 @@ def _managed_folder(root: Path, name: str) -> Path:
 
 def _art_path(root: Path, reference: str) -> Path:
     if not valid_artwork_reference(reference) or not reference.startswith(ARTWORK_FOLDER + '/'):
-        raise ValueError('Not a managed artwork.')
+        raise ValueError(_('Not a managed artwork.'))
     _managed_folder(root, ARTWORK_FOLDER)
     path = root / reference
     if path.is_symlink() or not path.is_file() or path.resolve(strict=True).parent != root / ARTWORK_FOLDER:
-        raise ValueError('Not a regular managed artwork.')
+        raise ValueError(_('Not a regular managed artwork.'))
     return path
 
 
 def _validate_tags(tags) -> tuple[str, ...]:
     if not isinstance(tags, (tuple, list)) or len(tags) > MAX_TAGS:
-        raise ValueError('Expected up to 12 tags.')
+        raise ValueError(_('Expected up to 12 tags.'))
     result = []
     seen = set()
     for raw in tags:
         if not isinstance(raw, str):
-            raise ValueError('Tags must be text.')
+            raise ValueError(_('Tags must be text.'))
         tag = unicodedata.normalize('NFC', raw.strip())
         if (not tag or len(tag) > MAX_TAG_LENGTH or any(ord(ch) < 32 or ord(ch) == 127 for ch in tag)
                 or ',' in tag):
-            raise ValueError('Each tag must be 1–24 characters without commas or controls.')
+            raise ValueError(_('Each tag must be 1–24 characters without commas or controls.'))
         key = tag.casefold()
         if key in seen:
-            raise ValueError('Duplicate tag.')
+            raise ValueError(_('Duplicate tag.'))
         seen.add(key)
         result.append(tag)
     return tuple(result)
@@ -110,13 +111,13 @@ def _valid_field(value: str, field: str, limit: int) -> str:
 
 def _validate_metadata(meta: ArtworkMetadata) -> ArtworkMetadata:
     if not isinstance(meta, ArtworkMetadata):
-        raise ValueError('Expected artwork metadata.')
+        raise ValueError(_('Expected artwork metadata.'))
     url = _valid_field(meta.source_url, 'Source URL', 400)
     if url:
         parsed = urlsplit(url)
         if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or
                 parsed.password or parsed.port not in (None, 443) or '\\' in url):
-            raise ValueError('Source URL must be a normal HTTPS link.')
+            raise ValueError(_('Source URL must be a normal HTTPS link.'))
     return ArtworkMetadata(
         _validate_tags(meta.tags),
         _valid_field(meta.author, 'Author', 100),
@@ -130,27 +131,27 @@ def load_metadata(config_dir: Path, reference: str) -> ArtworkMetadata:
     _art_path(root, reference)
     location = _meta_file(root, reference)
     if location.is_symlink():
-        raise ValueError('Artwork metadata cannot be a symlink.')
+        raise ValueError(_('Artwork metadata cannot be a symlink.'))
     if not location.exists():
         return ArtworkMetadata()
     if not location.is_file() or location.stat().st_size > MAX_META_BYTES:
-        raise ValueError('Artwork metadata is invalid or oversized.')
+        raise ValueError(_('Artwork metadata is invalid or oversized.'))
     try:
         obj = json.loads(location.read_text(encoding='utf-8'))
     except (UnicodeError, json.JSONDecodeError) as exc:
-        raise ValueError('Corrupt artwork metadata.') from exc
+        raise ValueError(_('Corrupt artwork metadata.')) from exc
     if not isinstance(obj, dict) or obj.get('artwork') != reference or type(obj.get('version')) is not int:
-        raise ValueError('Unsupported artwork metadata.')
+        raise ValueError(_('Unsupported artwork metadata.'))
     if obj['version'] == 1 and set(obj) == {'version', 'artwork', 'tags'}:
         if not isinstance(obj['tags'], list):
-            raise ValueError('Invalid artwork tags.')
+            raise ValueError(_('Invalid artwork tags.'))
         return _validate_metadata(ArtworkMetadata(tuple(obj['tags'])))
     if obj['version'] == 2 and set(obj) == {'version', 'artwork', 'tags', 'author', 'description', 'license', 'source_url'}:
         if not isinstance(obj['tags'], list):
-            raise ValueError('Invalid artwork tags.')
+            raise ValueError(_('Invalid artwork tags.'))
         return _validate_metadata(ArtworkMetadata(tuple(obj['tags']), obj['author'],
                 obj['description'], obj['license'], obj['source_url']))
-    raise ValueError('Unsupported artwork metadata version.')
+    raise ValueError(_('Unsupported artwork metadata version.'))
 
 
 def save_metadata(config_dir: Path, reference: str, metadata: ArtworkMetadata) -> ArtworkMetadata:
@@ -162,13 +163,13 @@ def save_metadata(config_dir: Path, reference: str, metadata: ArtworkMetadata) -
     directory.mkdir(mode=0o700, exist_ok=True)
     target = _meta_file(root, reference)
     if target.is_symlink():
-        raise ValueError('Artwork metadata cannot be a symlink.')
+        raise ValueError(_('Artwork metadata cannot be a symlink.'))
     encoded = (json.dumps({'version': 2, 'artwork': reference, 'tags': list(meta.tags),
                            'author': meta.author, 'description': meta.description,
                            'license': meta.license, 'source_url': meta.source_url},
                           ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
     if len(encoded) > MAX_META_BYTES:
-        raise ValueError('Artwork metadata is too large.')
+        raise ValueError(_('Artwork metadata is too large.'))
     fd, temp_name = tempfile.mkstemp(prefix='.metadata-', dir=directory)
     temp = Path(temp_name)
     try:
@@ -177,7 +178,7 @@ def save_metadata(config_dir: Path, reference: str, metadata: ArtworkMetadata) -
             output.flush()
             os.fsync(output.fileno())
         if target.is_symlink():
-            raise ValueError('Artwork metadata cannot be a symlink.')
+            raise ValueError(_('Artwork metadata cannot be a symlink.'))
         temp.replace(target)
     finally:
         temp.unlink(missing_ok=True)
@@ -229,7 +230,7 @@ def list_artworks(config_dir: Path) -> tuple[list[LocalArtwork], int]:
         try:
             actual = _art_path(root, reference)
             if actual.stat().st_size > MAX_ASSET_BYTES:
-                raise ValueError('Oversized artwork')
+                raise ValueError(_('Oversized artwork'))
             content = actual.read_text(encoding='utf-8')
             lines = content.splitlines()
             cols = max((len(line.expandtabs(4)) for line in lines), default=0)

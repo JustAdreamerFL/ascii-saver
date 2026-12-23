@@ -77,7 +77,7 @@ class ResponsiveGalleryTests(unittest.TestCase):
         self.assertIn('compact.add_setter(library_toolbar, "orientation", Gtk.Orientation.VERTICAL)', library)
         self.assertIn('compact.add_setter(preview_mode_row, "orientation", Gtk.Orientation.VERTICAL)', library)
         self.assertIn('smallest.add_setter(library_actions, "orientation", Gtk.Orientation.VERTICAL)', library)
-        self.assertIn('self.gallery_window.add_breakpoint(compact)', library)
+        self.assertIn('self.library_page.add_breakpoint(compact)', library)
         self.assertIn('narrow.add_setter(filters, "orientation", Gtk.Orientation.VERTICAL)', editor)
         self.assertIn('narrow.add_setter(columns, "collapsed", True)', editor)
 
@@ -144,7 +144,7 @@ class ResponsiveGalleryTests(unittest.TestCase):
         self.assertIn("self.gallery_stack.add_named(empty, 'empty')", source)
         self.assertIn("self._filter_update_suspended = True", source)
         self.assertIn("if getattr(self, '_filter_update_suspended', False):", source)
-        reset = method('playlist_editor.py', 'Editor', '_clear_effect_filters')
+        reset = method('playlist_editor.py', 'PlaylistEditor', '_clear_effect_filters')
         count = []
         host = types.SimpleNamespace(search=FakeFilter(value='rain'),
                                      duration=FakeFilter(selected=2),

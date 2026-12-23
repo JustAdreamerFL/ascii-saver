@@ -51,21 +51,9 @@ class ApplicationActionsMixin:
         self.window.main_menu_button.popup()
 
     def open_playlist_editor(self):
-        # Reuse a native application window instead of a second process with
-        # a distinct .Playlists app ID. A real toplevel can be represented by
-        # KDE Task Manager, and inherits this application's desktop identity.
-        if self.playlist_window is None:
-            from playlist_editor import Editor
-            self.playlist_window = Editor(self)
-            self.playlist_window.connect("close-request", self._playlist_editor_closed)
-        self.playlist_window.present()
-
-    def _playlist_editor_closed(self, *_args):
-        self.playlist_window = None
-        if self.window is not None:
-            self.window._reload_external_playlists()
-        return False
-
+        # The Playlist Editor is a page of the main window, so opening it
+        # never creates a second toplevel or a second application identity.
+        self.open_preferences("playlist")
 
     def _edit_default_artwork(self):
         # Keep a single editor implementation, including its unsaved guard.

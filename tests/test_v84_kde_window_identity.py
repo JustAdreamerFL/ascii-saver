@@ -7,10 +7,9 @@ from _bootstrap import SRC, read_source  # noqa: F401
 
 import ast
 from pathlib import Path
-import sys
 import types
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,12 +41,13 @@ class DummyEditor:
 
 
 class WindowIdentityTests(unittest.TestCase):
-    def test_library_is_transient_to_preferences_without_separate_taskbar_slot(self):
+    def test_library_and_playlist_are_pages_of_the_main_window(self):
         source = (SRC / 'preferences_gallery_view.py').read_text()
-        self.assertIn('self.gallery_window = Adw.Window(', source)
-        self.assertIn('transient_for=self, title="ASCII Saver · Effect library"', source)
-        self.assertIn('transient_for=self', source[source.index('self.gallery_window ='):source.index('self.gallery_window.set_default_size')])
-        self.assertIn('self.gallery_window.hide()', (SRC / 'preferences_gallery.py').read_text())
+        self.assertIn('self.sections.add_titled(self.library_page, "library", "Effect Library")', source)
+        self.assertNotIn('self.gallery_window = Adw.Window(', source)
+        pages = (SRC / 'preferences_pages.py').read_text()
+        self.assertIn('self.sections.add_titled(page, "playlist", "Playlist Editor")', pages)
+        self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', (SRC / 'playlist_editor.py').read_text())
 
     def test_playlist_editor_uses_main_application_id_and_no_process_spawn(self):
         action = (SRC / 'preferences_actions.py').read_text()
@@ -60,48 +60,38 @@ class WindowIdentityTests(unittest.TestCase):
         self.assertIn("from settings import SettingsApplication", source)
         self.assertIn("'--playlist-editor'", source)
         self.assertNotIn('AsciiSaver.Playlists', source)
-        self.assertIn('class Editor(Adw.ApplicationWindow)', source)
+        self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', source)
         settings = (SRC / 'settings.py').read_text()
         self.assertIn('application_id=settings_application_id()', settings)
         self.assertIn('from app_identity import APP_ID as APP_ID, settings_application_id', settings)
         self.assertIn('com.github.justadreamerfl.asciisaver', read_source('app_identity.py'))
         self.assertIn('com.github.justadreamerfl.asciisaver.desktop', (ROOT / 'install.sh').read_text())
 
-    def test_open_editor_reuses_one_window_and_no_unsolicited_preferences_reload(self):
-        DummyEditor.created.clear()
+    def test_open_editor_navigates_to_the_playlist_page(self):
         fn = source_method('application_actions.py', 'ApplicationActionsMixin', 'open_playlist_editor')
-        prefs = types.SimpleNamespace(_reload_external_playlists=Mock())
-        app = types.SimpleNamespace(playlist_window=None, window=prefs,
-                                    _playlist_editor_closed=Mock())
-        with patch.dict(sys.modules, {'playlist_editor': types.SimpleNamespace(Editor=DummyEditor)}):
-            fn(app)
-            fn(app)
-        self.assertEqual(len(DummyEditor.created), 1)
-        self.assertIs(DummyEditor.created[0].app, app)
-        self.assertEqual(app.playlist_window.present_count, 2)
-        self.assertEqual(app.playlist_window.handlers['close-request'], app._playlist_editor_closed)
-        prefs._reload_external_playlists.assert_not_called()
+        app = types.SimpleNamespace(open_preferences=Mock())
+        fn(app)
+        app.open_preferences.assert_called_once_with('playlist')
 
-    def test_close_reloads_only_saved_playlists_if_preferences_open(self):
-        fn = source_method('application_actions.py', 'ApplicationActionsMixin', '_playlist_editor_closed')
-        prefs = types.SimpleNamespace(_reload_external_playlists=Mock())
-        app = types.SimpleNamespace(playlist_window=object(), window=prefs)
-        self.assertIs(fn(app), False)
-        self.assertIsNone(app.playlist_window)
-        prefs._reload_external_playlists.assert_called_once_with()
-        app.window = None
-        app.playlist_window = object()
-        self.assertIs(fn(app), False)
-        self.assertIsNone(app.playlist_window)
-        prefs._reload_external_playlists.assert_called_once_with()
+    def test_playlist_save_reloads_only_saved_playlists(self):
+        editor = (SRC / 'playlist_editor.py').read_text()
+        self.assertIn("self.host._reload_external_playlists()", editor)
+        state = (SRC / 'preferences_state.py').read_text()
+        method = next(n for n in ast.parse(state).body
+                      if isinstance(n, ast.ClassDef) and n.name == 'PreferenceStateMixin')
+        reload_fn = next(n for n in method.body
+                         if isinstance(n, ast.FunctionDef) and n.name == '_reload_external_playlists')
+        snippet = ast.unparse(reload_fn)
+        self.assertNotIn('_load_preferences(', snippet)
+        self.assertIn('ctl.load_raw_config', snippet)
 
-    def test_editor_closing_releases_preview_pty_and_thumbnail_timers(self):
-        fn = source_method('playlist_editor.py', 'Editor', '_editor_closing')
+    def test_editor_cleanup_releases_preview_pty_and_thumbnail_timers(self):
+        fn = source_method('playlist_editor.py', 'PlaylistEditor', 'cleanup')
         active = types.SimpleNamespace(close=Mock())
         previews = [types.SimpleNamespace(release=Mock()) for _ in range(3)]
         editor = types.SimpleNamespace(_closed=False, live_preview_window=active,
                                        preview_entries=[(object(), p) for p in previews])
-        self.assertIs(fn(editor), False)
+        fn(editor)
         self.assertTrue(editor._closed)
         self.assertIsNone(editor.live_preview_window)
         active.close.assert_called_once_with()
@@ -109,10 +99,10 @@ class WindowIdentityTests(unittest.TestCase):
         for preview in previews:
             preview.release.assert_called_once_with()
         editor.live_preview_window = None
-        self.assertIs(fn(editor), False)
+        fn(editor)
 
     def test_stale_queued_thumbnail_refresh_is_ignored_after_close(self):
-        fn = source_method('playlist_editor.py', 'Editor', '_sync_effect_previews')
+        fn = source_method('playlist_editor.py', 'PlaylistEditor', '_sync_effect_previews')
         fn.__globals__['GLib'] = types.SimpleNamespace(SOURCE_REMOVE=False)
         # The early return must happen before any GTK APIs are touched.
         self.assertIs(fn(types.SimpleNamespace(_closed=True)), False)

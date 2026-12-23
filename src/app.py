@@ -63,6 +63,7 @@ from helpers import (  # noqa: E402
     tte_failure_delay_ms,
     write_pid_file,
 )
+from i18n import _
 
 
 APP_ID = "com.github.justadreamerfl.asciisaver"
@@ -107,7 +108,7 @@ class SaverWindow(Adw.ApplicationWindow):
         keyboard_surface: bool = False,
         defer_start: bool = False,
     ):
-        super().__init__(application=app, title="ASCII Saver")
+        super().__init__(application=app, title=_("ASCII Saver"))
         self.app = app
         self.monitor = monitor
         self.windowed = windowed
@@ -129,7 +130,7 @@ class SaverWindow(Adw.ApplicationWindow):
         self.set_decorated(windowed)
         self.set_resizable(True)
         if windowed:
-            self.set_title("ASCII Saver · Preview")
+            self.set_title(_("ASCII Saver · Preview"))
 
         self.terminal = Vte.Terminal() if _VTE_AVAILABLE else AnsiTerminal()
         self.terminal.set_hexpand(True)
@@ -157,7 +158,7 @@ class SaverWindow(Adw.ApplicationWindow):
         if windowed:
             toolbar = Adw.ToolbarView()
             header = Adw.HeaderBar()
-            title = Gtk.Label(label="ASCII Saver · Preview")
+            title = Gtk.Label(label=_("ASCII Saver · Preview"))
             title.set_ellipsize(Pango.EllipsizeMode.END)
             header.set_title_widget(title)
             toolbar.add_top_bar(header)
@@ -1112,15 +1113,17 @@ class SaverApplication(Gtk.Application):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ASCII Saver terminal screensaver for GNOME and KDE Plasma")
+    parser = argparse.ArgumentParser(description=_("ASCII Saver terminal screensaver for GNOME and KDE Plasma"))
     parser.add_argument("--version", action="version", version=f"ASCII Saver {VERSION}")
-    parser.add_argument("--windowed", action="store_true", help="open one decorated preview window")
-    parser.add_argument("--once", action="store_true", help="exit after one animation")
+    parser.add_argument("--windowed", action="store_true", help=_("open one decorated preview window"))
+    parser.add_argument("--once", action="store_true", help=_("exit after one animation"))
     args = parser.parse_args()
     if runtime_dir() is None:
         print("ascii-saver: XDG_RUNTIME_DIR is unset; refusing to start", file=sys.stderr)
         return 1
     Adw.init()
+    from i18n import load_language
+    load_language()
     app = SaverApplication(windowed=args.windowed, once=args.once)
     for signum in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGHUP", None)):
         if signum is None:

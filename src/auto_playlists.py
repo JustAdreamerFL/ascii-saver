@@ -6,6 +6,7 @@ starting point for user curation, not a guarantee of actual effect behavior.
 from __future__ import annotations
 import random
 from playlist_engine import EFFECTS, group, validate
+from i18n import _
 
 ENERGIES = ('gentle', 'moderate', 'energetic')
 PATTERNS = {
@@ -19,11 +20,11 @@ PATTERNS = {
 
 def generate(pattern='Smooth wave', duration='any', per_stage=4, seed=None, excluded=()):
     if pattern not in PATTERNS:
-        raise ValueError('Unknown energy pattern')
+        raise ValueError(_('Unknown energy pattern'))
     if duration not in ('any','short','medium','long'):
-        raise ValueError('Unknown duration preference')
+        raise ValueError(_('Unknown duration preference'))
     if type(per_stage) is not int or not 1 <= per_stage <= 20:
-        raise ValueError('Number of effects per stage must be 1–20')
+        raise ValueError(_('Number of effects per stage must be 1–20'))
     rng=random.Random(seed)
     excluded=set(excluded)
     result=[]

@@ -56,6 +56,13 @@ install -m 0755 "$builddir/kde/ascii-saver-watcher" \
 chmod 0755 "$destdir$appdir/ascii-saver-watcher-gnome"
 
 install -m 0644 "$root"/src/*.py "$destdir$appdir/"
+# Interface translations are loaded from <app dir>/locale at runtime.
+for catalog in "$root"/src/locale/*/LC_MESSAGES/*.mo; do
+    [[ -f "$catalog" ]] || continue
+    language=$(basename "$(dirname "$(dirname "$catalog")")")
+    install -d "$destdir$appdir/locale/$language/LC_MESSAGES"
+    install -m 0644 "$catalog" "$destdir$appdir/locale/$language/LC_MESSAGES/$(basename "$catalog")"
+done
 install -m 0644 "$root/VERSION" "$destdir$appdir/VERSION"
 install -m 0644 "$root/config/logo.txt" "$destdir$appdir/logo.txt"
 install -m 0644 "$root"/preview-packs/*.aspr "$destdir$appdir/effects/"

@@ -62,7 +62,8 @@ class PreferencesLockTests(unittest.TestCase):
         self.assertIn('self.monitor_rates_group = make_lockable_group("Per-display frame rates")',
                       controls)
         self.assertIn('advanced_group = make_lockable_group("Advanced")', pages)
-        self.assertIn('preview_group = make_group("Library preview")', gallery)
+        # The embedded library page is plain content, not a lockable form.
+        self.assertNotIn("make_lockable_group", gallery)
         # Action-only groups do not need padlocks.
         self.assertIn('tools_group = make_group("Tools")', pages)
         if home:

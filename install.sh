@@ -167,6 +167,8 @@ esac
 # compiler toolchain.
 ttfx_source_id="ttfx-${native_build_tag}:$(ttfx_source_fingerprint)"
 watcher_source_id="${backend}-watcher-${native_build_tag}:${project_version}:$(watcher_source_fingerprint)"
+# A prebuilt installer payload supplies both binaries; never compile then.
+prebuilt_watcher=${ASCII_SAVER_WATCHER:-}
 reuse_ttfx=false
 reuse_watcher=false
 if [[ -d "$app_dir" && ! -L "$app_dir" ]]; then
@@ -192,7 +194,7 @@ check_dependencies() {
     local missing=false
     local command
     local -a commands=(python3)
-    if ! "$reuse_watcher"; then
+    if ! "$reuse_watcher" && [[ -z "$prebuilt_watcher" ]]; then
         if [[ "$backend" == kde ]]; then
             commands+=(cmake c++)
         else
@@ -205,7 +207,7 @@ check_dependencies() {
             missing=true
         fi
     done
-    if [[ "$backend" == gnome ]] && ! "$reuse_watcher" && \
+    if [[ "$backend" == gnome ]] && ! "$reuse_watcher" && [[ -z "$prebuilt_watcher" ]] && \
         command -v pkg-config >/dev/null 2>&1; then
         if ! pkg-config --exists gio-2.0 json-glib-1.0; then
             printf 'Missing GNOME native development files: gio-2.0, json-glib-1.0.\n' >&2
@@ -607,7 +609,14 @@ configure_watcher() {
         -DCMAKE_INSTALL_BINDIR=.
 }
 
-if "$reuse_watcher"; then
+if [[ -n "$prebuilt_watcher" ]]; then
+    if [[ ! -f "$prebuilt_watcher" || ! -x "$prebuilt_watcher" ]]; then
+        printf 'Prebuilt watcher is missing or not executable: %s\n' "$prebuilt_watcher" >&2
+        exit 1
+    fi
+    printf 'Installing prebuilt native %s watcher.\n' "$backend"
+    install -m 0755 "$prebuilt_watcher" "$staged_app/ascii-saver-watcher"
+elif "$reuse_watcher"; then
     printf 'Native %s watcher source unchanged; reusing installed binary.\n' "$backend"
     install -m 0755 "$app_dir/ascii-saver-watcher" "$staged_app/ascii-saver-watcher"
 else
@@ -630,8 +639,10 @@ else
         # package-defined tokens (not user input), so splitting into an array is safe.
         read -r -a native_cflags <<< "$(pkg-config --cflags gio-2.0 json-glib-1.0)"
         read -r -a native_libs <<< "$(pkg-config --libs gio-2.0 json-glib-1.0)"
+        # watcher_process_identity.h is shared with the KDE watcher and lives
+        # beside its sources, so the GNOME build needs that include directory.
         if ! cc -std=gnu11 -O2 -Wall -Wextra -Werror=implicit-function-declaration \
-             -DASCII_SAVER_VERSION=\"$project_version\" \
+             -DASCII_SAVER_VERSION=\"$project_version\" -I"$source_dir/native/kde" \
              "${native_cflags[@]}" "$source_dir/native/gnome/gnome_idle_watcher.c" \
              -o "$staged_app/ascii-saver-watcher" "${native_libs[@]}"; then
             printf 'Failed to compile the GNOME C/GIO idle watcher.\n' >&2
@@ -741,8 +752,16 @@ install -m 0644 "$py_src/adwaita_ui.py" "$staged_app/adwaita_ui.py"
 install -m 0644 "$py_src/monitor_labels.py" "$staged_app/monitor_labels.py"
 install -m 0644 "$py_src/monitor_config.py" "$staged_app/monitor_config.py"
 # Modular libadwaita screens, state tracking, preview and diagnostics.
-for module in effect_catalog preferences_model main_view preferences_shell preferences_controls preferences_pages preferences_state preferences_gallery preferences_gallery_view preferences_displays preferences_actions preferences_defaults artwork_library artwork_catalog artwork_library_view artwork_online artwork_online_view artwork_editor artwork_editor_io artwork_retouch artwork_canvas artwork_canvas_view artwork_templates artwork_templates_view photo_ascii photo_ascii_view photo_project photo_presets diagnostics_model diagnostics_view measurements_ui build_channel updates_ui updater update_prefs; do
+for module in effect_catalog preferences_model main_view preferences_shell preferences_controls preferences_pages preferences_state preferences_gallery preferences_gallery_view preferences_displays preferences_actions preferences_defaults artwork_library artwork_catalog artwork_library_view artwork_online artwork_online_view artwork_editor artwork_editor_io artwork_retouch artwork_canvas artwork_canvas_view artwork_templates artwork_templates_view photo_ascii photo_ascii_view photo_project photo_presets diagnostics_model diagnostics_view measurements_ui build_channel updates_ui updater update_prefs i18n; do
     install -m 0644 "$py_src/$module.py" "$staged_app/$module.py"
+done
+# Translated interface catalogs live beside the modules, matching
+# i18n.locale_dir() in both source and installed layouts.
+for catalog in "$py_src"/locale/*/LC_MESSAGES/*.mo; do
+    [[ -f "$catalog" ]] || continue
+    language=$(basename "$(dirname "$(dirname "$catalog")")")
+    install -d "$staged_app/locale/$language/LC_MESSAGES"
+    install -m 0644 "$catalog" "$staged_app/locale/$language/LC_MESSAGES/$(basename "$catalog")"
 done
 install -m 0644 "$py_src/final_frame.py" "$staged_app/final_frame.py"
 install -m 0644 "$py_src/artwork_fit.py" "$staged_app/artwork_fit.py"

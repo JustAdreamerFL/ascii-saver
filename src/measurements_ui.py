@@ -1,6 +1,7 @@
 """Grouped, filterable empirical duration measurements in native Adwaita rows."""
 from __future__ import annotations
 from collections import defaultdict
+from i18n import _
 
 
 def group_measurements(records):
@@ -27,15 +28,15 @@ def build_window(parent, records, names=None):
     from gi.repository import Gtk, Adw, Gdk
     from window_shortcuts import install_close_shortcuts
     names = names or {}
-    window = Adw.Window(title='Measured effect durations', transient_for=parent)
+    window = Adw.Window(title=_('Measured effect durations'), transient_for=parent)
     install_close_shortcuts(window, Gtk, Gdk)
     window.set_default_size(810, 650)
     toolbar = Adw.ToolbarView()
     toolbar.add_top_bar(Adw.HeaderBar())
     groups = group_measurements(records)
     if not groups:
-        page = Adw.StatusPage(title='No measurements yet',
-            description='Complete an animation to record its duration for each display.',
+        page = Adw.StatusPage(title=_('No measurements yet'),
+            description=_('Complete an animation to record its duration for each display.'),
             icon_name='document-open-recent-symbolic')
         toolbar.set_content(page)
     else:
@@ -44,7 +45,7 @@ def build_window(parent, records, names=None):
         picker_row.set_margin_top(12)
         picker_row.set_margin_start(24)
         picker_row.set_margin_end(24)
-        picker_label = Gtk.Label(label='Display', xalign=0)
+        picker_label = Gtk.Label(label=_('Display'), xalign=0)
         picker = Gtk.DropDown.new_from_strings(['All displays'] + [display_name(k, names) for k in groups])
         picker.set_hexpand(True)
         picker_row.append(picker_label)

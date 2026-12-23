@@ -24,7 +24,7 @@ class AdaptivePreferencesTests(unittest.TestCase):
         for name, heading in (
             ('home', 'Home'), ('general', 'Playback'), ('appearance', 'Appearance'),
             ('displays', 'Displays'), ('animations', 'Animations'),
-            ('preview', 'Preview'),
+            ('library', 'Effect Library'), ('playlist', 'Playlist Editor'),
         ):
             self.assertIn(f'("{name}", "{heading}",', SETTINGS)
         self.assertIn('self.sections = Adw.ViewStack()', SETTINGS)
@@ -36,7 +36,8 @@ class AdaptivePreferencesTests(unittest.TestCase):
     def test_preferences_switches_preserve_all_settings(self):
         for target in ('self.section_groups[section].add(widget)', 'appearance.append(palette_note)',
                        'displays.append(self.monitor_revealer)',
-                       'animations.append(advanced_group)', 'preview_page.append(preview_group)',
+                       'animations.append(advanced_group)',
+                       'self.sections.add_titled(self.library_page, "library", "Effect Library")',
                        'self._page_boxes["animations"].append(group)'):
             self.assertIn(target, SETTINGS)
         self.assertIn('toolbar_view.add_bottom_bar(self.changes_tray)', SETTINGS)

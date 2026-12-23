@@ -220,6 +220,13 @@ per-user autostart entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
 skipped with `--no-autostart`). `uninstall-windows.sh` removes all of it while
 keeping settings and artwork in `%USERPROFILE%\.config\ascii-saver`.
 
+For a machine without MSYS2, `scripts/win-build-installer.sh` builds a
+self-contained Inno Setup installer in the Windows runner VM,
+`dist/ASCII-Saver-<version>-win64-x86_64-installable.exe`. It bundles the GTK4
+runtime, installs per user into `%LOCALAPPDATA%\Programs\ASCII Saver` with Start
+Menu and optional desktop shortcuts, an autostart entry, and an uninstaller
+that keeps `%USERPROFILE%\.config\ascii-saver`. See `docs/windows-installer.md`.
+
 The **Inhibit screen lock while running** preference keeps the animation on
 screen instead of handing over to the lock screen. On Linux it takes the
 desktop's ScreenSaver inhibitor, GNOME's idle inhibitor and a logind idle
@@ -227,6 +234,20 @@ inhibitor, whichever are available. On Windows it holds `ES_DISPLAY_REQUIRED`
 through `SetThreadExecutionState`. It is off by default: while it is on, an
 unattended session does not lock automatically. A manual lock still ends the
 screensaver.
+
+`packaging/linux/build-run-installer.sh` packages everything into one
+self-extracting installer,
+`dist/AsciiSaver-<version>-linux-<arch>-installer.run`, which installs without
+root, a compiler or Cargo and adds an uninstall entry.
+
+## Interface language
+
+Preferences → General → **Interface language** switches between the system
+language, English and Slovenčina; the setting applies after restarting the
+application. English is the source language, translations live in `po/`, and
+`scripts/update-po.sh` plus `scripts/build-locales.sh` refresh and compile
+them. `ASCII_SAVER_LANG=sk` forces a language for one run, for example when
+testing a translation.
 
 ## Controls
 
