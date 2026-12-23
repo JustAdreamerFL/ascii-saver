@@ -80,10 +80,13 @@ CONFIG_DIR = Path(
         xdg_path("XDG_CONFIG_HOME", Path.home() / ".config") / "ascii-saver",
     )
 )
+_APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(
     os.environ.get(
         "ASCII_SAVER_DATA_DIR",
-        xdg_path("XDG_DATA_HOME", Path.home() / ".local" / "share") / "ascii-saver",
+        # A bundled Windows install keeps ttfx.exe next to the sources.
+        _APP_DIR if (_APP_DIR / "ttfx.exe").exists()
+        else xdg_path("XDG_DATA_HOME", Path.home() / ".local" / "share") / "ascii-saver",
     )
 )
 
@@ -539,11 +542,11 @@ class SaverWindow(Adw.ApplicationWindow):
     def _on_spawned(self, _terminal, pid, error, _data) -> None:
         if error is not None:
             self._discard_pending_frame_report()
-            self._record_spawn_result(False, str(error.message))
+            self._record_spawn_result(False, str(getattr(error, "message", error)))
             self.running = False
             if self.app.stopping or self.closing or self.cancellable.is_cancelled():
                 return
-            print(f"ascii-saver: could not start animation: {error.message}", file=sys.stderr)
+            print(f"ascii-saver: could not start animation: {getattr(error, 'message', error)}", file=sys.stderr)
             self.app.quit_saver()
         elif pid > 0:
             self._record_spawn_result(True, pid=pid)

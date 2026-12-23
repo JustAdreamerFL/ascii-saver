@@ -47,7 +47,7 @@ class MainViewMixin:
         page.append(status_group)
         playback = make_group(
             "Playback",
-            "Manual controls; automatic activation is configured in General.")
+            "Manual controls; automatic activation is configured in Playback.")
         for title, label, command, subtitle in (
             ("Start on displays", "Start Now", "start",
              "Launch the fullscreen screensaver"),

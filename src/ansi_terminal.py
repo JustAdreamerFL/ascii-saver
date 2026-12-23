@@ -114,6 +114,7 @@ class AnsiTerminal(Gtk.DrawingArea):
 
         self._pid: int | None = None
         self._stdin: int | None = None
+        self._subprocess = None
         self._stdout_watch: int | None = None
         self._stderr_watch: int | None = None
         self._child_watch: int | None = None
@@ -562,6 +563,15 @@ class AnsiTerminal(Gtk.DrawingArea):
                 env[key] = val
         env["COLUMNS"] = str(self._cols)
         env["LINES"] = str(self._rows)
+        if os.name == "nt":
+            # GLib spawn routes console children through a helper that opens a
+            # console window when the parent is a GUI process. Windows has no
+            # PTY anyway, so spawn the child directly without a console.
+            self._spawn_windows(
+                argv, env, working_directory or os.path.expanduser("~"),
+                callback, user_data,
+            )
+            return
         envp = [f"{key}={val}" for key, val in env.items()]
         flags = GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.DO_NOT_REAP_CHILD
         self._spawn_callback = callback
@@ -616,6 +626,60 @@ class AnsiTerminal(Gtk.DrawingArea):
             callback(self, pid, None, user_data)
             self._spawn_callback = None
 
+    def _spawn_windows(self, argv, env, cwd, callback, user_data) -> None:
+        """Start the child with CreateProcess and no console window."""
+        import subprocess
+        import threading
+
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        try:
+            proc = subprocess.Popen(
+                argv,
+                cwd=cwd,
+                env=env,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                creationflags=flags,
+            )
+        except OSError as error:
+            if callback is not None:
+                callback(self, -1, error, user_data)
+            return
+        self._subprocess = proc
+        self._pid = proc.pid
+        self._stdin = proc.stdin.fileno()
+        # GLib's io watch does not deliver pipe data reliably on Windows, so
+        # plain threads read the pipes and hand the bytes to the main loop.
+        threading.Thread(target=self._pump, args=(proc.stdout, True), daemon=True).start()
+        threading.Thread(target=self._pump, args=(proc.stderr, False), daemon=True).start()
+        threading.Thread(target=self._reap, args=(proc,), daemon=True).start()
+        if callback is not None:
+            callback(self, proc.pid, None, user_data)
+
+    def _pump(self, stream, is_stdout: bool) -> None:
+        while True:
+            try:
+                data = stream.read(4096)
+            except (OSError, ValueError):
+                data = b""
+            if not data:
+                break
+            if is_stdout:
+                GLib.idle_add(self.feed, data)
+            else:
+                GLib.idle_add(self._write_stderr, data)
+
+    def _write_stderr(self, data) -> bool:
+        import sys
+        sys.stderr.write(data.decode("utf-8", "replace"))
+        sys.stderr.flush()
+        return False
+
+    def _reap(self, proc) -> None:
+        status = proc.wait()
+        GLib.idle_add(self._on_child_exit, proc.pid, status)
+
     def _on_readable(self, _fd, condition, read_fd) -> bool:
         try:
             data = os.read(read_fd, 1 << 16)
@@ -653,7 +717,10 @@ class AnsiTerminal(Gtk.DrawingArea):
         self._pid = None
         if self._stdin is not None:
             try:
-                os.close(self._stdin)
+                if self._subprocess is not None:
+                    self._subprocess.stdin.close()
+                else:
+                    os.close(self._stdin)
             except OSError:
                 pass
             self._stdin = None

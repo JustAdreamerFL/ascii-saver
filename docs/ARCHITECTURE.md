@@ -14,7 +14,7 @@ new desktop service.
 | `main_view.py` | Home page status and manual playback controls embedded in the application window. |
 | `preferences_shell.py` | ViewStack, adaptive navigation, unsaved-changes banner, header and primary menu. |
 | `preferences_controls.py` | Constructs preference controls and monitor-specific inputs without laying out pages. |
-| `preferences_pages.py` | Places controls in native Adw pages and groups for Home, General, Appearance, Displays, Animations, Preview and Tools. |
+| `preferences_pages.py` | Places controls in native Adw pages and groups for Home, Playback, Appearance, Displays, Animations, Preview and Tools. |
 | `preferences_gallery_view.py` | Builds the Effect Library window, animated cards, filters and dedicated preview container. |
 | `preferences_gallery.py` | Lazy thumbnail playback, live preview process lifetime and library controller actions. |
 | `preferences_displays.py` | Monitor-specific control visibility and font-fit diagnostics. |

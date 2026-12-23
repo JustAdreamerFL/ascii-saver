@@ -22,7 +22,7 @@ class AdaptivePreferencesTests(unittest.TestCase):
 
     def test_adaptive_libadwaita_categories_include_home(self):
         for name, heading in (
-            ('home', 'Home'), ('general', 'General'), ('appearance', 'Appearance'),
+            ('home', 'Home'), ('general', 'Playback'), ('appearance', 'Appearance'),
             ('displays', 'Displays'), ('animations', 'Animations'),
             ('preview', 'Preview'),
         ):

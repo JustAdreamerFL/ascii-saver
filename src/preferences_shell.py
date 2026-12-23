@@ -21,7 +21,7 @@ class ShellBuilderMixin:
         self._page_boxes = {}
         for name, title, icon in (
             ("home", "Home", "go-home-symbolic"),
-            ("general", "General", "preferences-system-symbolic"),
+            ("general", "Playback", "preferences-system-symbolic"),
             ("appearance", "Appearance", "applications-graphics-symbolic"),
             ("displays", "Displays", "video-display-symbolic"),
             ("animations", "Animations", "media-playlist-shuffle-symbolic"),
@@ -74,7 +74,7 @@ class ShellBuilderMixin:
         """
         names = ("home", "general", "appearance", "displays", "animations", "preview", "tools")
         self.compact_categories = Gtk.DropDown.new_from_strings(
-            ["Home", "General", "Appearance", "Displays", "Animations", "Preview", "Tools"])
+            ["Home", "Playback", "Appearance", "Displays", "Animations", "Preview", "Tools"])
         self.compact_categories.set_tooltip_text("Choose preferences section")
         self.compact_categories.set_size_request(130, -1)
         self._categories_sync = False
@@ -113,7 +113,7 @@ class ShellBuilderMixin:
         self.navigation_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.navigation_list.add_css_class("navigation-sidebar")
         self.navigation_rows = []
-        for label in ("Home", "General", "Appearance", "Displays", "Animations", "Preview", "Tools"):
+        for label in ("Home", "Playback", "Appearance", "Displays", "Animations", "Preview", "Tools"):
             row = Gtk.ListBoxRow()
             row.set_child(Gtk.Label(label=label, xalign=0, margin_start=12,
                                     margin_end=12, margin_top=9, margin_bottom=9))
