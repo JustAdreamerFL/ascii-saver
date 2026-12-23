@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafafb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#222226" media="(prefers-color-scheme: dark)">
+  <title>ascii saver</title>
+  <meta name="description" content="An animated ASCII screensaver for Linux and Windows.">
+  <link rel="canonical" href="https://justadreamerfl.github.io/ascii-saver/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ascii saver">
+  <meta property="og:description" content="An animated ASCII screensaver for Linux and Windows.">
+  <meta property="og:url" content="https://justadreamerfl.github.io/ascii-saver/">
+  <meta property="og:image" content="https://justadreamerfl.github.io/ascii-saver/assets/demo.gif">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --window-bg: #fafafb;
+      --window-fg: #1d1d20;
+      --muted-fg: #5e5c64;
+      --accent: #2b74d6;
+      --accent-hover: #2368c4;
+      --accent-active: #1f5db1;
+      --accent-fg: #ffffff;
+      --ring: rgba(0, 0, 0, 0.08);
+      --menu-bg: #ffffff;
+      --menu-fg: #1d1d20;
+      --menu-hover: rgba(0, 0, 0, 0.055);
+      --menu-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.08);
+      --shot-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.05);
+      --icon-shadow: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.10));
+      --bar-bg: #ebebed;
+      --bar-fg: #3d3d42;
+      --font: "Adwaita Sans", "Cantarell", "Inter", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "Adwaita Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+      --shot-width: min(680px, calc(100vw - 40px));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --window-bg: #222226;
+        --window-fg: #ffffff;
+        --muted-fg: #bfbdc7;
+        --ring: rgba(255, 255, 255, 0.11);
+        --menu-bg: #38383d;
+        --menu-fg: #ffffff;
+        --menu-hover: rgba(255, 255, 255, 0.08);
+        --menu-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        --shot-shadow: 0 22px 46px -20px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.30);
+        --icon-shadow: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.34)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28));
+        --bar-bg: #2e2e33;
+        --bar-fg: #d7d5dd;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 24px 20px 16px;
+      background: var(--window-bg);
+      color: var(--window-fg);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .lang {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--window-fg) 6%, transparent);
+      z-index: 10;
+    }
+    .lang button {
+      border: 0;
+      background: transparent;
+      color: var(--muted-fg);
+      font: inherit;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang button[aria-pressed="true"] {
+      background: var(--menu-bg);
+      color: var(--window-fg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.9rem, 4.4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-family: var(--mono);
+    }
+
+    .app-icon {
+      width: 96px;
+      height: 96px;
+      filter: var(--icon-shadow);
+    }
+
+    .identity { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    .window {
+      width: var(--shot-width);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shot-shadow), 0 0 0 1px var(--ring);
+      background: #000;
+    }
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 38px;
+      padding: 0 12px;
+      background: var(--bar-bg);
+      color: var(--bar-fg);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .window-controls { display: flex; gap: 7px; }
+    .window-controls span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--bar-fg) 22%, transparent);
+    }
+    .window img { display: block; width: 100%; height: auto; background: #000; }
+
+    .tagline {
+      margin: 0;
+      max-width: 46ch;
+      color: var(--muted-fg);
+      font-size: 1.02rem;
+      line-height: 1.5;
+    }
+
+    .actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    .split {
+      display: flex;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      overflow: visible;
+      position: relative;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 120ms ease;
+    }
+    .btn svg { width: 16px; height: 16px; flex: none; }
+    .btn.primary { border-radius: 10px 0 0 10px; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.primary:active { background: var(--accent-active); }
+    .btn.primary[aria-disabled="true"] { opacity: 0.72; pointer-events: none; }
+    .btn.mode {
+      border-radius: 0 10px 10px 0;
+      border-left: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 10px 12px;
+      gap: 6px;
+    }
+    .btn.mode:hover { background: var(--accent-hover); }
+    .chevron { width: 12px; height: 12px; }
+    .mode-wrap { position: relative; display: flex; }
+
+    .menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 210px;
+      padding: 6px;
+      border-radius: 10px;
+      background: var(--menu-bg);
+      color: var(--menu-fg);
+      box-shadow: var(--menu-shadow);
+      z-index: 5;
+      text-align: left;
+    }
+    .menu[hidden] { display: none; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .menu-item:hover, .menu-item:focus-visible { background: var(--menu-hover); outline: none; }
+    .menu-item .check { width: 14px; height: 14px; visibility: hidden; }
+    .menu-item[aria-checked="true"] .check { visibility: visible; }
+
+    .all-releases {
+      color: var(--muted-fg);
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .all-releases:hover { text-decoration: underline; }
+
+    footer {
+      margin-top: 28px;
+      padding-bottom: 4px;
+    }
+    .github-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted-fg);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .github-link:hover { color: var(--window-fg); }
+    .github-link svg { width: 18px; height: 18px; fill: currentColor; }
+  </style>
+</head>
+<body>
+  <nav class="lang" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="sk" aria-pressed="false">SK</button>
+  </nav>
+
+  <main>
+    <header class="identity">
+      <img class="app-icon" src="assets/icon.svg" width="96" height="96" alt="ascii saver" id="app-icon">
+      <h1 class="title">ascii saver</h1>
+    </header>
+
+    <figure class="window" style="margin: 0;">
+      <div class="window-bar">
+        <span>ASCII Saver</span>
+        <span class="window-controls" aria-hidden="true"><span></span><span></span><span></span></span>
+      </div>
+      <img id="demo" src="assets/demo.gif" alt="Animated ASCII art that draws the ASCII Saver logo" width="720" height="458" draggable="false">
+    </figure>
+
+    <p class="tagline" data-i18n="tagline">An animated ASCII screensaver for your desktop.</p>
+
+    <div class="actions">
+      <div class="split">
+        <a class="btn primary" id="download" role="button" aria-disabled="true" href="https://github.com/JustADreamerFL/ascii-saver/releases">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M8 2.25v7.5"/>
+            <path d="M4.75 6.75 8 10l3.25-3.25"/>
+            <path d="M3 12.5h10"/>
+          </svg>
+          <span id="download-label" data-i18n="download">Download</span>
+        </a>
+        <div class="mode-wrap">
+          <button class="btn mode" id="mode-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mode-menu">
+            <span id="mode-label" data-i18n="mode_installer">Windows installer</span>
+            <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m2.75 4.5 3.25 3.25L9.25 4.5"/>
+            </svg>
+          </button>
+          <div class="menu" id="mode-menu" role="menu" hidden>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="true" data-choice="windows" tabindex="-1">
+              <span data-i18n="mode_installer">Windows installer</span>
+              <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.5 8.25 3 3 6-6.5"/></svg>
+            </button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-choice="linux" tabindex="-1">
+              <span data-i18n="mode_linux">Linux packages</span>
+              <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.5 8.25 3 3 6-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <a class="all-releases" id="all-releases" href="https://github.com/JustADreamerFL/ascii-saver/releases" data-i18n="all_releases">All releases</a>
+    </div>
+  </main>
+
+  <footer>
+    <a class="github-link" href="https://github.com/JustADreamerFL/ascii-saver">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      <span>GitHub</span>
+    </a>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const REPO = "JustAdreamerFL/ascii-saver";
+      const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
+      const RELEASES_URL = `https://github.com/${REPO}/releases`;
+
+      const STRINGS = {
+        en: {
+          tagline: "An animated ASCII screensaver for your desktop.",
+          download: "Download",
+          download_windows: "Download for Windows",
+          download_linux: "Download for Linux",
+          mode_installer: "Windows installer",
+          mode_linux: "Linux packages",
+          all_releases: "All releases",
+          demo_alt: "Animated ASCII art that draws the ASCII Saver logo",
+        },
+        sk: {
+          tagline: "Animovaný ASCII šetrič obrazovky pre tvoj desktop.",
+          download: "Stiahnuť",
+          download_windows: "Stiahnuť pre Windows",
+          download_linux: "Stiahnuť pre Linux",
+          mode_installer: "Windows inštalátor",
+          mode_linux: "Linux balíky",
+          all_releases: "Všetky vydania",
+          demo_alt: "Animované ASCII umenie, ktoré kreslí logo ASCII Saver",
+        },
+      };
+
+      const FALLBACK_RELEASE = {
+        tag_name: "v0.119.0",
+        html_url: `${RELEASES_URL}/tag/v0.119.0`,
+        assets: [
+          {
+            name: "ASCII-Saver-0.119.0-win64-x86_64-installable.exe",
+            browser_download_url: `${RELEASES_URL}/download/v0.119.0/ASCII-Saver-0.119.0-win64-x86_64-installable.exe`,
+          },
+        ],
+      };
+
+      const state = {
+        lang: "en",
+        mode: "windows",
+        release: FALLBACK_RELEASE,
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const download = $("download");
+      const downloadLabel = $("download-label");
+      const modeButton = $("mode-button");
+      const modeLabel = $("mode-label");
+      const modeMenu = $("mode-menu");
+      const demo = $("demo");
+
+      function detectOs() {
+        const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+        const ua = navigator.userAgent || "";
+        if (/win/i.test(platform) || /windows/i.test(ua)) return "windows";
+        if (/linux/i.test(platform) || /linux/i.test(ua)) return "linux";
+        return "windows";
+      }
+
+      function detectLang() {
+        const stored = localStorage.getItem("ascii-saver-lang");
+        if (stored === "en" || stored === "sk") return stored;
+        const languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        return languages.some((value) => String(value).toLowerCase().startsWith("sk")) ? "sk" : "en";
+      }
+
+      function windowsAsset() {
+        return (state.release.assets || []).find((asset) =>
+          /win64-x86_64-installable\.exe$/i.test(asset.name)
+        );
+      }
+
+      function applyLanguage() {
+        const strings = STRINGS[state.lang];
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          const key = element.getAttribute("data-i18n");
+          if (strings[key]) element.textContent = strings[key];
+        });
+        document.querySelectorAll(".lang button").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.lang === state.lang));
+        });
+        demo.alt = strings.demo_alt;
+        applyMode();
+      }
+
+      function applyMode() {
+        const strings = STRINGS[state.lang];
+        const asset = windowsAsset();
+        modeLabel.textContent = state.mode === "windows" ? strings.mode_installer : strings.mode_linux;
+        modeButton.setAttribute("aria-label", modeLabel.textContent);
+        if (state.mode === "windows") {
+          downloadLabel.textContent = strings.download_windows;
+          download.href = asset ? asset.browser_download_url : state.release.html_url || RELEASES_URL;
+          download.setAttribute("aria-disabled", String(!asset));
+        } else {
+          downloadLabel.textContent = strings.download_linux;
+          download.href = RELEASES_URL;
+          download.setAttribute("aria-disabled", "false");
+        }
+        modeMenu.querySelectorAll(".menu-item").forEach((item) => {
+          item.setAttribute("aria-checked", String(item.dataset.choice === state.mode));
+        });
+      }
+
+      function closeMenu() {
+        modeMenu.hidden = true;
+        modeButton.setAttribute("aria-expanded", "false");
+      }
+
+      function openMenu() {
+        modeMenu.hidden = false;
+        modeButton.setAttribute("aria-expanded", "true");
+        const checked = modeMenu.querySelector('[aria-checked="true"]');
+        if (checked) checked.focus();
+      }
+
+      async function loadRelease() {
+        try {
+          const response = await fetch(API_URL, { headers: { Accept: "application/vnd.github+json" } });
+          if (!response.ok) throw new Error(String(response.status));
+          state.release = await response.json();
+        } catch (error) {
+          state.release = FALLBACK_RELEASE;
+        }
+        applyMode();
+      }
+
+      document.querySelectorAll(".lang button").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.lang = button.dataset.lang;
+          localStorage.setItem("ascii-saver-lang", state.lang);
+          applyLanguage();
+        });
+      });
+
+      modeButton.addEventListener("click", () => {
+        if (modeMenu.hidden) openMenu(); else closeMenu();
+      });
+      modeMenu.querySelectorAll(".menu-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          state.mode = item.dataset.choice;
+          closeMenu();
+          applyMode();
+        });
+      });
+      document.addEventListener("click", (event) => {
+        if (!modeMenu.hidden && !event.target.closest(".mode-wrap")) closeMenu();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modeMenu.hidden) {
+          closeMenu();
+          modeButton.focus();
+        }
+      });
+
+      state.lang = detectLang();
+      state.mode = detectOs();
+      applyLanguage();
+      loadRelease();
+    })();
+  </script>
+</body>
+</html>
