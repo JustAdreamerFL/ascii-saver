@@ -399,9 +399,68 @@ jobs:
           path: artifacts/*.pkg.tar.zst
           if-no-files-found: error
 
+  windows:
+    name: Windows installer
+    needs: [prepare]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ttfx-rust/target
+          key: windows-x86_64-ttfx-${{ hashFiles('ttfx-rust/Cargo.lock') }}
+          restore-keys: |
+            windows-x86_64-ttfx-
+      - name: Build ttfx
+        run: |
+          cd ttfx-rust
+          cargo build --release --locked
+      - name: Stage runtime
+        run: |
+          bash packaging/windows/stage-runtime.sh \
+            --stage "$PWD/win-stage" \
+            --ttfx "$PWD/ttfx-rust/target/release/ttfx.exe"
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          powershell -NoProfile -ExecutionPolicy Bypass \
+            -File "$(cygpath -w packaging/windows/build-installer.ps1)" \
+            -Version "$version" \
+            -StagingDir "$(cygpath -w "$PWD/win-stage")" \
+            -OutDir "$(cygpath -w "$PWD/win-dist")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: win-dist/*.exe
+          if-no-files-found: error
+
   publish:
     name: Publish GitHub release
-    needs: [prepare, source, debian, fedora, fedora_aarch64, arch]
+    needs: [prepare, source, debian, fedora, fedora_aarch64, arch, windows]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
@@ -417,7 +476,7 @@ jobs:
         shell: bash
         run: |
           cd release-assets
-          sha256sum *.deb *.rpm *.pkg.tar.zst *.tar.gz > SHA256SUMS
+          sha256sum *.deb *.rpm *.pkg.tar.zst *.tar.gz *.exe > SHA256SUMS
       - name: Render release notes
         shell: bash
         run: |

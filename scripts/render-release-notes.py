@@ -36,6 +36,7 @@ def render(assets: Path, version: str, tag: str, repository: str) -> str:
     rpms_x86 = [name for name in rpms if name.name.endswith(".x86_64.rpm")]
     rpms_arm = [name for name in rpms if name.name.endswith(".aarch64.rpm")]
     arch = sorted(assets.glob("*.pkg.tar.zst"))
+    windows = sorted(assets.glob("*.exe"))
     sources = sorted(assets.glob("*.tar.gz"))
     source_checksums = sorted(assets.glob("*.tar.gz.sha256"))
     checksums = assets / "SHA256SUMS"
@@ -74,6 +75,8 @@ def render(assets: Path, version: str, tag: str, repository: str) -> str:
         lines.append(package_row(f"{fedora_label(primary_arm.name)} (aarch64)", primary_arm.name, f"sudo dnf install ./{primary_arm.name}", repository, tag))
     if primary_arch:
         lines.append(package_row("Arch Linux", primary_arch.name, f"sudo pacman -U {primary_arch.name}", repository, tag))
+    for installer in windows:
+        lines.append(package_row("Windows", installer.name, "Run the installer", repository, tag))
 
     older = []
     if len(rpms_x86) > 1:
