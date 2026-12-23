@@ -145,12 +145,18 @@ class WorkspaceUIContracts(unittest.TestCase):
                                get_vadjustment=lambda: SimpleNamespace(get_value=lambda: 16 + 80 * 20,
                                                                        get_page_size=lambda: 80),
                                _read_text=lambda: text)
-        area = SimpleNamespace(create_pango_layout=lambda _: FakeLayout())
+        layouts = []
+        def make_layout(char):
+            layout = FakeLayout()
+            layout.set_text(char)
+            layouts.append(layout)
+            return layout
+        area = SimpleNamespace(create_pango_layout=make_layout)
         scope['_draw'](host, area, FakeCairo(), 1800, 2000)
         self.assertGreater(len(shown), 0)
-        self.assertLessEqual(len(shown), 7)
-        self.assertTrue(all(len(line) <= 13 for line in shown))
-        self.assertTrue(all('x' == char for line in shown for char in line))
+        self.assertLessEqual(len(shown), 7 * 13)
+        self.assertEqual(len(layouts), 1)
+        self.assertEqual(set(shown), {'x'})
 
     def test_existing_artwork_dimensions_appear_in_popover(self):
         scope = method_source('artwork_editor.py', 'ArtworkEditor',

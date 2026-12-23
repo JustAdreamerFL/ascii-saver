@@ -118,6 +118,36 @@ def line_cells(x0: int, y0: int, x1: int, y1: int) -> tuple[tuple[int, int], ...
     return tuple(result)
 
 
+def clipped_stroke(start, end, shape, cw, ch, padding):
+    """Clip a pointer segment to the grid before rasterizing it.
+
+    Clamping both pointer samples independently would draw along the edge
+    while the pointer was outside. Intersect the actual path instead.
+    """
+    if not all(math.isfinite(v) for v in (*start, *end)):
+        return ()
+    enter, leave = 0.0, 1.0
+    axes = ((start[0] - padding, end[0] - start[0], cw, shape.cols),
+            (start[1] - padding, end[1] - start[1], ch, shape.rows))
+    for pos, delta, size, count in axes:
+        extent = size * count
+        if not delta:
+            if not 0 <= pos < extent:
+                return ()
+            continue
+        a, b = -pos / delta, (extent - pos) / delta
+        enter = max(enter, min(a, b))
+        leave = min(leave, max(a, b))
+        if enter >= leave:
+            return ()
+
+    def cell(t):
+        return tuple(min(count - 1, max(0, math.floor((pos + delta * t) / size)))
+                     for pos, delta, size, count in axes)
+
+    return line_cells(*cell(enter), *cell(leave))
+
+
 def paint_stroke(text: str, cells, ink: str, *, erase: bool = False,
                  workspace: CanvasShape | None = None) -> str:
     """Paint unique grid cells, extending short rows only when painting.

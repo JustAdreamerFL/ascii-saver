@@ -33,6 +33,68 @@ class ArtworkEditorTests(unittest.TestCase):
         self.win.present()
         settle()
 
+    def test_drawn_glyph_stays_inside_last_cell_at_every_zoom(self):
+        import cairo
+        from artwork_canvas import ZOOM_LEVELS
+        c = self.canvas
+        c.show_grid = False
+        c.hover = None
+        c.keyboard_active = False
+        self.win._commit_canvas_stroke(" " * 47 + "#")
+        for zoom in ZOOM_LEVELS:
+            with self.subTest(zoom=zoom):
+                c.set_zoom(zoom)
+                settle()
+                scroll = c.get_hadjustment()
+                scroll.set_value(scroll.get_upper() - scroll.get_page_size())
+                cw, ch = c.cell_width, c.cell_height
+                width, height = c.PAD * 2 + 48 * cw, c.PAD * 2 + ch
+                surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
+                c._draw(c.canvas, cairo.Context(surface), width, height)
+                surface.flush()
+                pixels = bytes(surface.get_data())
+                background = pixels[:4]
+                xs = [i // 4 % width for i in range(0, len(pixels), 4) if pixels[i:i+4] != background]
+                self.assertTrue(xs)
+                left = c.PAD + 47 * cw
+                self.assertGreaterEqual(min(xs), left - 1)
+                self.assertLessEqual(max(xs), left + cw)
+
+    def test_fast_brush_reaches_edges_without_drawing_outside(self):
+        c = self.canvas
+        cw, ch = c.cell_width, c.cell_height
+        self.win.canvas_ink.set_text("#")
+        for start, offset, expected in (
+                ((42, 17), (9, 0), {(x, 17) for x in range(42, 48)}),
+                ((5, 3), (-9, 0), {(x, 3) for x in range(6)}),
+                ((3, 5), (0, -9), {(3, y) for y in range(6)}),
+                ((4, 12), (0, 9), {(4, y) for y in range(12, 18)})):
+            with self.subTest(start=start):
+                c._drag_begin(None, c.PAD + (start[0]+.5)*cw, c.PAD + (start[1]+.5)*ch)
+                c._drag_end(None, offset[0]*cw, offset[1]*ch)
+                lines = self.win._text().splitlines()
+                painted = {(x, y) for y, row in enumerate(lines) for x, v in enumerate(row) if v == "#"}
+                self.win._undo_edit()
+                self.assertEqual(self.win._text(), self.original)
+                self.assertEqual(painted, expected)
+
+    def test_leave_and_reenter_does_not_smear_along_border(self):
+        c = self.canvas
+        cw, ch = c.cell_width, c.cell_height
+        self.win.canvas_ink.set_text("#")
+        c._drag_begin(None, c.PAD + 44.5*cw, c.PAD + 3.5*ch)
+        c._drag_update(None, 8*cw, 0)
+        c._drag_update(None, 8*cw, 5*ch)
+        c._drag_end(None, 0, 5*ch)
+        lines = self.win._text().splitlines()
+        self.assertEqual(lines[3][44:], "####")
+        self.assertEqual(lines[8][44:], "####")
+        self.assertFalse(any(lines[4:8]))
+        self.win.canvas_erase.set_active(True)
+        c._drag_begin(None, c.PAD + 44.5*cw, c.PAD + 3.5*ch)
+        c._drag_end(None, 8*cw, 0)
+        self.assertEqual(self.win._text().splitlines()[3], " " * 48)
+
     def test_select_move_overlap_preview_cancel_and_undo(self):
         c = self.canvas
         self.win.canvas_select.set_active(True)

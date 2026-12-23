@@ -9,7 +9,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, Pango, PangoCairo, Gdk, GLib
 from artwork_canvas import (CanvasShape, canvas_shape, validate_workspace, move_block,
-                            visible_cell_range, line_cells, paint_stroke, canvas_cell_at,
+                            visible_cell_range, line_cells, paint_stroke, canvas_cell_at, clipped_stroke,
                             zoom_scroll_offset, ZOOM_LEVELS, move_canvas_cursor,
                             canvas_reveal_offset, KEYBOARD_DIRECTIONS)
 from artwork_retouch import validate_ink
@@ -411,6 +411,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
             self.keyboard_cell = cell
             self._notify_cell(cell)
         self._stroke_origin = (x, y)
+        self._previous_point = (x, y)
         self._previous_cell = cell
         if self.selecting:
             if cell is not None:
@@ -451,13 +452,17 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         if not self._painting or self._stroke_origin is None:
             return
         x0, y0 = self._stroke_origin
-        cell = self._cell_at(x0 + dx, y0 + dy)
-        if cell is not None:
-            self.keyboard_cell = cell
-            if self._previous_cell is None:
-                self._stroke.add(cell)
-            else:
-                self._stroke.update(line_cells(*self._previous_cell, *cell))
+        point = (x0 + dx, y0 + dy)
+        cell = self._cell_at(*point)
+        if self._previous_cell is not None and cell is not None:
+            cells = line_cells(*self._previous_cell, *cell)
+        else:
+            cells = clipped_stroke(self._previous_point, point, self.shape,
+                                   self.cell_width, self.cell_height, self.PAD)
+        if cells:
+            self._stroke.update(cells)
+            self.keyboard_cell = cells[-1]
+        self._previous_point = point
         self._previous_cell = cell
         self.canvas.queue_draw()
 
@@ -531,15 +536,25 @@ class AsciiCanvas(Gtk.ScrolledWindow):
             cr.stroke()
         text = self._preview_text if self._preview_text is not None else self._read_text()
         lines = text.split('\n')
-        layout = area.create_pango_layout('')
-        layout.set_font_description(self._font_description)
+        # GTK can return fractional advances even for Monospace. A shaped
+        # row accumulates that difference against the integer hit-test grid.
+        # Reuse glyph layouts within the frame, never their advance positions.
+        layouts = {}
+
+        def draw_glyph(col, row, char):
+            if char == ' ':
+                return
+            if char not in layouts:
+                layout = area.create_pango_layout(char)
+                layout.set_font_description(self._font_description)
+                layouts[char] = layout
+            cr.move_to(self.PAD + col * self.cell_width, self.PAD + row * self.cell_height)
+            PangoCairo.show_layout(cr, layouts[char])
+
         cr.set_source_rgb(*ink)
         for row in range(first_row, min(last_row, len(lines))):
-            visible = lines[row][first_col:last_col]
-            if visible:
-                layout.set_text(visible)
-                cr.move_to(left, self.PAD + row * self.cell_height)
-                PangoCairo.show_layout(cr, layout)
+            for col, char in enumerate(lines[row][first_col:last_col], first_col):
+                draw_glyph(col, row, char)
         if self._painting and self._stroke:
             visible_stroke = [(col, row) for col, row in self._stroke
                               if first_col <= col < last_col and first_row <= row < last_row]
@@ -551,12 +566,9 @@ class AsciiCanvas(Gtk.ScrolledWindow):
             cr.fill()
             try:
                 glyph = ' ' if self.is_erasing() else validate_ink(self.get_ink())
-                layout.set_text(glyph)
                 cr.set_source_rgb(*ink)
                 for col, row in visible_stroke:
-                    cr.move_to(self.PAD + col * self.cell_width,
-                               self.PAD + row * self.cell_height)
-                    PangoCairo.show_layout(cr, layout)
+                    draw_glyph(col, row, glyph)
             except ValueError:
                 pass
         elif self.hover is not None or self.keyboard_active:
