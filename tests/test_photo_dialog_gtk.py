@@ -41,6 +41,40 @@ class PhotoDialogTests(unittest.TestCase):
         self.assertGreater(len(set(self.win._artwork.strip())), 4)
         self.assertTrue(self.win.alpha_background.get_sensitive())
 
+    def test_personal_preset_matching_builtin_keeps_identity_and_can_be_removed(self):
+        from gi.repository import Gtk
+        from photo_presets import list_presets
+        w = self.win
+        w.present()
+        self.load()
+        w.look.set_selected(5)
+        blueprint = w._settings()
+        for name in ("Twin A", "Twin B"):
+            w.preset_name.set_text(name)
+            w.save_preset_button.emit("clicked")
+        w.look.set_selected(1)
+        index = next(i for i, p in enumerate(w._presets) if p.name == "Twin A")
+        w.look.set_selected(index)
+        settle()
+        self.assertEqual(w._settings(), blueprint)
+        self.assertEqual(w._selected_preset().name, "Twin A")
+        self.assertTrue(w.delete_preset_button.is_sensitive())
+        w.delete_preset_button.emit("clicked")
+        settle()
+        dialog = w.get_visible_dialog()
+        self.assertIsNotNone(dialog)
+        def buttons(widget):
+            if isinstance(widget, Gtk.Button):
+                yield widget
+            for child in widget:
+                yield from buttons(child)
+        next(b for b in buttons(dialog) if b.get_label() == dialog.get_response_label("remove")).emit("clicked")
+        settle()
+        self.assertEqual([p.name for p in list_presets(self.root)[0] if not p.builtin], ["Twin B"])
+        self.assertEqual(w._settings(), blueprint)
+        self.assertTrue(w._selected_preset().builtin)
+        self.assertFalse(w.delete_preset_button.is_sensitive())
+
     def test_preset_selection_is_live_and_reset_restores_original_settings(self):
         self.load()
         original = self.win._artwork

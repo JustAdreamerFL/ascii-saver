@@ -40,6 +40,7 @@ class PhotoAsciiWindow(Adw.Window):
 
         self._closed = False
         self._syncing_look = False
+        self._look_key = None
         self._on_saved = on_saved
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
@@ -140,14 +141,13 @@ class PhotoAsciiWindow(Adw.Window):
         self.save_preset_button.connect('clicked', self._save_custom_preset)
         save_row.add_suffix(self.save_preset_button)
         self.personal_presets.add_row(save_row)
-        delete_row = Adw.ActionRow(title=_('Remove selected preset'),
-                                   subtitle=_('Only personal presets can be removed; built-in looks are permanent'))
+        self.delete_row = Adw.ActionRow(title=_('Remove selected preset'))
         self.delete_preset_button = Gtk.Button(label=_('Remove'), valign=Gtk.Align.CENTER)
         self.delete_preset_button.add_css_class('destructive-action')
         self.delete_preset_button.set_sensitive(False)
         self.delete_preset_button.connect('clicked', self._confirm_delete_preset)
-        delete_row.add_suffix(self.delete_preset_button)
-        self.personal_presets.add_row(delete_row)
+        self.delete_row.add_suffix(self.delete_preset_button)
+        self.personal_presets.add_row(self.delete_row)
         self.preset_name.connect('notify::text', self._preset_name_changed)
         self.look.connect('notify::selected', self._selected_preset_changed)
 
@@ -298,13 +298,17 @@ class PhotoAsciiWindow(Adw.Window):
         self.use_button.set_sensitive(valid and self._on_use is not None)
 
     def _reset_settings(self, *_unused):
+        self._look_key = None
         self._apply_settings(PhotoSettings())
 
     def _sync_look(self):
         # Never apply the first preset as a side effect of rebuilding the list.
         settings = self._settings()
-        index = next((i for i, item in enumerate(self._presets) if item.settings == settings),
-                     len(self._presets))
+        # Equal values do not identify a preset. Prefer the explicit choice,
+        # including a personal copy of a built-in or another saved look.
+        matches = [i for i, item in enumerate(self._presets) if item.settings == settings]
+        index = next((i for i in matches if self._presets[i].key == self._look_key),
+                     matches[0] if matches else len(self._presets))
         self._syncing_look = True
         try:
             self.look.set_selected(index)
@@ -341,7 +345,10 @@ class PhotoAsciiWindow(Adw.Window):
 
     def _selected_preset_changed(self, *_unused):
         preset = self._selected_preset()
+        self._look_key = preset.key if preset else None
         self.delete_preset_button.set_sensitive(preset is not None and not preset.builtin)
+        self.delete_row.set_subtitle(preset.name if preset and not preset.builtin else
+                                     _('Only personal presets can be removed; built-in looks are permanent'))
         self.look.set_tooltip_text(_(preset.description) if preset and preset.builtin else None)
         if not self._syncing_look and preset is not None:
             self._apply_selected_preset()
