@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Policy tests for the Windows idle watcher (no Windows required)."""
+
+from __future__ import annotations
+from _bootstrap import SRC  # noqa: F401
+
+import unittest
+from unittest.mock import patch
+
+import watcher_windows
+
+
+class ShouldRunTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.watcher = watcher_windows.WindowsWatcher()
+
+    def check(self, config, *, locked=False, idle=999.0, inhibited=False,
+              fullscreen=False, running=False):
+        with patch.multiple(
+            watcher_windows,
+            session_locked=lambda: locked,
+            idle_seconds=lambda: idle,
+            display_required=lambda: inhibited,
+            busy_fullscreen=lambda: fullscreen,
+        ), patch.object(watcher_windows.WindowsWatcher, "_renderer_running",
+                        lambda _self: running):
+            return self.watcher.should_run(config)
+
+    def test_disabled_blocks(self) -> None:
+        self.assertEqual(self.check({"enabled": False})[0], False)
+        self.assertEqual(self.check({"enabled": False})[1], "disabled")
+
+    def test_locked_blocks(self) -> None:
+        allowed, reason = self.check({"enabled": True}, locked=True)
+        self.assertFalse(allowed)
+        self.assertEqual(reason, "session locked")
+
+    def test_active_user_blocks(self) -> None:
+        allowed, reason = self.check({"enabled": True, "idle_delay": 120}, idle=30)
+        self.assertFalse(allowed)
+        self.assertEqual(reason, "user active")
+
+    def test_idle_runs(self) -> None:
+        allowed, reason = self.check({"enabled": True, "idle_delay": 10})
+        self.assertTrue(allowed)
+        self.assertEqual(reason, "idle")
+
+    def test_inhibitor_blocks_start_only(self) -> None:
+        config = {"enabled": True, "idle_delay": 10, "respect_inhibitors": True}
+        allowed, reason = self.check(config, inhibited=True)
+        self.assertFalse(allowed)
+        self.assertEqual(reason, "inhibited by another application")
+        # Our own renderer holds the display inhibitor; do not fight it.
+        self.assertTrue(self.check(config, inhibited=True, running=True)[0])
+
+    def test_inhibitor_setting_off(self) -> None:
+        config = {"enabled": True, "idle_delay": 10, "respect_inhibitors": False}
+        self.assertTrue(self.check(config, inhibited=True)[0])
+
+    def test_fullscreen_blocks_start_only(self) -> None:
+        config = {"enabled": True, "idle_delay": 10, "ignore_fullscreen": True}
+        allowed, reason = self.check(config, fullscreen=True)
+        self.assertFalse(allowed)
+        self.assertEqual(reason, "fullscreen application")
+        self.assertTrue(self.check(config, fullscreen=True, running=True)[0])
+
+    def test_fullscreen_setting_off(self) -> None:
+        config = {"enabled": True, "idle_delay": 10, "ignore_fullscreen": False}
+        self.assertTrue(self.check(config, fullscreen=True)[0])
+
+
+class PlatformHelperTests(unittest.TestCase):
+    def test_idle_seconds_is_zero_without_windows(self) -> None:
+        import platform_support
+        if platform_support.IS_WINDOWS:
+            self.skipTest("Windows host")
+        self.assertEqual(platform_support.idle_seconds(), 0.0)
+        self.assertFalse(platform_support.session_locked())
+        self.assertFalse(platform_support.display_required())
+        self.assertFalse(platform_support.busy_fullscreen())
+
+    def test_process_alive_for_self(self) -> None:
+        import os
+        import platform_support
+        self.assertTrue(platform_support.process_alive(os.getpid()))
+        self.assertFalse(platform_support.process_alive(0))
+
+
+if __name__ == "__main__":
+    unittest.main()

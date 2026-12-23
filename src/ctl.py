@@ -9,6 +9,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -66,6 +67,15 @@ else:
         config_home / "autostart" / "com.github.justadreamerfl.asciisaver.Watcher.desktop"
     )
 
+if sys.platform == "win32":
+    # Windows has no systemd, .desktop autostart or native watcher binary:
+    # the watcher is a Python script started through the Run key.
+    watcher_default = data_dir / "watcher_windows.py"
+    ttfx_default = data_dir / "ttfx.exe"
+    python_default = Path(sys.executable)
+    launcher_default = home / ".local" / "bin" / "ascii-saver.cmd"
+    settings_default = home / ".local" / "bin" / "ascii-saver-settings.cmd"
+
 watcher_binary = Path(
     os.environ.get("ASCII_SAVER_WATCHER_BINARY", watcher_default)
 )
@@ -99,14 +109,19 @@ def process_matches_installed_watcher(pid: int) -> bool:
     return process_matches_watcher(pid, watcher_binary)
 
 
+def _uid() -> int:
+    """Per-user runtime file suffix; Windows has no getuid."""
+    return getattr(os, "getuid", lambda: 0)()
+
+
 def pid_file() -> Path | None:
     directory = runtime_dir()
-    return None if directory is None else directory / f"ascii-saver-{os.getuid()}.pid"
+    return None if directory is None else directory / f"ascii-saver-{_uid()}.pid"
 
 
 def watcher_pid_file() -> Path | None:
     directory = runtime_dir()
-    return None if directory is None else directory / f"ascii-saver-watcher-{os.getuid()}.pid"
+    return None if directory is None else directory / f"ascii-saver-watcher-{_uid()}.pid"
 
 
 def systemd_user_available() -> bool:
@@ -201,9 +216,53 @@ def autostart_hidden(path: Path) -> bool:
 
 
 def autostart_configured() -> bool:
+    if sys.platform == "win32":
+        return windows_autostart_configured()
     if system_autostart_file.is_file():
         return not (user_autostart_file.is_file() and autostart_hidden(user_autostart_file))
     return autostart_file.is_file() and not autostart_hidden(autostart_file)
+
+
+WINDOWS_RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+WINDOWS_RUN_VALUE = "AsciiSaverWatcher"
+
+
+def _windows_autostart_command() -> str:
+    return subprocess.list2cmdline([str(python_binary), str(watcher_binary)])
+
+
+def windows_autostart_configured() -> bool:
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, WINDOWS_RUN_KEY) as key:
+            value, _kind = winreg.QueryValueEx(key, WINDOWS_RUN_VALUE)
+    except OSError:
+        return False
+    return bool(value)
+
+
+def set_windows_autostart(enabled: bool) -> None:
+    """Start the watcher at login through the per-user Run key."""
+    import winreg
+    with winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER, WINDOWS_RUN_KEY, 0, winreg.KEY_SET_VALUE
+    ) as key:
+        if enabled:
+            winreg.SetValueEx(
+                key, WINDOWS_RUN_VALUE, 0, winreg.REG_SZ, _windows_autostart_command()
+            )
+        else:
+            try:
+                winreg.DeleteValue(key, WINDOWS_RUN_VALUE)
+            except OSError:
+                pass
+
+
+def _spawn_argv(argv: list[str]) -> list[str]:
+    """Run .cmd/.bat launchers through cmd.exe; CreateProcess cannot."""
+    if sys.platform == "win32" and argv and Path(argv[0]).suffix.lower() in (".cmd", ".bat"):
+        return ["cmd.exe", "/c", *argv]
+    return argv
 
 
 def _write_autostart(path: Path, *, hidden: bool) -> None:
@@ -250,11 +309,20 @@ def _start_watcher() -> bool:
     except OSError:
         log = subprocess.DEVNULL
     try:
+        command = [str(watcher_binary)]
+        extra = {}
+        if sys.platform == "win32":
+            command = [str(python_binary), str(watcher_binary)]
+            extra = {
+                "creationflags": getattr(subprocess, "DETACHED_PROCESS", 0)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+            }
         subprocess.Popen(
-            [str(watcher_binary)],
+            command,
             start_new_session=True,
             stdout=log,
             stderr=log,
+            **extra,
         )
     except OSError:
         return False
@@ -283,6 +351,8 @@ def _stop_watcher() -> None:
 
 
 def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
+    if sys.platform == "win32":
+        return _set_watcher_enabled_windows(enabled)
     if enabled:
         if package_dir:
             # A removed development install can leave an ascii-saver.service
@@ -359,6 +429,18 @@ def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
             _stop_watcher()
             if autostart_file.exists():
                 _write_autostart(autostart_file, hidden=True)
+    return True, "Idle watcher disabled"
+
+
+def _set_watcher_enabled_windows(enabled: bool) -> tuple[bool, str]:
+    """Enable or disable the watcher through the Run key and a live process."""
+    if enabled:
+        set_windows_autostart(True)
+        if not _start_watcher() and not windows_autostart_configured():
+            return False, "Could not start the idle watcher"
+        return True, "Idle watcher enabled"
+    _stop_watcher()
+    set_windows_autostart(False)
     return True, "Idle watcher disabled"
 
 
@@ -478,6 +560,9 @@ def is_windowed_preview(pid: int | None = None) -> bool:
         pid = current_pid()
     if not pid or not process_matches_installed_saver(pid):
         return False
+    if sys.platform == "win32":
+        # No /proc on Windows; a running saver is treated as fullscreen.
+        return False
     try:
         return b"--windowed" in Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\x00")
     except OSError:
@@ -492,6 +577,9 @@ def current_watcher_pid() -> int | None:
 def watcher_processes() -> list[tuple[int, str]]:
     """Live native watcher processes owned by this user, regardless of origin."""
     processes: list[tuple[int, str]] = []
+    if sys.platform == "win32":
+        # No /proc on Windows; the watcher is single-instance by PID file.
+        return processes
     try:
         entries = os.listdir("/proc")
     except OSError:
@@ -629,7 +717,7 @@ def command_start(windowed: bool = False) -> bool:
     with os.fdopen(fd, "w+b") as diagnostics:
         try:
             process = subprocess.Popen(
-                args,
+                _spawn_argv(args),
                 start_new_session=True,
                 stdout=subprocess.DEVNULL,
                 stderr=diagnostics,
@@ -776,7 +864,7 @@ def command_status() -> None:
 def command_settings() -> bool:
     try:
         subprocess.Popen(
-            [str(settings_launcher)],
+            _spawn_argv([str(settings_launcher)]),
             start_new_session=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

@@ -228,16 +228,24 @@ class GalleryControllerMixin:
             self._effect_preview_window = None
         self._stop_effect_preview()
         try:
-            gi.require_version("Vte", "3.91")
-            from gi.repository import Vte, Gio
-            binary = ctl.data_dir / "venv" / "bin" / "ttfx"
+            try:
+                gi.require_version("Vte", "3.91")
+                from gi.repository import Vte
+                terminal = Vte.Terminal()
+                pty_flags = Vte.PtyFlags.DEFAULT
+            except (ImportError, ValueError):
+                # Windows has no VTE; the GTK surface paints the frames.
+                from ansi_terminal import AnsiTerminal
+                terminal = AnsiTerminal()
+                pty_flags = None
+            from gi.repository import Gio
+            binary = ctl.ttfx_binary
             config = self._preview_palette_config()
             artwork = self._preview_artwork_path(self.gallery_window)
             if not binary.is_file() or not os.access(binary, os.X_OK):
                 raise FileNotFoundError(f"Missing Rust ttfx: {binary}")
             if not artwork.is_file():
                 raise FileNotFoundError(f"Missing artwork: {artwork}")
-            terminal = Vte.Terminal()
             terminal.set_hexpand(False)
             terminal.set_vexpand(False)
             terminal.set_halign(Gtk.Align.CENTER)
@@ -273,7 +281,11 @@ class GalleryControllerMixin:
                 if generation != self._effect_preview_generation:
                     if pid and pid > 0:
                         try:
-                            os.kill(pid, signal.SIGTERM)
+                            if os.name == "nt":
+                                from platform_support import terminate_process
+                                terminate_process(pid)
+                            else:
+                                os.kill(pid, signal.SIGTERM)
                         except (ProcessLookupError, PermissionError):
                             pass
                     return
@@ -287,7 +299,7 @@ class GalleryControllerMixin:
             # accidentally passed Gio.Cancellable as timeout ("Must be number").
             # Keep this in sync with the tested renderer launch in app.py.
             terminal.spawn_async(
-                pty_flags=Vte.PtyFlags.DEFAULT,
+                pty_flags=pty_flags,
                 working_directory=str(Path.home()),
                 argv=[str(binary), "-i", str(artwork), "--frame-rate", "30",
                       "--no-eol", "--no-restore-cursor",

@@ -705,6 +705,10 @@ else
 fi
 
 install -m 0644 "$py_src/screen_lock_backend.py" "$staged_app/screen_lock_backend.py"
+install -m 0644 "$py_src/lock_inhibit.py" "$staged_app/lock_inhibit.py"
+install -m 0644 "$py_src/platform_support.py" "$staged_app/platform_support.py"
+install -m 0644 "$py_src/ansi_terminal.py" "$staged_app/ansi_terminal.py"
+install -m 0644 "$py_src/watcher_windows.py" "$staged_app/watcher_windows.py"
 install -m 0644 "$py_src/effect_rotation.py" "$staged_app/effect_rotation.py"
 install -m 0644 "$py_src/preview_sequence.py" "$staged_app/preview_sequence.py"
 install -m 0644 "$py_src/status_model.py" "$staged_app/status_model.py"

@@ -18,6 +18,7 @@ DEFAULT_CONFIG = {
     "enabled": True,
     "respect_inhibitors": True,
     "ignore_fullscreen": True,
+    "inhibit_lock": False,
     "idle_delay": 120,
     "font": "Monospace 18",
     "background": "#000000",
@@ -107,7 +108,7 @@ def preview_chrome_colors(config: Mapping) -> tuple[str, str]:
 
 
 def _apply_config(config: dict, loaded: dict, origin: Path) -> dict:
-    for key in ("respect_inhibitors", "ignore_fullscreen"):
+    for key in ("respect_inhibitors", "ignore_fullscreen", "inhibit_lock"):
         if key in loaded and isinstance(loaded[key], bool):
             config[key] = loaded[key]
 
@@ -271,7 +272,12 @@ def tte_exit_ok(status: int) -> bool:
     VTE reports a waitpid-style status. A decoded exit code of 0 is also
     treated as success. A raw `status == 0` check is not enough: exit code 1
     is encoded as `1 << 8`.
+
+    On Windows the child status is already the plain process exit code, and
+    the os.W* helpers do not exist.
     """
+    if sys.platform == "win32":
+        return status == 0
     if os.WIFEXITED(status):
         return os.WEXITSTATUS(status) == 0
     if os.WIFSIGNALED(status):
@@ -300,9 +306,21 @@ def tte_restart_after(status: int, failures: int) -> tuple[int, int] | None:
 
 
 def runtime_dir(env: Mapping[str, str] | None = None) -> Path | None:
-    """Return $XDG_RUNTIME_DIR, or None. Never fall back to /tmp."""
-    value = (os.environ if env is None else env).get("XDG_RUNTIME_DIR")
-    return Path(value).expanduser() if value else None
+    """Return $XDG_RUNTIME_DIR, or None. Never fall back to /tmp.
+
+    Windows has no XDG runtime directory; per-user local app data is the
+    equivalent private location, created on demand.
+    """
+    source = os.environ if env is None else env
+    value = source.get("XDG_RUNTIME_DIR")
+    if value:
+        return Path(value).expanduser()
+    if sys.platform == "win32":
+        base = source.get("LOCALAPPDATA") or source.get("TEMP") or str(Path.home())
+        path = Path(base) / "ascii-saver"
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        return path
+    return None
 
 
 def pid_file_path(
@@ -313,12 +331,14 @@ def pid_file_path(
     directory = runtime_dir(env)
     if directory is None:
         raise RuntimeError("XDG_RUNTIME_DIR is unset; refusing to use a world-writable PID path")
-    resolved_uid = os.getuid() if uid is None else uid
+    resolved_uid = (getattr(os, "getuid", lambda: 0)() if uid is None else uid)
     return directory / f"ascii-saver-{resolved_uid}.pid"
 
 
 def _process_argv(pid: int) -> tuple[bytes, ...]:
-    if pid <= 0:
+    if pid <= 0 or sys.platform == "win32":
+        # /proc does not exist on Windows; identity checks fall back to a
+        # live-process check in process_matches_saver.
         return ()
     try:
         cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
@@ -334,7 +354,12 @@ def process_matches_saver(pid: int, expected_script: Path | None = None) -> bool
     or an unrelated command whose argument happens to mention the project.
     Both supported launch paths invoke Python with an absolute ``app.py`` as
     argv[1], so compare that complete argument instead.
+
+    Windows has no /proc, so there the check is that the PID is alive.
     """
+    if sys.platform == "win32":
+        from platform_support import process_alive
+        return process_alive(pid)
     argv = _process_argv(pid)
     script = (
         Path(__file__).resolve().with_name("app.py")
@@ -354,6 +379,9 @@ def process_matches_watcher(pid: int, expected_executable: Path | None = None) -
     """Match the watcher's exact executable, following ``/proc/PID/exe``."""
     if pid <= 0:
         return False
+    if sys.platform == "win32":
+        from platform_support import process_alive
+        return process_alive(pid)
     executable = (
         Path(__file__).resolve().with_name("ascii-saver-watcher")
         if expected_executable is None
@@ -387,7 +415,13 @@ def send_signal_if_matches(pid: int, signum: int, matches: Callable[[int], bool]
     Opening the pidfd before the second identity check prevents PID reuse from
     redirecting the eventual signal to an unrelated process. The fallback is
     retained for Python/platform combinations without pidfd support.
+
+    On Windows os.kill with a POSIX signal number is not a signal at all, so
+    the matched process is terminated through the Win32 API instead.
     """
+    if sys.platform == "win32":
+        from platform_support import terminate_process
+        return terminate_process(pid) if matches(pid) else False
     pidfd_open = getattr(os, "pidfd_open", None)
     pidfd_send_signal = getattr(signal, "pidfd_send_signal", None)
     if pidfd_open is not None and pidfd_send_signal is not None:

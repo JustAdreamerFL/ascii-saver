@@ -12,11 +12,14 @@ import json
 import os
 import time
 
-HZ = os.sysconf('SC_CLK_TCK')
-PAGE = os.sysconf('SC_PAGE_SIZE')
+# Windows has no /proc and no sysconf; the sampler then reports no samples.
+HZ = os.sysconf('SC_CLK_TCK') if hasattr(os, 'sysconf') else 100
+PAGE = os.sysconf('SC_PAGE_SIZE') if hasattr(os, 'sysconf') else 4096
 
 
 def read_proc(pid: int, proc_root: Path = Path('/proc')):
+    if not proc_root.is_dir():
+        return None
     try:
         stat = (proc_root / str(pid) / 'stat').read_text()
         # comm can contain spaces and parentheses. Parse after LAST ')'.

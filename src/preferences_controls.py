@@ -37,6 +37,8 @@ class PreferenceControlsMixin:
         self.enabled.connect("notify::active", self._toggle_activation)
         self.respect_inhibitors = Adw.SwitchRow()
         self.respect_inhibitors.set_tooltip_text("Don't interrupt video, presentations, games or apps that inhibit idle/power management.")
+        self.inhibit_lock = Adw.SwitchRow()
+        self.inhibit_lock.set_tooltip_text("Keep the screen unlocked while the screensaver is showing. The lock screen still appears if you lock manually.")
         self.ignore_fullscreen = Adw.SwitchRow()
         self.ignore_fullscreen.set_tooltip_text("Don't start automatically when the foreground window is fullscreen. Requires optional KWin helper on Wayland.")
         self.delay = Gtk.SpinButton.new_with_range(10, 86400, 10)

@@ -13,6 +13,7 @@ import time
 from performance_logger import ProcessSampler, JsonlRecorder
 from effect_timing import BoundedLog
 from screen_lock_backend import GNOME, select_screen_lock_backend
+from lock_inhibit import LockInhibitor
 from gnome_cursor_bridge import FullscreenCursorLease
 
 import gi
@@ -20,7 +21,15 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Gdk", "4.0")
-gi.require_version("Vte", "3.91")
+# VTE is Unix-only (it needs a PTY). On Windows the renderer paints the
+# ttfx stream itself with ansi_terminal.AnsiTerminal.
+try:
+    gi.require_version("Vte", "3.91")
+    from gi.repository import Vte  # noqa: E402
+    _VTE_AVAILABLE = True
+except (ValueError, ImportError):
+    Vte = None
+    _VTE_AVAILABLE = False
 try:
     # Load the Layer Shell namespace before GTK realizes a Wayland surface.
     gi.require_version("Gtk4LayerShell", "1.0")
@@ -31,7 +40,8 @@ if _LAYER_SHELL_AVAILABLE:
     from gi.repository import Gtk4LayerShell  # type: ignore[attr-defined]  # noqa: E402
 else:
     Gtk4LayerShell = None
-from gi.repository import Gdk, Gio, GLib, Gtk, Pango, Vte, Adw  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango, Adw  # noqa: E402
+from ansi_terminal import AnsiTerminal  # noqa: E402
 
 from playlist_engine import Scheduler, DEFAULT_PLAYLISTS, EFFECTS
 from effect_rotation import EffectShuffleBag
@@ -118,12 +128,13 @@ class SaverWindow(Adw.ApplicationWindow):
         if windowed:
             self.set_title("ASCII Saver · Preview")
 
-        self.terminal = Vte.Terminal()
+        self.terminal = Vte.Terminal() if _VTE_AVAILABLE else AnsiTerminal()
         self.terminal.set_hexpand(True)
         self.terminal.set_vexpand(True)
         self.terminal.set_font(Pango.FontDescription.from_string(str(app.config["font"])))
-        self.terminal.set_cursor_blink_mode(Vte.CursorBlinkMode.OFF)
-        self.terminal.set_cursor_shape(Vte.CursorShape.BLOCK)
+        if _VTE_AVAILABLE:
+            self.terminal.set_cursor_blink_mode(Vte.CursorBlinkMode.OFF)
+            self.terminal.set_cursor_shape(Vte.CursorShape.BLOCK)
         # Keep VTE's insertion cursor hidden before the child has emitted a
         # first frame and after it exits. Renderer suppresses cursor restore.
         self.terminal.feed(b"\x1b[?25l")
@@ -398,7 +409,9 @@ class SaverWindow(Adw.ApplicationWindow):
             print(f"ascii-saver: cannot estimate artwork fit: {error}", file=sys.stderr)
 
     def _tte_argv(self) -> list[str]:
-        executable = Path(os.environ.get("ASCII_SAVER_TTFX", DATA_DIR / "venv" / "bin" / "ttfx"))
+        default_ttfx = (DATA_DIR / "ttfx.exe" if os.name == "nt"
+                        else DATA_DIR / "venv" / "bin" / "ttfx")
+        executable = Path(os.environ.get("ASCII_SAVER_TTFX", default_ttfx))
         if not executable.exists():
             executable = Path("ttfx")
         background = str(self.app.config["background"]).lstrip("#")
@@ -488,7 +501,7 @@ class SaverWindow(Adw.ApplicationWindow):
             "speed_multiplier": float(self.app.config.get("speed", 1.0)),
         }
         self.terminal.spawn_async(
-            pty_flags=Vte.PtyFlags.DEFAULT,
+            pty_flags=Vte.PtyFlags.DEFAULT if _VTE_AVAILABLE else None,
             working_directory=str(Path.home()),
             argv=argv,
             envv=None,
@@ -681,7 +694,10 @@ class SaverApplication(Gtk.Application):
         self._screen_lock_subscriptions: list[int] = []
         self._screen_lock_ready = False
         self._screen_lock_query_pending = False
+        self._screen_lock_poll = None
         self._cursor_lease: FullscreenCursorLease | None = None
+        self._lock_inhibitor = LockInhibitor(
+            enabled=bool(self.config.get("inhibit_lock", False)))
         # Probed in do_startup after GTK connects a display; fullscreen fallback otherwise.
         self.layer_shell = False
 
@@ -755,6 +771,9 @@ class SaverApplication(Gtk.Application):
             SaverWindow(self, None, True)
             return
 
+        # Keep the session from locking while the animation is on screen.
+        # Manually locking still ends the saver through the screen-lock watch.
+        self._lock_inhibitor.acquire()
         display = Gdk.Display.get_default()
         self._monitors = display.get_monitors() if display else None
         if self._monitors is not None:
@@ -763,6 +782,15 @@ class SaverApplication(Gtk.Application):
 
     def _watch_screen_lock(self) -> bool:
         """Subscribe before creating windows, then query the current lock state."""
+        if sys.platform == "win32":
+            # No D-Bus on Windows: poll the workstation lock state. The
+            # session is ours, so a locked desktop ends the saver just like
+            # an ActiveChanged signal does on GNOME/KDE.
+            from platform_support import session_locked
+            self._screen_lock_ready = True
+            self._screen_lock_poll = GLib.timeout_add_seconds(
+                1, self._poll_windows_lock, session_locked)
+            return True
         try:
             bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
         except GLib.Error:
@@ -805,6 +833,14 @@ class SaverApplication(Gtk.Application):
             self._finish_screen_lock_query()
             return False
         return True
+
+    def _poll_windows_lock(self, locked) -> bool:
+        if self.stopping:
+            return GLib.SOURCE_REMOVE
+        if locked():
+            self.quit_saver()
+            return GLib.SOURCE_REMOVE
+        return GLib.SOURCE_CONTINUE
 
     def _finish_screen_lock_query(self) -> None:
         if self._screen_lock_query_pending:
@@ -1037,6 +1073,7 @@ class SaverApplication(Gtk.Application):
         if self.stopping:
             return
         self.stopping = True
+        self._lock_inhibitor.release()
         if self._cursor_lease is not None:
             self._cursor_lease.release()
         for window in list(self.get_windows()):
@@ -1049,6 +1086,10 @@ class SaverApplication(Gtk.Application):
         self.quit()
 
     def do_shutdown(self) -> None:
+        self._lock_inhibitor.release()
+        if self._screen_lock_poll is not None:
+            GLib.source_remove(self._screen_lock_poll)
+            self._screen_lock_poll = None
         if self._cursor_lease is not None:
             self._cursor_lease.release()
         bus = self._screen_lock_bus
@@ -1078,7 +1119,9 @@ def main() -> int:
         return 1
     Adw.init()
     app = SaverApplication(windowed=args.windowed, once=args.once)
-    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+    for signum in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGHUP", None)):
+        if signum is None:
+            continue
         signal.signal(signum, lambda *_unused: GLib.idle_add(app.quit_saver))
     return app.run([sys.argv[0]])
 

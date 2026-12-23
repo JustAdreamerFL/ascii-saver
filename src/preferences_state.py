@@ -16,6 +16,7 @@ from monitor_config import merge_monitor_settings
 class PreferenceStateMixin:
     def _connect_dirty_signals(self):
         controls = [self.respect_inhibitors, self.ignore_fullscreen,
+                    self.inhibit_lock,
                     self.per_monitor, self.per_monitor_visuals, self.shared_effect, self.cycle_palette, self.override_effect_colors, self.palette_ping_pong,
                     self.delay, self.frame_rate, self.effect_hold,
                     self.palette_steps, self.speed, self.duration_factor,
@@ -92,6 +93,7 @@ class PreferenceStateMixin:
         return (
             tuple(widget.get_active() for widget in (
                 self.respect_inhibitors, self.ignore_fullscreen,
+                self.inhibit_lock,
                 self.per_monitor, self.per_monitor_visuals, self.shared_effect,
                 self.cycle_palette, self.override_effect_colors, self.palette_ping_pong,
                 self.auto_fit_artwork, self.playlist_mode)),
@@ -152,6 +154,7 @@ class PreferenceStateMixin:
         self.playlists_text.get_buffer().set_text(json.dumps(playlists, indent=2))
         self.respect_inhibitors.set_active(bool(config.get("respect_inhibitors", True)))
         self.ignore_fullscreen.set_active(bool(config.get("ignore_fullscreen", True)))
+        self.inhibit_lock.set_active(bool(config.get("inhibit_lock", False)))
         self.delay.set_value(int(config["idle_delay"]))
         self.font.set_font_desc(Pango.FontDescription.from_string(str(config["font"])))
         background_rgba = Gdk.RGBA()
@@ -260,6 +263,7 @@ class PreferenceStateMixin:
                     "playlists": checked.playlists,
                     "respect_inhibitors": self.respect_inhibitors.get_active(),
                     "ignore_fullscreen": self.ignore_fullscreen.get_active(),
+                    "inhibit_lock": self.inhibit_lock.get_active(),
                     "idle_delay": self.delay.get_value_as_int(),
                     "font": checked.font,
                     "background": checked.background,

@@ -33,11 +33,12 @@
 > preserved. Simulation tests passed, real KDE/GNOME Wayland testing is still
 > pending. See [RELEASE-V104.md](docs/releases/RELEASE-V104.md).
 
-ASCII-art terminal-effect screensaver for Linux desktops, with native idle
-integration for KDE Plasma/KWin and GNOME/Mutter. The fullscreen renderer is
-GTK4/VTE with a modified Rust `ttfx` binary;
-the main window (Home status plus preferences) uses GTK4/libadwaita. A native idle watcher is built
-for the detected desktop backend.
+ASCII-art terminal-effect screensaver for Linux desktops and Windows, with
+native idle integration for KDE Plasma/KWin and GNOME/Mutter (Windows uses a
+Python idle watcher that polls the system idle clock). The fullscreen renderer
+is GTK4/VTE with a modified Rust `ttfx` binary (Windows has no VTE, so a built-in
+GTK4 ANSI surface paints the same stream);
+the main window (Home status plus preferences) uses GTK4/libadwaita.
 
 This is an experimental release. Fullscreen/desktop stacking and lock-screen
 integration depend on the compositor. ASCII Saver does not replace or cover
@@ -196,11 +197,42 @@ under the user's home directory. Native source fingerprints are stored in the
 installation so later Python/data-only upgrades reuse the installed watcher and
 `ttfx` instead of recompiling them. User preferences and artwork are retained.
 
+## Windows
+
+Windows runs on MSYS2 UCRT64 with GTK4, libadwaita and PyGObject. VTE is
+Unix-only, so the renderer paints the `ttfx` stream on a built-in GTK4 ANSI
+surface (`src/ansi_terminal.py`), and the idle watcher is a Python process
+(`src/watcher_windows.py`) that polls the Windows idle clock instead of using
+systemd or D-Bus.
+
+```sh
+# from an MSYS2 UCRT64 shell
+pacman -S mingw-w64-ucrt-x86_64-python-gobject \
+          mingw-w64-ucrt-x86_64-gtk4 \
+          mingw-w64-ucrt-x86_64-libadwaita
+cargo build --release --manifest-path ttfx-rust/Cargo.toml   # builds ttfx.exe
+bash install-windows.sh
+```
+
+`install-windows.sh` installs to `%USERPROFILE%\.local\share\ascii-saver`,
+creates launchers in `%USERPROFILE%\.local\bin`, a Start Menu shortcut and the
+per-user autostart entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
+skipped with `--no-autostart`). `uninstall-windows.sh` removes all of it while
+keeping settings and artwork in `%USERPROFILE%\.config\ascii-saver`.
+
+The **Inhibit screen lock while running** preference keeps the animation on
+screen instead of handing over to the lock screen. On Linux it takes the
+desktop's ScreenSaver inhibitor, GNOME's idle inhibitor and a logind idle
+inhibitor, whichever are available. On Windows it holds `ES_DISPLAY_REQUIRED`
+through `SetThreadExecutionState`. It is off by default: while it is on, an
+unattended session does not lock automatically. A manual lock still ends the
+screensaver.
+
 ## Controls
 
 ```sh
 ascii-saver                 # main window (Home status + Preferences)
-ascii-saver preferences     # open the same window at General preferences
+ascii-saver preferences     # open the same window at Playback preferences
 ascii-saver playlist        # Playlist Editor
 ascii-saver start           # fullscreen screensaver (background)
 ascii-saver preview         # persistent resizable preview

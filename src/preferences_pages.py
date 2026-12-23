@@ -20,6 +20,7 @@ class PageBuilderMixin:
         rows = (
             ("general", "Automatic activation", self.enabled),
             ("general", "Respect application inhibitors", self.respect_inhibitors),
+            ("general", "Inhibit screen lock while running", self.inhibit_lock),
             ("general", "Protect fullscreen apps", self.ignore_fullscreen),
             ("general", "Idle delay (seconds)", self.delay),
             ("appearance", "Terminal font", self.font),
@@ -38,6 +39,7 @@ class PageBuilderMixin:
         subtitles = {
             "Automatic activation": "Start the idle watcher at login and show the screensaver when the desktop is idle.",
             "Respect application inhibitors": "Do not interrupt videos, games and presentations.",
+            "Inhibit screen lock while running": "Keep the animation instead of handing off to the lock screen. A manual lock still ends it.",
             "Protect fullscreen apps": "Avoid launching over fullscreen windows (requires the KWin helper).",
             "Idle delay (seconds)": "",
             "Terminal font": "",

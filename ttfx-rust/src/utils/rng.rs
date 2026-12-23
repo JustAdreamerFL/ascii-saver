@@ -57,12 +57,33 @@ impl Rng {
 
     pub fn from_entropy() -> Self {
         let mut buf = [0u8; 8];
-        // /dev/urandom is always present on the Unix targets we support
-        // (Linux and macOS).
-        use std::io::Read;
-        std::fs::File::open("/dev/urandom")
-            .and_then(|mut f| f.read_exact(&mut buf))
-            .expect("failed to read /dev/urandom");
+        #[cfg(unix)]
+        {
+            // /dev/urandom is always present on the Unix targets we support
+            // (Linux and macOS).
+            use std::io::Read;
+            std::fs::File::open("/dev/urandom")
+                .and_then(|mut f| f.read_exact(&mut buf))
+                .expect("failed to read /dev/urandom");
+        }
+        #[cfg(not(unix))]
+        {
+            // Windows has no /dev/urandom. Hash-map RandomState is seeded by
+            // the OS CSPRNG plus per-instance addresses, and the clock and
+            // process ID separate instances further; visual effects only
+            // need a different stream per run, not cryptographic secrecy.
+            use std::collections::hash_map::RandomState;
+            use std::hash::{BuildHasher, Hasher};
+            let mut hasher = RandomState::new().build_hasher();
+            hasher.write_u128(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos())
+                    .unwrap_or(0),
+            );
+            hasher.write_u32(std::process::id());
+            buf = hasher.finish().to_le_bytes();
+        }
         Rng::seeded(u64::from_le_bytes(buf))
     }
 

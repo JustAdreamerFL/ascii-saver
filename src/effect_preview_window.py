@@ -154,9 +154,17 @@ class EffectPreviewWindow(Adw.Window):
         self.replay_button.set_sensitive(True)
         self.title_label.set_text(effect)
         try:
-            gi.require_version('Vte', '3.91')
-            from gi.repository import Vte
-            binary = ctl.data_dir / 'venv' / 'bin' / 'ttfx'
+            try:
+                gi.require_version('Vte', '3.91')
+                from gi.repository import Vte
+                terminal = Vte.Terminal()
+                pty_flags = Vte.PtyFlags.DEFAULT
+            except (ImportError, ValueError):
+                # Windows has no VTE; the GTK surface paints the frames.
+                from ansi_terminal import AnsiTerminal
+                terminal = AnsiTerminal()
+                pty_flags = None
+            binary = ctl.ttfx_binary
             config = palette_config if palette_config is not None else load_config(ctl.config_file)
             # Match the renderer: a saved per-display artwork overrides the
             # default logo even when per-display palettes are disabled.
@@ -166,7 +174,6 @@ class EffectPreviewWindow(Adw.Window):
                 raise FileNotFoundError(f'Rust renderer unavailable: {binary}')
             if not artwork.is_file():
                 raise FileNotFoundError(f'Artwork unavailable: {artwork}')
-            terminal = Vte.Terminal()
             terminal.set_hexpand(True)
             terminal.set_vexpand(True)
             terminal.set_font(Pango.FontDescription.from_string(font_name))
@@ -188,7 +195,11 @@ class EffectPreviewWindow(Adw.Window):
                 if generation != self._generation:
                     if pid and pid > 0:
                         try:
-                            os.kill(pid, signal.SIGTERM)
+                            if os.name == 'nt':
+                                from platform_support import terminate_process
+                                terminate_process(pid)
+                            else:
+                                os.kill(pid, signal.SIGTERM)
                         except (ProcessLookupError, PermissionError):
                             pass
                     return
@@ -205,7 +216,7 @@ class EffectPreviewWindow(Adw.Window):
 
             terminal.connect('child-exited', exited)
             terminal.spawn_async(
-                pty_flags=Vte.PtyFlags.DEFAULT,
+                pty_flags=pty_flags,
                 working_directory=str(Path.home()),
                 argv=[str(binary), '-i', str(artwork), '--frame-rate', '30',
                       '--no-eol', '--no-restore-cursor',
