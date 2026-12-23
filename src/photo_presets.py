@@ -15,7 +15,7 @@ import unicodedata
 from artwork_library import artwork_filename_stem
 from photo_ascii import PhotoSettings
 from photo_project import _validated_settings
-from i18n import _
+from i18n import _, N_
 
 PRESET_FOLDER = 'photo-presets'
 FORMAT = 'ascii-saver-photo-preset'
@@ -37,28 +37,28 @@ class ConversionPreset:
 # Distinct settings, not interchangeable layout templates. All use the same
 # renderer-safe monochrome converter; users may further customize each look.
 BUILTIN_PRESETS: tuple[ConversionPreset, ...] = (
-    ConversionPreset('builtin/classic', 'Classic Terminal',
-                     'Clean terminal typography with balanced detail.', PhotoSettings(), True),
-    ConversionPreset('builtin/noir', 'Film Noir',
-                     'Strong shadows and grain for dramatic portraits.',
+    ConversionPreset('builtin/classic', N_('Classic Terminal'),
+                     N_('Clean terminal typography with balanced detail.'), PhotoSettings(), True),
+    ConversionPreset('builtin/noir', N_('Film Noir'),
+                     N_('Strong shadows and grain for dramatic portraits.'),
                      PhotoSettings(columns=66, rows=34, contrast=160,
                                    brightness=-12, gamma=0.9, ramp='Fine detail',
                                    edge=35, dither=True), True),
-    ConversionPreset('builtin/landscape', 'Soft Horizon',
-                     'A wide, quiet landscape with gentle tonal transitions.',
+    ConversionPreset('builtin/landscape', N_('Soft Horizon'),
+                     N_('A wide, quiet landscape with gentle tonal transitions.'),
                      PhotoSettings(columns=106, rows=27, fit='fit',
                                    contrast=90, brightness=6, gamma=1.2,
                                    ramp='Fine detail', dither=True), True),
-    ConversionPreset('builtin/poster', 'Graphic Ink',
-                     'Bold minimal shapes with poster-like contrast.',
+    ConversionPreset('builtin/poster', N_('Graphic Ink'),
+                     N_('Bold minimal shapes with poster-like contrast.'),
                      PhotoSettings(columns=62, rows=30, contrast=190,
                                    ramp='Minimal', edge=65, posterize=3), True),
-    ConversionPreset('builtin/arcade', '8-Bit Arcade',
-                     'Chunky characters and punchy retro-game artwork.',
+    ConversionPreset('builtin/arcade', N_('8-Bit Arcade'),
+                     N_('Chunky characters and punchy retro-game artwork.'),
                      PhotoSettings(columns=42, rows=23, contrast=150,
                                    ramp='Minimal', dither=False, posterize=4), True),
-    ConversionPreset('builtin/blueprint', 'Architectural Detail',
-                     'Fine edges for buildings, objects and structures.',
+    ConversionPreset('builtin/blueprint', N_('Architectural Detail'),
+                     N_('Fine edges for buildings, objects and structures.'),
                      PhotoSettings(columns=110, rows=43, contrast=125,
                                    ramp='Fine detail', edge=85, dither=False), True),
 )
@@ -113,7 +113,7 @@ def _read(root: Path, key: str) -> ConversionPreset:
             or raw['format'] != FORMAT or type(raw['version']) is not int
             or raw['version'] != VERSION):
         raise ValueError(_('Unsupported preset format.'))
-    return ConversionPreset(key, _name(raw['name']), 'Saved personal look',
+    return ConversionPreset(key, _name(raw['name']), N_('Saved personal look'),
                             _validated_settings(raw['settings']))
 
 
@@ -172,7 +172,7 @@ def save_preset(config_dir: Path, name: str, settings: PhotoSettings) -> Convers
                 output.write(payload)
                 output.flush()
                 os.fsync(output.fileno())
-            return ConversionPreset(key, title, 'Saved personal look', settings)
+            return ConversionPreset(key, title, N_('Saved personal look'), settings)
         except FileExistsError:
             continue
         except BaseException:

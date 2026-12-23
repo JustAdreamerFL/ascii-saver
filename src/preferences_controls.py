@@ -262,7 +262,7 @@ class PreferenceControlsMixin:
     def _activation_status_text(configured: bool, running: bool, watcher_configured: bool,
                                 detail: str) -> str:
         if configured and running:
-            if "systemd" in detail:
+            if detail == "systemd":
                 return _("Active via the systemd user service.")
             return _("Active; starts automatically at login.")
         if configured and watcher_configured:
@@ -277,7 +277,7 @@ class PreferenceControlsMixin:
         config = load_config(ctl.config_file)
         configured = bool(config.get("enabled", True))
         running, detail = ctl.watcher_state()
-        watcher_configured = running or "next login" in detail
+        watcher_configured = running or detail == "login"
         was_loading = getattr(self, "_loading_preferences", False)
         self._loading_preferences = True
         try:

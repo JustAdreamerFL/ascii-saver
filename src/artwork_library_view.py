@@ -635,7 +635,7 @@ class ArtworkLibraryWindow(Adw.Window):
             self._template_picker.present()
             return
         picker = ArtworkTemplatesWindow(self, self._save_template_copy,
-                                        action_label=_('Save a Copy'))
+                                        action_label=N_('Save a Copy'))
         self._template_picker = picker
         picker.connect('close-request', self._template_closed)
         picker.present()

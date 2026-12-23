@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:54+0100\n"
+"POT-Creation-Date: 2026-12-23 19:02+0100\n"
 "PO-Revision-Date: 2026-12-23 15:00+0100\n"
 "Last-Translator: Slavo <slavouli@gmail.com>\n"
 "Language-Team: Slovak\n"
@@ -455,7 +455,7 @@ msgstr ""
 "Vybraná šablóna nahradí aktuálny text. Váš súbor ostane nezmenený až do "
 "uloženia."
 
-#: src/artwork_editor.py:606
+#: src/artwork_editor.py:606 src/artwork_templates_view.py:18
 msgid "Use Template"
 msgstr "Použiť šablónu"
 
@@ -1013,12 +1013,7 @@ msgid ""
 "Tags: {tags}\n"
 "Author: unknown · {license}\n"
 "Source: {source}"
-msgstr ""
-"{title}\n"
-"{description}\n"
-"Štítky: {tags}\n"
-"Autor: neznámy · {license}\n"
-"Zdroj: {source}"
+msgstr "{title}\n{description}\nŠtítky: {tags}\nAutor: neznámy · {license}\nZdroj: {source}"
 
 #: src/artwork_online_view.py:288
 msgid "No description provided"
@@ -1037,10 +1032,7 @@ msgid ""
 "The repository claims CC0, but individual creators and reuse rights are not "
 "verified. Import saves a separate local copy with its source and license "
 "warning. Please review rights before distributing it."
-msgstr ""
-"Repozitár uvádza CC0, ale práva jednotlivých autorov a opätovného použitia "
-"nie sú overené. Import uloží samostatnú lokálnu kópiu s údajmi o zdroji a "
-"upozornením na licenciu. Pred ďalším šírením si overte práva."
+msgstr "Repozitár uvádza CC0, ale práva jednotlivých autorov a opätovného použitia nie sú overené. Import uloží samostatnú lokálnu kópiu s údajmi o zdroji a upozornením na licenciu. Pred ďalším šírením si overte práva."
 
 #: src/artwork_online_view.py:311
 #, python-brace-format
@@ -1106,6 +1098,55 @@ msgstr "Neznáma preferencia trvania"
 #: src/auto_playlists.py:27
 msgid "Number of effects per stage must be 1–20"
 msgstr "Počet efektov v etape musí byť 1-20"
+
+#: src/ctl.py:310
+msgid "running"
+msgstr "beží"
+
+#: src/ctl.py:311
+msgid "systemd user service active"
+msgstr "systemd user služba aktívna"
+
+#: src/ctl.py:312
+msgid "inactive (starts at next login)"
+msgstr "neaktívne (spustí sa pri ďalšom prihlásení)"
+
+#: src/ctl.py:313
+msgid "disabled"
+msgstr "vypnuté"
+
+#: src/ctl.py:386 src/ctl.py:420 src/ctl.py:455
+msgid "Could not start the idle watcher"
+msgstr "Sledovač nečinnosti nešlo spustiť"
+
+#: src/ctl.py:409
+msgid "Could not enable the watcher service"
+msgstr "Službu sledovača nešlo zapnúť"
+
+#: src/ctl.py:412
+#, python-brace-format
+msgid "The idle watcher service exited: {detail}"
+msgstr "Služba sledovača nečinnosti skončila: {detail}"
+
+#: src/ctl.py:413
+msgid "The idle watcher service exited."
+msgstr "Služba sledovača nečinnosti skončila."
+
+#: src/ctl.py:421 src/ctl.py:456
+msgid "Idle watcher enabled"
+msgstr "Sledovač nečinnosti zapnutý"
+
+#: src/ctl.py:442
+msgid "Could not disable the watcher service"
+msgstr "Službu sledovača nešlo vypnúť"
+
+#: src/ctl.py:447 src/ctl.py:459
+msgid "Idle watcher disabled"
+msgstr "Sledovač nečinnosti vypnutý"
+
+#: src/ctl.py:474 src/preferences_controls.py:320
+msgid "Automatic activation enabled"
+msgstr "Automatická aktivácia zapnutá"
 
 #: src/dashboard_playback.py:23
 msgid "unexpected dashboard playback action"
@@ -1450,8 +1491,7 @@ msgstr "Vyskúšať postupnosť efektov"
 
 #: src/main_view.py:57
 msgid "Opens a resizable preview; click again to close it"
-msgstr ""
-"Otvorí ukážku, ktorej možno zmeniť veľkosť; ďalším kliknutím ju zavriete"
+msgstr "Otvorí ukážku, ktorej možno zmeniť veľkosť; ďalším kliknutím ju zavriete"
 
 #: src/main_view.py:70
 msgid "Interface"
@@ -1515,19 +1555,14 @@ msgstr "Displej"
 msgid ""
 "{effects} measured effects · {runs} completed runs · durations exclude the "
 "final artwork hold; short/medium/long is relative to this display"
-msgstr ""
-"{effects} nameraných efektov · {runs} dokončených behov · trvania nezahŕňajú "
-"záverečné podržanie grafiky; krátke/stredné/dlhé je relatívne k tomuto "
-"displeju"
+msgstr "{effects} nameraných efektov · {runs} dokončených behov · trvania nezahŕňajú záverečné podržanie grafiky; krátke/stredné/dlhé je relatívne k tomuto displeju"
 
 #: src/measurements_ui.py:65
 #, python-brace-format
 msgid ""
 "{runs} run(s) · min {minimum:.2f} s · max {maximum:.2f} s · {relative} "
 "duration"
-msgstr ""
-"{runs} beh(ov) · min {minimum:.2f} s · max {maximum:.2f} s · trvanie "
-"{relative}"
+msgstr "{runs} beh(ov) · min {minimum:.2f} s · max {maximum:.2f} s · trvanie {relative}"
 
 #: src/measurements_ui.py:69
 msgid " · preliminary"
@@ -1700,8 +1735,7 @@ msgstr "nastavený limit {cap:g} FPS"
 #: src/performance_ui.py:266
 #, python-brace-format
 msgid "duration {seconds:.2f} s ({runs} completed runs, no final hold)"
-msgstr ""
-"trvanie {seconds:.2f} s ({runs} dokončených behov, bez záverečného podržania)"
+msgstr "trvanie {seconds:.2f} s ({runs} dokončených behov, bez záverečného podržania)"
 
 #: src/performance_ui.py:268
 #, python-brace-format
@@ -2108,9 +2142,7 @@ msgstr "Odstrániť osobnú predvoľbu?"
 msgid ""
 "This removes “{preset}” from your presets. Current image settings and saved "
 "artwork are unchanged."
-msgstr ""
-"Odstráni „{preset}“ z vašich predvolieb. Aktuálne nastavenia obrázka ani "
-"uložená grafika sa nezmenia."
+msgstr "Odstráni „{preset}“ z vašich predvolieb. Aktuálne nastavenia obrázka ani uložená grafika sa nezmenia."
 
 #: src/photo_ascii_view.py:377
 #, python-brace-format
@@ -2194,14 +2226,60 @@ msgstr "{columns} stĺpcov × {rows} riadkov · ukážka aktualizovaná"
 msgid ""
 "Saved {reference} with its editable photo project. Select it in the artwork "
 "picker to use or reopen it."
-msgstr ""
-"Uložené {reference} s upraviteľným fotografickým projektom. Vyberte ho vo "
-"výbere grafiky, ak ho chcete použiť alebo znovu otvoriť."
+msgstr "Uložené {reference} s upraviteľným fotografickým projektom. Vyberte ho vo výbere grafiky, ak ho chcete použiť alebo znovu otvoriť."
 
 #: src/photo_ascii_view.py:548
 #, python-brace-format
 msgid "Saved as {reference}"
 msgstr "Uložené ako {reference}"
+
+#: src/photo_presets.py:40
+msgid "Classic Terminal"
+msgstr "Klasický terminál"
+
+#: src/photo_presets.py:41
+msgid "Clean terminal typography with balanced detail."
+msgstr "Čistá terminálová typografia s vyváženým detailom."
+
+#: src/photo_presets.py:42
+msgid "Film Noir"
+msgstr "Film noir"
+
+#: src/photo_presets.py:43
+msgid "Strong shadows and grain for dramatic portraits."
+msgstr "Silné tiene a zrno pre dramatické portréty."
+
+#: src/photo_presets.py:47
+msgid "Soft Horizon"
+msgstr "Mäkký horizont"
+
+#: src/photo_presets.py:48
+msgid "A wide, quiet landscape with gentle tonal transitions."
+msgstr "Široká tichá krajina s jemnými prechodmi tónov."
+
+#: src/photo_presets.py:52
+msgid "Graphic Ink"
+msgstr "Grafický atrament"
+
+#: src/photo_presets.py:53
+msgid "Bold minimal shapes with poster-like contrast."
+msgstr "Odvážne minimálne tvary s plagátovým kontrastom."
+
+#: src/photo_presets.py:56
+msgid "8-Bit Arcade"
+msgstr "8-bitová arkáda"
+
+#: src/photo_presets.py:57
+msgid "Chunky characters and punchy retro-game artwork."
+msgstr "Hrubé znaky a výrazná retro-herná grafika."
+
+#: src/photo_presets.py:60
+msgid "Architectural Detail"
+msgstr "Architektonický detail"
+
+#: src/photo_presets.py:61
+msgid "Fine edges for buildings, objects and structures."
+msgstr "Jemné hrany budov, objektov a konštrukcií."
 
 #: src/photo_presets.py:74
 msgid "Preset directory must be a regular directory."
@@ -2238,6 +2316,10 @@ msgstr "Poškodený JSON predvoľby."
 #: src/photo_presets.py:115
 msgid "Unsupported preset format."
 msgstr "Nepodporovaný formát predvoľby."
+
+#: src/photo_presets.py:116 src/photo_presets.py:175
+msgid "Saved personal look"
+msgstr "Uložený osobný vzhľad"
 
 #: src/photo_presets.py:144
 msgid "Invalid photo conversion settings."
@@ -2600,9 +2682,19 @@ msgstr "enabled musí byť boolean"
 msgid "order must be sequential or shuffle"
 msgstr "order musí byť sequential alebo shuffle"
 
+#: src/playlist_engine.py:59
+#, python-brace-format
+msgid "{name}: add at least one recognized effect"
+msgstr "{name}: pridajte aspoň jeden rozpoznaný efekt"
+
 #: src/playlist_engine.py:86
 msgid "order must be a string"
 msgstr "order musí byť reťazec"
+
+#: src/playlist_engine.py:89
+#, python-brace-format
+msgid "{name}: add at least one effect"
+msgstr "{name}: pridajte aspoň jeden efekt"
 
 #: src/preferences_actions.py:35
 msgid "Use logo.txt again"
@@ -2897,10 +2989,6 @@ msgstr "Nezistená žiadna konfliktná inštalácia, táto zostava je hlavná."
 #, python-brace-format
 msgid "Could not save automatic activation: {error}"
 msgstr "Automatickú aktiváciu nešlo uložiť: {error}"
-
-#: src/preferences_controls.py:320
-msgid "Automatic activation enabled"
-msgstr "Automatická aktivácia zapnutá"
 
 #: src/preferences_controls.py:320
 msgid "Automatic activation disabled"
@@ -3257,9 +3345,7 @@ msgstr "Názvy vylúčených efektov nesmú byť prázdne ani začínať na '-'.
 msgid ""
 "Artwork for {display}: choose a .txt from the artwork library or enter a "
 "filename in the configuration folder."
-msgstr ""
-"Grafika pre {display}: vyberte .txt z knižnice grafiky alebo zadajte názov "
-"súboru v konfiguračnom priečinku."
+msgstr "Grafika pre {display}: vyberte .txt z knižnice grafiky alebo zadajte názov súboru v konfiguračnom priečinku."
 
 #: src/preferences_pages.py:23
 msgid "Respect application inhibitors"
@@ -3569,9 +3655,7 @@ msgstr "Neuložené zmeny zahodené."
 msgid ""
 "Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
 "are still here; saving Preferences would overwrite those playlist changes."
-msgstr ""
-"Playlisty sa zmenili v editore playlistov. Vaše neuložené úpravy surového "
-"playlistu sú stále tu; uloženie nastavení by tie zmeny playlistov prepísalo."
+msgstr "Playlisty sa zmenili v editore playlistov. Vaše neuložené úpravy surového playlistu sú stále tu; uloženie nastavení by tie zmeny playlistov prepísalo."
 
 #: src/preferences_state.py:301
 #, python-brace-format
@@ -3692,34 +3776,25 @@ msgstr "Nastavenie aktualizácií nešlo uložiť: {error}"
 #: src/updates_ui.py:88
 msgid ""
 "Updates are managed by Flatpak. Use your software center or flatpak update."
-msgstr ""
-"Aktualizácie spravuje Flatpak. Použite softvérové centrum alebo flatpak "
-"update."
+msgstr "Aktualizácie spravuje Flatpak. Použite softvérové centrum alebo flatpak update."
 
 #: src/updates_ui.py:91
 msgid ""
 "This copy was installed by your package manager. Update it there, or run "
 "install-online.sh."
-msgstr ""
-"Túto kópiu nainštaloval správca balíkov. Aktualizujte ju tam alebo spustite "
-"install-online.sh."
+msgstr "Túto kópiu nainštaloval správca balíkov. Aktualizujte ju tam alebo spustite install-online.sh."
 
 #: src/updates_ui.py:96
 msgid ""
 "Development builds do not update themselves. Update the source and rebuild "
 "with install-dev.sh."
-msgstr ""
-"Vývojové zostavy sa neaktualizujú samy. Aktualizujte zdroj a znovu zostavte "
-"pomocou install-dev.sh."
+msgstr "Vývojové zostavy sa neaktualizujú samy. Aktualizujte zdroj a znovu zostavte pomocou install-dev.sh."
 
 #: src/updates_ui.py:100
 msgid ""
 "This build is not a user-local installation, so it cannot update itself. "
 "Install with install-online.sh to enable updates."
-msgstr ""
-"Táto zostava nie je lokálna inštalácia používateľa, takže sa nevie "
-"aktualizovať sama. Nainštalujte ju cez install-online.sh, aby boli "
-"aktualizácie dostupné."
+msgstr "Táto zostava nie je lokálna inštalácia používateľa, takže sa nevie aktualizovať sama. Nainštalujte ju cez install-online.sh, aby boli aktualizácie dostupné."
 
 #: src/updates_ui.py:119
 msgid "Checking for updates..."
@@ -3753,8 +3828,7 @@ msgstr "Posledná kontrola zlyhala"
 
 #: src/updates_ui.py:182
 msgid "Save or discard your Preferences changes before installing the update."
-msgstr ""
-"Pred inštaláciou aktualizácie uložte alebo zahoďte zmeny v nastaveniach."
+msgstr "Pred inštaláciou aktualizácie uložte alebo zahoďte zmeny v nastaveniach."
 
 #: src/updates_ui.py:189
 #, python-brace-format

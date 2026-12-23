@@ -98,7 +98,7 @@ class CustomRampUIContract(unittest.TestCase):
     def test_live_render_and_no_stale_export_after_invalid_user_typing(self):
         source = (SRC / 'photo_ascii_view.py').read_text()
         ast.parse(source)
-        for expected in ("self.ramp.set_model(Gtk.StringList.new(list(AVAILABLE_RAMPS)))",
+        for expected in ("self.ramp.set_model(Gtk.StringList.new([ramp for ramp in AVAILABLE_RAMPS]))",
                          "self.custom_ramp = Adw.EntryRow(",
                          "self.custom_ramp.set_sensitive(is_custom)",
                          "self.advanced.set_expanded(True)",

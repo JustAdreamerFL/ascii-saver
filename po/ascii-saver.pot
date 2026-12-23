@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:54+0100\n"
+"POT-Creation-Date: 2026-12-23 19:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -442,7 +442,7 @@ msgid ""
 "until Save."
 msgstr ""
 
-#: src/artwork_editor.py:606
+#: src/artwork_editor.py:606 src/artwork_templates_view.py:18
 msgid "Use Template"
 msgstr ""
 
@@ -1078,6 +1078,55 @@ msgstr ""
 
 #: src/auto_playlists.py:27
 msgid "Number of effects per stage must be 1–20"
+msgstr ""
+
+#: src/ctl.py:310
+msgid "running"
+msgstr ""
+
+#: src/ctl.py:311
+msgid "systemd user service active"
+msgstr ""
+
+#: src/ctl.py:312
+msgid "inactive (starts at next login)"
+msgstr ""
+
+#: src/ctl.py:313
+msgid "disabled"
+msgstr ""
+
+#: src/ctl.py:386 src/ctl.py:420 src/ctl.py:455
+msgid "Could not start the idle watcher"
+msgstr ""
+
+#: src/ctl.py:409
+msgid "Could not enable the watcher service"
+msgstr ""
+
+#: src/ctl.py:412
+#, python-brace-format
+msgid "The idle watcher service exited: {detail}"
+msgstr ""
+
+#: src/ctl.py:413
+msgid "The idle watcher service exited."
+msgstr ""
+
+#: src/ctl.py:421 src/ctl.py:456
+msgid "Idle watcher enabled"
+msgstr ""
+
+#: src/ctl.py:442
+msgid "Could not disable the watcher service"
+msgstr ""
+
+#: src/ctl.py:447 src/ctl.py:459
+msgid "Idle watcher disabled"
+msgstr ""
+
+#: src/ctl.py:474 src/preferences_controls.py:320
+msgid "Automatic activation enabled"
 msgstr ""
 
 #: src/dashboard_playback.py:23
@@ -2127,6 +2176,54 @@ msgstr ""
 msgid "Saved as {reference}"
 msgstr ""
 
+#: src/photo_presets.py:40
+msgid "Classic Terminal"
+msgstr ""
+
+#: src/photo_presets.py:41
+msgid "Clean terminal typography with balanced detail."
+msgstr ""
+
+#: src/photo_presets.py:42
+msgid "Film Noir"
+msgstr ""
+
+#: src/photo_presets.py:43
+msgid "Strong shadows and grain for dramatic portraits."
+msgstr ""
+
+#: src/photo_presets.py:47
+msgid "Soft Horizon"
+msgstr ""
+
+#: src/photo_presets.py:48
+msgid "A wide, quiet landscape with gentle tonal transitions."
+msgstr ""
+
+#: src/photo_presets.py:52
+msgid "Graphic Ink"
+msgstr ""
+
+#: src/photo_presets.py:53
+msgid "Bold minimal shapes with poster-like contrast."
+msgstr ""
+
+#: src/photo_presets.py:56
+msgid "8-Bit Arcade"
+msgstr ""
+
+#: src/photo_presets.py:57
+msgid "Chunky characters and punchy retro-game artwork."
+msgstr ""
+
+#: src/photo_presets.py:60
+msgid "Architectural Detail"
+msgstr ""
+
+#: src/photo_presets.py:61
+msgid "Fine edges for buildings, objects and structures."
+msgstr ""
+
 #: src/photo_presets.py:74
 msgid "Preset directory must be a regular directory."
 msgstr ""
@@ -2161,6 +2258,10 @@ msgstr ""
 
 #: src/photo_presets.py:115
 msgid "Unsupported preset format."
+msgstr ""
+
+#: src/photo_presets.py:116 src/photo_presets.py:175
+msgid "Saved personal look"
 msgstr ""
 
 #: src/photo_presets.py:144
@@ -2523,8 +2624,18 @@ msgstr ""
 msgid "order must be sequential or shuffle"
 msgstr ""
 
+#: src/playlist_engine.py:59
+#, python-brace-format
+msgid "{name}: add at least one recognized effect"
+msgstr ""
+
 #: src/playlist_engine.py:86
 msgid "order must be a string"
+msgstr ""
+
+#: src/playlist_engine.py:89
+#, python-brace-format
+msgid "{name}: add at least one effect"
 msgstr ""
 
 #: src/preferences_actions.py:35
@@ -2789,10 +2900,6 @@ msgstr ""
 #: src/preferences_controls.py:314
 #, python-brace-format
 msgid "Could not save automatic activation: {error}"
-msgstr ""
-
-#: src/preferences_controls.py:320
-msgid "Automatic activation enabled"
 msgstr ""
 
 #: src/preferences_controls.py:320

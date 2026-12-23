@@ -59,7 +59,8 @@ class WatcherControlTests(unittest.TestCase):
         self.system_autostart.write_text("[Desktop Entry]\n", encoding="utf-8")
         active, detail = ctl.watcher_state()
         self.assertFalse(active)
-        self.assertIn("next login", detail)
+        self.assertEqual(detail, "login")
+        self.assertIn("next login", ctl.watcher_state_text(detail))
 
 
 if __name__ == "__main__":

@@ -155,7 +155,7 @@ class PhotoAsciiWindow(Adw.Window):
         self.fit.set_model(fit_model)
         basic.add(self.fit)
         self.ramp = Adw.ComboRow(title=_('ASCII style'))
-        self.ramp.set_model(Gtk.StringList.new(list(AVAILABLE_RAMPS)))
+        self.ramp.set_model(Gtk.StringList.new([_(ramp) for ramp in AVAILABLE_RAMPS]))
         basic.add(self.ramp)
         self.brightness = Adw.SpinRow.new_with_range(-100, 100, 5)
         self.brightness.set_title(_('Brightness'))
@@ -270,7 +270,7 @@ class PhotoAsciiWindow(Adw.Window):
             from photo_presets import BUILTIN_PRESETS
             self._presets, skipped = list(BUILTIN_PRESETS), 0
             self._show_error(_('Personal presets unavailable: {error}').format(error=error))
-        self.look.set_model(Gtk.StringList.new([item.name for item in self._presets]))
+        self.look.set_model(Gtk.StringList.new([_(item.name) for item in self._presets]))
         chosen = next((i for i, item in enumerate(self._presets)
                        if item.key == select_key), 0)
         self.look.set_selected(chosen)
@@ -286,7 +286,7 @@ class PhotoAsciiWindow(Adw.Window):
         preset = self._selected_preset()
         self.apply_look_button.set_sensitive(preset is not None)
         self.delete_preset_button.set_sensitive(preset is not None and not preset.builtin)
-        self.look.set_subtitle(preset.description if preset is not None else _('Choose a creative style'))
+        self.look.set_subtitle(_(preset.description) if preset is not None else _('Choose a creative style'))
 
     def _preset_name_changed(self, *_unused):
         self.save_preset_button.set_sensitive(bool(self.preset_name.get_text().strip()))
@@ -334,7 +334,7 @@ class PhotoAsciiWindow(Adw.Window):
         if preset is None:
             return
         self._apply_settings(preset.settings)
-        self.toasts.add_toast(Adw.Toast.new(_('Applied {preset}. Fine-tune it below.').format(preset=preset.name)))
+        self.toasts.add_toast(Adw.Toast.new(_('Applied {preset}. Fine-tune it below.').format(preset=_(preset.name))))
 
     def _save_custom_preset(self, *_unused):
         try:

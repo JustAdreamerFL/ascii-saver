@@ -11,11 +11,11 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, Gdk
 from window_shortcuts import install_close_shortcuts
 from artwork_templates import TEMPLATES
-from i18n import _
+from i18n import _, N_
 
 
 class ArtworkTemplatesWindow(Adw.Window):
-    def __init__(self, parent, on_use, action_label="Use Template"):
+    def __init__(self, parent, on_use, action_label=N_("Use Template")):
         super().__init__(transient_for=parent, title=_('Explore ASCII styles'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(860, 620)

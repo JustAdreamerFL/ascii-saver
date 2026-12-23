@@ -29,6 +29,7 @@ from helpers import (
     runtime_dir,
     send_signal_if_matches,
 )
+from i18n import _
 
 
 home = Path.home()
@@ -290,13 +291,27 @@ def _write_autostart(path: Path, *, hidden: bool) -> None:
 
 
 def watcher_state() -> tuple[bool, str]:
+    """Return (running, state id).
+
+    The id is stable for callers that branch on it; watcher_state_text()
+    returns the translated label.
+    """
     if current_watcher_pid() is not None:
         return True, "running"
     if service_active():
-        return True, "systemd user service active"
+        return True, "systemd"
     if service_enabled() or autostart_configured():
-        return False, "inactive (starts at next login)"
+        return False, "login"
     return False, "disabled"
+
+
+def watcher_state_text(state: str) -> str:
+    return {
+        "running": _("running"),
+        "systemd": _("systemd user service active"),
+        "login": _("inactive (starts at next login)"),
+        "disabled": _("disabled"),
+    }.get(state, state)
 
 
 def _start_watcher() -> bool:
@@ -368,7 +383,7 @@ def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
             if user_autostart_file.exists():
                 user_autostart_file.unlink()
             if not _start_watcher() and not autostart_configured():
-                return False, "Could not start the idle watcher"
+                return False, _("Could not start the idle watcher")
         else:
             if service_loaded():
                 if system_autostart_file.is_file() and not (
@@ -391,19 +406,19 @@ def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
                 )
                 if completed.returncode != 0:
                     detail = (completed.stderr or completed.stdout).strip().splitlines()
-                    return False, detail[-1] if detail else "Could not enable the watcher service"
+                    return False, detail[-1] if detail else _("Could not enable the watcher service")
                 if not wait_for_active_service():
                     detail = watcher_service_error()
-                    return False, "The idle watcher service exited" + (
-                        f": {detail}" if detail else ".")
+                    return False, (_("The idle watcher service exited: {detail}").format(detail=detail)
+                                   if detail else _("The idle watcher service exited."))
             else:
                 if autostart_file.exists() and autostart_hidden(autostart_file):
                     autostart_file.unlink()
                 if not autostart_file.exists():
                     _write_autostart(autostart_file, hidden=False)
                 if not _start_watcher():
-                    return False, "Could not start the idle watcher"
-        return True, "Idle watcher enabled"
+                    return False, _("Could not start the idle watcher")
+        return True, _("Idle watcher enabled")
     if package_dir:
         if service_loaded():
             subprocess.run(
@@ -424,12 +439,12 @@ def set_watcher_enabled(enabled: bool) -> tuple[bool, str]:
             )
             if completed.returncode != 0:
                 detail = (completed.stderr or completed.stdout).strip().splitlines()
-                return False, detail[-1] if detail else "Could not disable the watcher service"
+                return False, detail[-1] if detail else _("Could not disable the watcher service")
         else:
             _stop_watcher()
             if autostart_file.exists():
                 _write_autostart(autostart_file, hidden=True)
-    return True, "Idle watcher disabled"
+    return True, _("Idle watcher disabled")
 
 
 def _set_watcher_enabled_windows(enabled: bool) -> tuple[bool, str]:
@@ -437,11 +452,11 @@ def _set_watcher_enabled_windows(enabled: bool) -> tuple[bool, str]:
     if enabled:
         set_windows_autostart(True)
         if not _start_watcher() and not windows_autostart_configured():
-            return False, "Could not start the idle watcher"
-        return True, "Idle watcher enabled"
+            return False, _("Could not start the idle watcher")
+        return True, _("Idle watcher enabled")
     _stop_watcher()
     set_windows_autostart(False)
-    return True, "Idle watcher disabled"
+    return True, _("Idle watcher disabled")
 
 
 def set_activation_enabled(enabled: bool) -> tuple[bool, str]:
@@ -456,7 +471,7 @@ def set_activation_enabled(enabled: bool) -> tuple[bool, str]:
         ok, message = set_watcher_enabled(True)
         if not ok:
             return ok, message
-        return True, "Automatic activation enabled"
+        return True, _("Automatic activation enabled")
     update_config_values({"enabled": False})
     return set_watcher_enabled(False)
 
@@ -837,7 +852,7 @@ def command_watcher(action: str) -> int:
     if action == "status":
         active, detail = watcher_state()
         configured = service_enabled() or autostart_configured()
-        print(f"idle watcher: {detail}")
+        print(f"idle watcher: {watcher_state_text(detail)}")
         print(f"active now: {'yes' if active else 'no'}")
         print(f"start at login: {'yes' if configured else 'no'}")
         return 0
@@ -845,7 +860,7 @@ def command_watcher(action: str) -> int:
     print(message)
     if ok:
         _active, detail = watcher_state()
-        print(f"idle watcher: {detail}")
+        print(f"idle watcher: {watcher_state_text(detail)}")
     return 0 if ok else 1
 
 

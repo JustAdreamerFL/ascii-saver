@@ -56,7 +56,7 @@ def validate(playlists):
         if order not in ("sequential","shuffle"):
             raise ValueError(_("order must be sequential or shuffle"))
         if not isinstance(effects,list) or not effects or any(e not in EFFECTS for e in effects):
-            raise ValueError(f"{name}: add at least one recognized effect")
+            raise ValueError(_("{name}: add at least one recognized effect").format(name=name))
         result.append({"name":name.strip(),"enabled":item.get("enabled",True),
                        "order":order,"effects":list(effects)})
     return result
@@ -86,7 +86,7 @@ def validate_preserving(playlists):
             raise ValueError(_("order must be a string"))
         if (not isinstance(effects,list) or not effects
                 or any(not isinstance(e,str) or not e for e in effects)):
-            raise ValueError(f"{name}: add at least one effect")
+            raise ValueError(_("{name}: add at least one effect").format(name=name))
         entry=dict(item)
         entry["name"]=name.strip()
         entry["enabled"]=item.get("enabled",True)
