@@ -24,6 +24,7 @@ class ArtworkLibraryWindow(Adw.Window):
     def __init__(self, parent, config_dir: Path):
         super().__init__(transient_for=parent, title=_('My Artwork'))
         install_close_shortcuts(self, Gtk, Gdk)
+        self.set_size_request(360, 420)
         self.set_default_size(930, 650)
         self.config_dir = Path(config_dir)
         self._assets = []
@@ -41,19 +42,19 @@ class ArtworkLibraryWindow(Adw.Window):
         add_template = Gtk.Button(label=_('From Template'))
         add_template.set_tooltip_text(_('Save an original creative template as your own new artwork'))
         add_template.connect('clicked', self._from_template)
-        refresh = Gtk.Button(label=_('Refresh'))
+        refresh = Gtk.Button(icon_name='view-refresh-symbolic')
         refresh.set_tooltip_text(_('Rescan your locally saved artwork files'))
         refresh.connect('clicked', self._refresh)
         header.pack_start(refresh)
         browse_online = Gtk.Button(label=_('Browse Online'))
         browse_online.set_tooltip_text(_('Explore the community ascii-bin collection; imports are optional'))
         browse_online.connect('clicked', self._browse_online)
-        self.open_button = Gtk.Button(label=_('Open Artwork'))
+        self.open_button = Gtk.Button(label=_('Edit'))
         self.open_button.add_css_class('suggested-action')
         self.open_button.set_sensitive(False)
         self.open_button.connect('clicked', self._open_artwork)
         header.pack_end(self.open_button)
-        self.tags_button = Gtk.Button(label=_('Details'))
+        self.tags_button = Gtk.Button(icon_name='document-properties-symbolic', tooltip_text=_('Details'))
         self.tags_button.set_sensitive(False)
         self.tags_button.connect('clicked', self._edit_tags)
         header.pack_end(self.tags_button)
@@ -70,11 +71,17 @@ class ArtworkLibraryWindow(Adw.Window):
         discovery_actions.append(browse_online)
         frame.append(discovery_actions)
 
-        controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        search_row = Gtk.Box(spacing=8)
+        filters = Gtk.Popover()
+        controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                           margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
+        filters.set_child(controls)
         self.search = Gtk.SearchEntry(placeholder_text=_('Search names, tags, authors and descriptions'))
         self.search.set_hexpand(True)
         self.search.connect('search-changed', self._apply_filter)
-        controls.append(self.search)
+        search_row.append(self.search)
+        search_row.append(Gtk.MenuButton(icon_name='view-filter-symbolic', popover=filters,
+                                         tooltip_text=_('Filters')))
         self.history_filter = Gtk.DropDown.new_from_strings([_('All artwork'), _('Recently used')])
         self.history_filter.connect('notify::selected', self._apply_filter)
         controls.append(self.history_filter)
@@ -90,7 +97,7 @@ class ArtworkLibraryWindow(Adw.Window):
         clear_filters.set_tooltip_text(_('Show every saved artwork'))
         clear_filters.connect('clicked', self._clear_filters)
         controls.append(clear_filters)
-        frame.append(controls)
+        frame.append(search_row)
 
         panels = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, hexpand=True, vexpand=True)
         frame.append(panels)
@@ -103,7 +110,7 @@ class ArtworkLibraryWindow(Adw.Window):
         self.listbox.connect('row-selected', self._selection_changed)
         scroll = Gtk.ScrolledWindow(hexpand=True, vexpand=True)
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroll.set_min_content_height(160)
+        scroll.set_min_content_height(125)
         scroll.set_child(self.listbox)
         listing.append(scroll)
         panels.append(listing)
@@ -111,6 +118,7 @@ class ArtworkLibraryWindow(Adw.Window):
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, vexpand=True)
         info.append(Gtk.Label(label=_('Preview'), xalign=0, css_classes=['heading']))
         self.meta = Gtk.Label(xalign=0, wrap=True, selectable=True)
+        self.meta.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.meta.add_css_class('dim-label')
         info.append(self.meta)
         self.preview = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
@@ -118,7 +126,7 @@ class ArtworkLibraryWindow(Adw.Window):
                                     top_margin=12, bottom_margin=12)
         self.preview.set_wrap_mode(Gtk.WrapMode.NONE)
         preview_scroll = Gtk.ScrolledWindow(hexpand=True, vexpand=True)
-        preview_scroll.set_min_content_height(210)
+        preview_scroll.set_min_content_height(155)
         preview_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         preview_scroll.set_child(self.preview)
         info.append(preview_scroll)
@@ -127,11 +135,13 @@ class ArtworkLibraryWindow(Adw.Window):
         # No clipped preview or inaccessible filters at narrow widths.
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 730sp'))
         narrow.add_setter(panels, 'orientation', Gtk.Orientation.VERTICAL)
-        narrow.add_setter(controls, 'orientation', Gtk.Orientation.VERTICAL)
         narrow.add_setter(discovery_actions, 'orientation', Gtk.Orientation.VERTICAL)
         self.add_breakpoint(narrow)
 
-        toolbar.set_content(frame)
+        viewport = Gtk.ScrolledWindow(hexpand=True, vexpand=True)
+        viewport.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        viewport.set_child(frame)
+        toolbar.set_content(viewport)
         self.toasts = Adw.ToastOverlay()
         self.toasts.set_child(toolbar)
         self.set_content(self.toasts)
@@ -262,10 +272,12 @@ class ArtworkLibraryWindow(Adw.Window):
         if existing is not None:
             existing.present()
             return
-        from artwork_editor import ArtworkEditor
+        from artwork_editor import ArtworkEditor, present_open_artwork
         from artwork_catalog import _art_path, _managed_root
         try:
             path = (self.config_dir / 'logo.txt') if ref == 'logo.txt' else _art_path(_managed_root(self.config_dir), ref)
+            if present_open_artwork(path):
+                return
             # Parent the actual editor to the original editor window, not this
             # chooser, so closing the chooser never discards an open document.
             parent = self.get_transient_for()
@@ -277,6 +289,10 @@ class ArtworkLibraryWindow(Adw.Window):
             return
         self._opened_editors[ref] = window
         window.present()
+
+    def artwork_saved(self, path):
+        if not self._closed and path.resolve().is_relative_to(self.config_dir.resolve()):
+            self._refresh()
 
     def _editor_closed(self, reference):
         self._opened_editors.pop(reference, None)

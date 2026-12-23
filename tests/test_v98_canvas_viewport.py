@@ -80,7 +80,7 @@ class CanvasViewBehaviorTests(unittest.TestCase):
     def test_zoom_cancels_pending_stroke_and_preserves_viewport(self):
         callbacks, draws = [], []
         namespace = source_methods(SRC / 'artwork_canvas_view.py', 'AsciiCanvas',
-                                   ('cancel_stroke', 'set_zoom', '_restore_scroll_after_zoom'),
+                                   ('cancel_stroke', 'set_zoom', '_canvas_resized', '_restore_scroll_after_zoom'),
                                    {'ZOOM_LEVELS': ZOOM_LEVELS,
                                     'zoom_scroll_offset': zoom_scroll_offset,
                                     'GLib': SimpleNamespace(idle_add=lambda *args: callbacks.append(args))})
@@ -102,6 +102,8 @@ class CanvasViewBehaviorTests(unittest.TestCase):
         self.assertFalse(host._painting)
         self.assertFalse(host._stroke)
         self.assertTrue(draws)
+        self.assertFalse(callbacks)
+        namespace['_canvas_resized'](host)
         callback, serial, wanted_x, wanted_y = callbacks.pop()
         self.assertEqual(serial, 1)
         self.assertAlmostEqual(wanted_x, 16 + 30 * 20)
@@ -158,7 +160,7 @@ class CanvasViewBehaviorTests(unittest.TestCase):
     def test_wiring_contracts_responsive_and_safe(self):
         editor = (SRC / 'artwork_editor.py').read_text()
         view = (SRC / 'artwork_canvas_view.py').read_text()
-        for snippet in ('Gtk.FlowBox()', 'Gtk.DropDown.new_from_strings(',
+        for snippet in ('compact.add_setter(tools, "orientation", Gtk.Orientation.VERTICAL)', 'Gtk.DropDown.new_from_strings(',
                         'Gtk.CheckButton(label="Grid")', 'self.canvas_view.set_zoom(',
                         'self.canvas_view.set_grid_visible(',
                         'self.canvas_view.cancel_stroke()',

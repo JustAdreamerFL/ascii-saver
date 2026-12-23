@@ -84,7 +84,7 @@ class CanvasKeyboardWiringTests(unittest.TestCase):
         host = SimpleNamespace(shape=CanvasShape(48, 18), keyboard_cell=(0, 0),
                                keyboard_active=False, _painting=False, _zoom_serial=1, PAD=16,
                                cell_width=10, cell_height=20, text='abc\n',
-                               get_ink=lambda: '#', on_error=notices.append,
+                               get_ink=lambda: '#', is_erasing=lambda: False, on_error=notices.append,
                                on_position=positions.append,
                                on_undo=lambda: commits.append('undo'),
                                on_redo=lambda: commits.append('redo'),

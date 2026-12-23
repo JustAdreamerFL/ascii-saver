@@ -14,6 +14,10 @@ def install_close_shortcuts(window, Gtk, Gdk):
         key = Gdk.keyval_name(keyval) or ''
         ctrl = bool(state & Gdk.ModifierType.CONTROL_MASK)
         if is_close_shortcut(key, ctrl):
+            if getattr(window, 'get_visible_dialog', lambda: None)() is not None:
+                return False
+            if key.lower() == 'escape' and getattr(window, 'cancel_active_stroke', lambda: False)():
+                return True
             window.close()  # honours close-request veto for unsaved edits
             return True
         return False

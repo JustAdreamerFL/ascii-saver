@@ -77,13 +77,13 @@ class RetouchEngineTests(unittest.TestCase):
 
 
 class RetouchUIContracts(unittest.TestCase):
-    def test_gtk_menu_has_explicit_tools_and_native_undo(self):
+    def test_toolbar_has_explicit_tools_and_native_undo(self):
         source = (SRC / 'artwork_editor.py').read_text(encoding='utf8')
         ast.parse(source)
         for required in (
-            'Gtk.MenuButton(label="Retouch")',
-            'paint.connect("clicked", self._paint_ink)',
-            'erase.connect("clicked", self._erase_ink)',
+            'palette.set_popover(self._brush_palette())',
+            'self.paint.connect("clicked", self._paint_ink)',
+            'self.erase.connect("clicked", self._erase_ink)',
             'self._transform_selection(mirror_selection)',
             'self._transform_selection(flip_selection)',
             'buffer.set_enable_undo(True)',
@@ -146,7 +146,7 @@ class _FakeBuffer:
     def get_selection_bounds(self):
         assert self.get_has_selection()
         start, end = self.selection
-        return True, _FakeIter(start), _FakeIter(end)
+        return _FakeIter(start), _FakeIter(end)
 
     def get_text(self, start, end, _hidden):
         return self.text[start.position:end.position]

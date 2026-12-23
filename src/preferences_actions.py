@@ -32,8 +32,16 @@ class PreferenceActionsMixin:
         self.artwork_name.set_text(
             _("{file} · {lines} lines").format(file=path.name, lines=len(lines)) if lines else _("No artwork file"))
 
+    def artwork_saved(self, path):
+        if path.resolve() == self._default_artwork_path().resolve():
+            self._refresh_artwork_preview()
+        self._refresh_fit_warnings()
+
     def _write_default_artwork(self, text: str) -> None:
+        from artwork_editor import present_open_artwork
         target = self._default_artwork_path()
+        if present_open_artwork(target):
+            raise OSError(_("Close the artwork editor before replacing this file."))
         temporary = target.with_name(target.name + ".tmp")
         temporary.write_text(text, encoding="utf-8")
         os.replace(temporary, target)
@@ -94,6 +102,19 @@ class PreferenceActionsMixin:
         return False
 
     def _reset_default_artwork(self, _button=None) -> None:
+        dialog = Adw.AlertDialog.new(_("Restore default artwork?"),
+                                     _("This replaces the current artwork with the original file."))
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("restore", _("Restore"))
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.set_response_appearance("restore", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", self._restore_artwork_response)
+        dialog.present(self)
+
+    def _restore_artwork_response(self, _dialog, response):
+        if response != "restore":
+            return
         packaged = os.environ.get("ASCII_SAVER_DEFAULT_ARTWORK")
         candidates = [Path(packaged)] if packaged else []
         candidates.append(ctl.data_dir / "logo.txt")
@@ -118,11 +139,13 @@ class PreferenceActionsMixin:
         sequences into literal text in the preferences window. Keep the edit
         interaction inside GTK instead and reuse the monitor artwork editor.
         """
-        from artwork_editor import ArtworkEditor
+        from artwork_editor import ArtworkEditor, present_open_artwork
 
         path = ctl.config_dir / "logo.txt"
         if not path.is_file():
             self._set_notice(_("Artwork file not found."), error=True)
+            return
+        if present_open_artwork(path):
             return
         existing = getattr(self, "_default_artwork_editor", None)
         if existing is not None:
@@ -263,4 +286,3 @@ class PreferenceActionsMixin:
         self._set_notice(output, error=failed)
         self._refresh_status()
         return GLib.SOURCE_REMOVE
-

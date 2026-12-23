@@ -33,6 +33,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         self.zoom = 100
         self.show_grid = True
         self._zoom_serial = 0
+        self._pending_zoom = None
         self._font_description = Pango.FontDescription("Monospace 13")
         self.cell_width = 10
         self.cell_height = 20
@@ -46,13 +47,17 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         self._previous_cell = None
         self._painting = False
         self._click_pending = False
-        self.canvas = Gtk.DrawingArea()
+        self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        self.canvas.set_cursor_from_name("crosshair")
+        for adjustment in (self.get_hadjustment(), self.get_vadjustment()):
+            adjustment.connect("value-changed", lambda *_: self.canvas.queue_draw())
+            adjustment.connect("changed", lambda *_: self.canvas.queue_draw())
         self.canvas.set_draw_func(self._draw)
+        self.canvas.connect("resize", self._canvas_resized)
         self.canvas.set_focusable(True)
         keys = Gtk.EventControllerKey()
         keys.connect('key-pressed', self._key_pressed)
         self.canvas.add_controller(keys)
-        self.canvas.set_tooltip_text(_('Drag with the mouse, or use arrow keys to move, Space to paint and Delete to erase. Switch to Text for typing.'))
         self.set_child(self.canvas)
         drag = Gtk.GestureDrag()
         drag.set_button(1)
@@ -76,11 +81,14 @@ class AsciiCanvas(Gtk.ScrolledWindow):
 
     def cancel_stroke(self):
         """Never commit an unfinished stroke when leaving Canvas mode."""
+        active = self._painting or self._click_pending
+        self._click_pending = False
         self._stroke.clear()
         self._stroke_origin = None
         self._previous_cell = None
         self._painting = False
         self.canvas.queue_draw()
+        return active
 
     def set_workspace(self, cols: int, rows: int):
         """Resize only empty drawing space, never the saved ASCII text."""
@@ -117,9 +125,14 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         target_x = zoom_scroll_offset(old_x, old_w, self.cell_width, padding=self.PAD)
         target_y = zoom_scroll_offset(old_y, old_h, self.cell_height, padding=self.PAD)
         self._zoom_serial += 1
-        serial = self._zoom_serial
-        # The content allocation must update GTK adjustments first.
-        GLib.idle_add(self._restore_scroll_after_zoom, serial, target_x, target_y)
+        # A plain idle can fire before GTK allocates the larger canvas,
+        # clamping the target to the old scroll limit.
+        self._pending_zoom = (self._zoom_serial, target_x, target_y)
+
+    def _canvas_resized(self, *_unused):
+        if self._pending_zoom is not None:
+            GLib.idle_add(self._restore_scroll_after_zoom, *self._pending_zoom)
+            self._pending_zoom = None
 
     def _restore_scroll_after_zoom(self, serial, target_x, target_y):
         if serial != self._zoom_serial:
@@ -168,7 +181,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         if key in ('space', 'backspace', 'delete', 'kp_delete'):
             self.keyboard_active = True
             self._notify_cell(self.keyboard_cell)
-            self._paint_keyboard_cell(erase=key != 'space')
+            self._paint_keyboard_cell(erase=key != 'space' or self.is_erasing())
             return True
         if key == 'escape' and self._painting:
             self.cancel_stroke()
@@ -228,7 +241,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         layout.set_font_description(self._font_description)
         width, height = layout.get_pixel_size()
         self.cell_width = max(8, width)
-        self.cell_height = max(16, height + 4)
+        self.cell_height = max(16, height)
         self.canvas.set_content_width(self.shape.cols * self.cell_width + 2 * self.PAD)
         self.canvas.set_content_height(self.shape.rows * self.cell_height + 2 * self.PAD)
         self.canvas.queue_draw()
@@ -375,7 +388,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
             visible = lines[row][first_col:last_col]
             if visible:
                 layout.set_text(visible)
-                cr.move_to(left, self.PAD + row * self.cell_height + 2)
+                cr.move_to(left, self.PAD + row * self.cell_height)
                 PangoCairo.show_layout(cr, layout)
         if self._painting and self._stroke:
             visible_stroke = [(col, row) for col, row in self._stroke
@@ -392,7 +405,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
                 cr.set_source_rgb(*ink)
                 for col, row in visible_stroke:
                     cr.move_to(self.PAD + col * self.cell_width,
-                               self.PAD + row * self.cell_height + 2)
+                               self.PAD + row * self.cell_height)
                     PangoCairo.show_layout(cr, layout)
             except ValueError:
                 pass

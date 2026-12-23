@@ -8,12 +8,15 @@ from i18n import _
 
 # Reversing a line also changes the facing direction of asymmetric symbols.
 MIRROR = str.maketrans('()[]{}<>/\\', ')(][}{><\\/')
+MIRROR.update(str.maketrans('╭╮╰╯┌┐└┘├┤╔╗╚╝╠╣▌▐', '╮╭╯╰┐┌┘└┤├╗╔╝╚╣╠▐▌'))
+FLIP = str.maketrans('╭╮╰╯┌┐└┘┬┴╔╗╚╝╦╩▀▄', '╰╯╭╮└┘┌┐┴┬╚╝╔╗╩╦▄▀')
 MAX_SELECTION = 200_000
 
 
 def validate_ink(glyph: str) -> str:
-    if not isinstance(glyph, str) or len(glyph) != 1 or not 32 <= ord(glyph) <= 126:
-        raise ValueError(_('Choose one printable ASCII character (space through ~).'))
+    if not isinstance(glyph, str) or len(glyph) != 1 or not (32 <= ord(glyph) <= 126
+            or 0x2500 <= ord(glyph) <= 0x259F):
+        raise ValueError(_('Choose an ASCII character, line or block.'))
     return glyph
 
 
@@ -56,7 +59,7 @@ def mirror_selection(text: str) -> str:
 def flip_selection(text: str) -> str:
     """Flip selected rows vertically, preserving the final newline if any."""
     lines, trailing = _selected_lines(text)
-    result = '\n'.join(reversed(lines))
+    result = '\n'.join(reversed(lines)).translate(FLIP)
     return result + ('\n' if trailing else '')
 
 

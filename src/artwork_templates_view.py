@@ -19,6 +19,7 @@ class ArtworkTemplatesWindow(Adw.Window):
         super().__init__(transient_for=parent, title=_('Explore ASCII styles'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(860, 620)
+        self.set_size_request(360, 360)
         self._on_use = on_use
         self._rows = {}
         self._row_templates = {}
@@ -26,7 +27,7 @@ class ArtworkTemplatesWindow(Adw.Window):
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         toolbar.add_top_bar(header)
-        choose = Gtk.Button(label=action_label)
+        choose = Gtk.Button(label=_(action_label))
         choose.add_css_class('suggested-action')
         choose.connect('clicked', self._use_selected)
         header.pack_end(choose)
@@ -101,7 +102,7 @@ class ArtworkTemplatesWindow(Adw.Window):
         preview_scroll.set_child(self.preview)
         right.append(preview_scroll)
         columns.append(right)
-        toolbar.set_content(content)
+        toolbar.set_content(Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=content))
         self.set_content(toolbar)
 
         # One consistent source/preview arrangement across desktop sizes.

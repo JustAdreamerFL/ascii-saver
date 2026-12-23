@@ -66,12 +66,12 @@ class TemplateMilestoneTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / 'art.txt'
             path.write_text('Original artwork\n', encoding='utf-8')
-            buffer = types.SimpleNamespace(text='Original artwork\n',
-                                           set_text=lambda value: setattr(buffer, 'text', value))
-            editor = types.SimpleNamespace(get_buffer=lambda: buffer, grab_focus=lambda: None)
+            buffer = types.SimpleNamespace(text='Original artwork\n')
             picker = types.SimpleNamespace(closed=0)
             picker.close = lambda: setattr(picker, 'closed', picker.closed + 1)
-            host = types.SimpleNamespace(editor=editor)
+            host = types.SimpleNamespace(
+                _commit_canvas_stroke=lambda value: setattr(buffer, 'text', value),
+                _restore_editing_focus=lambda: None)
             method('_replace_with_template')(host, TEMPLATES[0], picker)
             self.assertEqual(buffer.text, TEMPLATES[0].artwork)
             self.assertEqual(picker.closed, 1)

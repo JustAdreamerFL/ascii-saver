@@ -13,10 +13,20 @@ from photo_project import reference_for_artwork
 from i18n import _
 
 
+def present_open_artwork(path):
+    """All entry points must share one undo history for a given file."""
+    target = path.resolve()
+    for window in Gtk.Window.list_toplevels():
+        if isinstance(window, ArtworkEditor) and window.get_visible() and window.path.resolve() == target:
+            window.present()
+            return True
+    return False
+
+
 class ArtworkEditor(Adw.Window):
     def __init__(self, parent, path: Path, on_finished=None, config_dir=None):
         super().__init__(transient_for=parent, title=f"{_('Edit Artwork')} · {path.name}")
-        install_close_shortcuts(self, Gtk, Gdk)
+        self.close_keys = install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(850, 650)
         self.path = path
         # A preferences window can supply the exact XDG configuration root.
@@ -24,6 +34,8 @@ class ArtworkEditor(Adw.Window):
         self.config_dir = Path(config_dir) if config_dir is not None else (
             path.parent.parent if path.parent.name == "artworks" else path.parent)
         self.original_text = read_artwork(path)
+        if parent is not None:
+            self.set_application(parent.get_application())
         self._on_finished = on_finished
         self._saved_count = 0
         self._discarded_edits = False
@@ -40,11 +52,11 @@ class ArtworkEditor(Adw.Window):
         self.editor_pages = Adw.ViewStack()
 
         toolbar = Adw.ToolbarView()
-        self._build_header(toolbar)
-        self._build_text_controls(toolbar)
-        self._build_canvas_controls(toolbar)
-        self.ink_entry.connect("changed", self._sync_popover_ink)
-        self.canvas_ink.connect("changed", self._sync_canvas_ink)
+        self.set_size_request(360, 360)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 640sp"))
+        self._build_header(toolbar, compact)
+        self._build_tools(toolbar, compact)
+        self.add_breakpoint(compact)
         self._build_editor(toolbar)
         self.toasts = Adw.ToastOverlay()
         self.toasts.set_child(toolbar)
@@ -55,18 +67,21 @@ class ArtworkEditor(Adw.Window):
         # A visual editor should open as a visual editor, not a hidden text area.
         # Oversized or non-cell-width artwork gracefully remains in Text mode.
         self.editor_pages.set_visible_child_name("canvas")
+        self.editor_pages.connect("notify::visible-child", self._view_page_changed)
+        self._view_page_changed()
 
-    def _build_header(self, toolbar):
+    def _build_header(self, toolbar, compact):
         header = Adw.HeaderBar()
-        cancel = Gtk.Button(label=_("Close"))
-        cancel.set_tooltip_text(_("Close the editor"))
-        cancel.connect("clicked", lambda *_: self.close())
-        header.pack_start(cancel)
-        # The switcher names the two views of one artwork and replaces the
-        # window heading, as the HIG prescribes for view switchers.
+        self.retouch_undo = Gtk.Button(icon_name="edit-undo-symbolic", tooltip_text=_("Undo"))
+        self.retouch_redo = Gtk.Button(icon_name="edit-redo-symbolic", tooltip_text=_("Redo"))
+        self.retouch_undo.connect("clicked", self._undo_edit)
+        self.retouch_redo.connect("clicked", self._redo_edit)
+        header.pack_start(self.retouch_undo)
+        header.pack_start(self.retouch_redo)
         switcher = Adw.ViewSwitcher(stack=self.editor_pages)
         switcher.set_policy(Adw.ViewSwitcherPolicy.WIDE)
         header.set_title_widget(switcher)
+        compact.add_setter(header, "title-widget", Adw.WindowTitle(title=self.path.name))
         self._saved_photo_reference = reference_for_artwork(self.config_dir, self.path)
         # Secondary actions live in one primary menu instead of crowding the
         # header with label-only buttons.
@@ -96,65 +111,125 @@ class ArtworkEditor(Adw.Window):
         header.pack_end(save)
         toolbar.add_top_bar(header)
 
-    def _build_text_controls(self, toolbar):
-        # Contextual text-editing tools; the canvas has its own bar below.
-        text_controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        text_controls.set_margin_start(12)
-        text_controls.set_margin_end(12)
-        text_controls.set_margin_top(6)
-        text_controls.set_margin_bottom(6)
-        retouch = Gtk.MenuButton(label=_("Retouch"))
-        retouch.set_tooltip_text(_("Paint or erase a character, mirror selected art and undo edits"))
-        retouch.set_popover(self._build_retouch_popover())
-        text_controls.append(retouch)
-        self.text_controls = text_controls
-        toolbar.add_top_bar(text_controls)
+        small_switcher = Adw.ViewSwitcher(stack=self.editor_pages, visible=False)
+        small_switcher.set_policy(Adw.ViewSwitcherPolicy.WIDE)
+        compact.add_setter(small_switcher, "visible", True)
+        toolbar.add_top_bar(small_switcher)
 
-    def _build_canvas_controls(self, toolbar):
-        # FlowBox wraps whole logical control groups on narrow windows, rather
-        # than clipping the Ink/Zoom/Grid controls at mobile-like widths.
-        canvas_controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
-        canvas_controls.set_margin_start(12)
-        canvas_controls.set_margin_end(12)
-        canvas_controls.set_margin_top(4)
-        canvas_controls.set_margin_bottom(6)
-        canvas_tools = Gtk.FlowBox()
-        canvas_tools.set_selection_mode(Gtk.SelectionMode.NONE)
-        canvas_tools.set_min_children_per_line(1)
-        canvas_tools.set_max_children_per_line(4)
-        canvas_tools.set_column_spacing(10)
-        canvas_tools.set_row_spacing(4)
-        canvas_tools.set_homogeneous(False)
-        canvas_tools.set_hexpand(True)
-        brush_group = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        brush_group.append(Gtk.Label(label=_("Brush")))
-        self.canvas_ink = Gtk.Entry(text="@", max_length=1, width_chars=3)
-        self.canvas_ink.set_tooltip_text(_("One printable ASCII character for mouse drawing"))
-        brush_group.append(self.canvas_ink)
-        canvas_tools.insert(brush_group, -1)
+    def _build_tools(self, toolbar, compact):
+        tools = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=4, margin_bottom=8)
+        compact.add_setter(tools, "orientation", Gtk.Orientation.VERTICAL)
+        toolbar.add_top_bar(tools)
+        primary = Gtk.Box(spacing=6)
+        tools.append(primary)
+        primary.append(Gtk.Label(label=_("Brush")))
+        brush = Gtk.Box(css_classes=["linked"])
+        self.canvas_ink = Gtk.Entry(text="@", max_length=1, width_chars=2, max_width_chars=2,
+                                    xalign=0.5, overwrite_mode=True)
+        self.ink_entry = self.canvas_ink
+        self.canvas_ink.add_css_class("monospace")
+        self.canvas_ink.set_tooltip_text(_("One printable character"))
+        self.canvas_ink.connect("activate", lambda *_: self._restore_editing_focus())
+        ink_keys = Gtk.EventControllerKey()
+        ink_keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        ink_keys.connect("key-pressed", self._type_ink)
+        self.canvas_ink.add_controller(ink_keys)
+        brush.append(self.canvas_ink)
+        palette = Gtk.MenuButton(tooltip_text=_("Brush"))
+        palette.set_popover(self._brush_palette())
+        brush.append(palette)
+        primary.append(brush)
         self.canvas_erase = Gtk.ToggleButton(label=_("Erase"))
         self.canvas_erase.set_tooltip_text(_("Replace painted characters with spaces while dragging"))
-        canvas_tools.insert(self.canvas_erase, -1)
-        zoom_group = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        zoom_group.append(Gtk.Label(label=_("Zoom")))
+        self.canvas_erase.connect("clicked", lambda *_: self._restore_editing_focus())
+        self.canvas_ink.connect("changed", self._ink_changed)
+        primary.append(self.canvas_erase)
+        self.paint = Gtk.Button(label=_("Paint"))
+        self.paint.connect("clicked", self._paint_ink)
+        primary.append(self.paint)
+        self.erase = Gtk.Button(label=_("Erase"))
+        self.erase.connect("clicked", self._erase_ink)
+        primary.append(self.erase)
+
+        self.text_controls = Gtk.Box(spacing=6, hexpand=True, halign=Gtk.Align.END)
+        self.mirror = Gtk.Button(label=_("Mirror Selection"))
+        self.mirror.connect("clicked", lambda *_: self._transform_selection(mirror_selection))
+        self.flip = Gtk.Button(label=_("Flip Selection"))
+        self.flip.connect("clicked", lambda *_: self._transform_selection(flip_selection))
+        self.text_controls.append(self.mirror)
+        self.text_controls.append(self.flip)
+        tools.append(self.text_controls)
+
+        self.canvas_controls = Gtk.Box(spacing=10, hexpand=True, halign=Gtk.Align.END)
+        for group in (self.canvas_controls, self.text_controls):
+            compact.add_setter(group, "halign", Gtk.Align.START)
+        tools.append(self.canvas_controls)
         self._canvas_zoom_levels = (75, 100, 125, 150, 200)
         self.canvas_zoom = Gtk.DropDown.new_from_strings(
             [f"{amount}%" for amount in self._canvas_zoom_levels])
         self.canvas_zoom.set_selected(1)
-        self.canvas_zoom.set_tooltip_text(_("Magnify the character cells without changing the artwork"))
+        self.canvas_zoom.set_tooltip_text(_("Zoom"))
         self.canvas_zoom.connect("notify::selected", self._canvas_zoom_changed)
-        zoom_group.append(self.canvas_zoom)
-        canvas_tools.insert(zoom_group, -1)
+        self.canvas_controls.append(self.canvas_zoom)
         self.canvas_grid = Gtk.CheckButton(label=_("Grid"))
         self.canvas_grid.set_active(True)
-        self.canvas_grid.set_tooltip_text(_("Show or hide the character-cell guide; never affects exported text"))
         self.canvas_grid.connect("toggled", self._canvas_grid_toggled)
-        canvas_tools.insert(self.canvas_grid, -1)
-        # Extra workspace is display-only until ink is painted in it. Keep
-        # these advanced size controls inside one compact popover.
+        self.canvas_controls.append(self.canvas_grid)
         self.canvas_workspace = Gtk.MenuButton(label=_("Work area"))
-        self.canvas_workspace.set_tooltip_text(
-            _("Expand the drawing grid without inserting spaces or resizing existing artwork"))
+        self.canvas_workspace.set_popover(self._workspace_popover())
+        self.canvas_controls.append(self.canvas_workspace)
+
+        status = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6,
+                         css_classes=["caption", "dim-label"])
+        self.filename = Gtk.Label(ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=26,
+                                  tooltip_text=str(self.path))
+        status.append(self.filename)
+        self.canvas_hint = Gtk.Label(xalign=1, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
+        status.append(self.canvas_hint)
+        toolbar.add_bottom_bar(status)
+
+    def _brush_palette(self):
+        popover = Gtk.Popover()
+        grid = Gtk.Grid(row_spacing=4, column_spacing=4, margin_top=8, margin_bottom=8,
+                        margin_start=8, margin_end=8, column_homogeneous=True)
+        for row, symbols in enumerate(("@#*+=-", ".:/\\|_", "░▒▓█▀▄", "╭─╮┌┬┐", "╰│╯└┴┘")):
+            for col, char in enumerate(symbols):
+                button = Gtk.Button(label=char, css_classes=["monospace", "flat"])
+                button.set_tooltip_text(_("Use {glyph} as ink").format(glyph=char))
+                button.connect("clicked", self._choose_ink, popover)
+                grid.attach(button, col, row, 1, 1)
+        popover.set_child(grid)
+        return popover
+
+    def _choose_ink(self, button, popover):
+        self.canvas_ink.set_text(button.get_label())
+        self.canvas_erase.set_active(False)
+        popover.popdown()
+        self._restore_editing_focus()
+
+    def _type_ink(self, _controller, keyval, _code, state):
+        # A one-cell brush always replaces the previous glyph, even at the end.
+        if state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK):
+            return False
+        glyph = chr(Gdk.keyval_to_unicode(keyval))
+        if not glyph.isprintable():
+            return False
+        self.canvas_ink.set_text(glyph)
+        self.canvas_ink.select_region(0, -1)
+        return True
+
+    def _ink_changed(self, entry):
+        try:
+            validate_ink(entry.get_text())
+        except ValueError:
+            entry.add_css_class("error")
+            self.paint.set_sensitive(False)
+        else:
+            entry.remove_css_class("error")
+            self.canvas_erase.set_active(False)
+            self.paint.set_sensitive(True)
+
+    def _workspace_popover(self):
         workspace_popover = Gtk.Popover()
         workspace_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         for margin in ("top", "bottom", "start", "end"):
@@ -163,16 +238,13 @@ class ArtworkEditor(Adw.Window):
         workspace_panel.append(Gtk.Label(
             label=_("Unpainted cells are not saved. Existing art is never cropped."),
             xalign=0, wrap=True))
-        size_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        size_row.append(Gtk.Label(label=_("Columns")))
         self.canvas_columns = Gtk.SpinButton.new_with_range(48, 200, 1)
-        self.canvas_columns.set_value(48)
-        size_row.append(self.canvas_columns)
-        size_row.append(Gtk.Label(label=_("Rows")))
         self.canvas_rows = Gtk.SpinButton.new_with_range(18, 100, 1)
-        self.canvas_rows.set_value(18)
-        size_row.append(self.canvas_rows)
-        workspace_panel.append(size_row)
+        for title, spin in ((_("Columns"), self.canvas_columns), (_("Rows"), self.canvas_rows)):
+            size_row = Gtk.Box(spacing=8)
+            size_row.append(Gtk.Label(label=title, xalign=0, hexpand=True))
+            size_row.append(spin)
+            workspace_panel.append(size_row)
         size_buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         apply_workspace = Gtk.Button(label=_("Apply size"))
         apply_workspace.add_css_class("suggested-action")
@@ -183,19 +255,7 @@ class ArtworkEditor(Adw.Window):
         size_buttons.append(fit_workspace)
         workspace_panel.append(size_buttons)
         workspace_popover.set_child(workspace_panel)
-        self.canvas_workspace.set_popover(workspace_popover)
-        canvas_tools.insert(self.canvas_workspace, -1)
-        canvas_controls.append(canvas_tools)
-        canvas_hint = Gtk.Label(
-            label=_("Arrows move; Space paints; Delete erases. Drag or scroll with the mouse."),
-            xalign=0, hexpand=True)
-        self.canvas_hint = canvas_hint
-        canvas_hint.add_css_class("dim-label")
-        canvas_hint.set_ellipsize(Pango.EllipsizeMode.END)
-        canvas_controls.append(canvas_hint)
-        self.canvas_controls = canvas_controls
-        canvas_controls.set_visible(False)
-        toolbar.add_top_bar(canvas_controls)
+        return workspace_popover
 
     def _build_editor(self, toolbar):
         self.editor = Gtk.TextView(monospace=True, left_margin=18, right_margin=18,
@@ -206,6 +266,8 @@ class ArtworkEditor(Adw.Window):
         # GTK native undo groups brush actions without making a new file write.
         buffer.set_enable_undo(True)
         buffer.set_max_undo_levels(80)
+        buffer.connect("notify::has-selection", self._selection_changed)
+        self._selection_changed(buffer)
         buffer.connect("changed", self._changed)
         buffer.connect("notify::can-undo", self._sync_retouch_history)
         buffer.connect("notify::can-redo", self._sync_retouch_history)
@@ -224,22 +286,16 @@ class ArtworkEditor(Adw.Window):
         self.editor_pages.add_titled(scroller, "text", _("Text"))
         self.editor_pages.add_titled(self.canvas_view, "canvas", _("Canvas"))
         self.editor_pages.set_visible_child_name("text")
-        self.editor_pages.connect("notify::visible-child", self._view_page_changed)
         toolbar.set_content(self.editor_pages)
         buffer.connect("changed", self._canvas_text_changed)
 
-    def _sync_popover_ink(self, *_unused):
-        value = self.ink_entry.get_text()
-        if self.canvas_ink.get_text() != value:
-            self.canvas_ink.set_text(value)
-
-    def _sync_canvas_ink(self, *_unused):
-        value = self.canvas_ink.get_text()
-        if self.ink_entry.get_text() != value:
-            self.ink_entry.set_text(value)
+    def _selection_changed(self, buffer, *_unused):
+        selected = buffer.get_has_selection()
+        self.mirror.set_sensitive(selected)
+        self.flip.set_sensitive(selected)
 
     def _canvas_position_changed(self, cell):
-        help_text = _("Arrows move; Space paints; Delete erases. Drag or scroll with the mouse.")
+        help_text = _("Arrows move · Space paints · Delete erases")
         if cell is None:
             self.canvas_hint.set_text(help_text)
         else:
@@ -287,10 +343,15 @@ class ArtworkEditor(Adw.Window):
         if drawing and not self.canvas_view.refresh():
             self.editor_pages.set_visible_child_name("text")
             return
+        self.canvas_erase.set_visible(drawing)
+        self.paint.set_visible(not drawing)
+        self.erase.set_visible(not drawing)
+        self.canvas_hint.set_visible(drawing)
         self.canvas_controls.set_visible(drawing)
         self.text_controls.set_visible(not drawing)
         if drawing:
             self._sync_canvas_dimensions()
+            self._canvas_position_changed(None)
             self.canvas_view.canvas.grab_focus()
         else:
             self.canvas_view.cancel_stroke()
@@ -343,72 +404,6 @@ class ArtworkEditor(Adw.Window):
             self._canvas_commit_in_progress = False
         self._canvas_text_changed()
 
-    def _build_retouch_popover(self):
-        popover = Gtk.Popover()
-        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        panel.set_margin_top(14)
-        panel.set_margin_bottom(14)
-        panel.set_margin_start(14)
-        panel.set_margin_end(14)
-        heading = Gtk.Label(label=_("Retouch artwork"), xalign=0)
-        heading.add_css_class("heading")
-        panel.append(heading)
-        explanation = Gtk.Label(
-            label=_("Place the caret on a character, then Paint or Erase. "
-                  "Select some ASCII lines to mirror or flip them."),
-            xalign=0, wrap=True)
-        explanation.set_max_width_chars(43)
-        explanation.add_css_class("dim-label")
-        panel.append(explanation)
-        ink_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        ink_row.append(Gtk.Label(label=_("Ink")))
-        self.ink_entry = Gtk.Entry(text="@", max_length=1, width_chars=3)
-        self.ink_entry.set_tooltip_text(_("One printable ASCII character"))
-        ink_row.append(self.ink_entry)
-        paint = Gtk.Button(label=_("Paint at Caret"))
-        paint.add_css_class("suggested-action")
-        paint.connect("clicked", self._paint_ink)
-        ink_row.append(paint)
-        erase = Gtk.Button(label=_("Erase"))
-        erase.connect("clicked", self._erase_ink)
-        ink_row.append(erase)
-        panel.append(ink_row)
-
-        swatches = Gtk.FlowBox()
-        swatches.set_selection_mode(Gtk.SelectionMode.NONE)
-        swatches.set_max_children_per_line(10)
-        swatches.set_min_children_per_line(5)
-        swatches.set_column_spacing(4)
-        swatches.set_row_spacing(4)
-        for char in '@#*+=:-./\\|':
-            button = Gtk.Button(label=char)
-            button.set_tooltip_text(_("Use {glyph} as ink").format(glyph=char))
-            button.connect("clicked", lambda _button, glyph=char: self.ink_entry.set_text(glyph))
-            swatches.insert(button, -1)
-        panel.append(swatches)
-
-        selection_actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        mirror = Gtk.Button(label=_("Mirror Selection"))
-        mirror.set_tooltip_text(_("Reverse selected lines, including slash and bracket direction"))
-        mirror.connect("clicked", lambda *_: self._transform_selection(mirror_selection))
-        selection_actions.append(mirror)
-        flip = Gtk.Button(label=_("Flip Selection"))
-        flip.set_tooltip_text(_("Reverse the order of selected lines"))
-        flip.connect("clicked", lambda *_: self._transform_selection(flip_selection))
-        selection_actions.append(flip)
-        panel.append(selection_actions)
-
-        history = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        self.retouch_undo = Gtk.Button(label=_("Undo"))
-        self.retouch_undo.connect("clicked", self._undo_edit)
-        self.retouch_redo = Gtk.Button(label=_("Redo"))
-        self.retouch_redo.connect("clicked", self._redo_edit)
-        history.append(self.retouch_undo)
-        history.append(self.retouch_redo)
-        panel.append(history)
-        popover.set_child(panel)
-        return popover
-
     def _sync_retouch_history(self, *_unused):
         buf = self.editor.get_buffer()
         self.retouch_undo.set_sensitive(buf.get_can_undo())
@@ -441,26 +436,25 @@ class ArtworkEditor(Adw.Window):
     def _paint_cell(self, *, erase: bool):
         buf = self.editor.get_buffer()
         if buf.get_has_selection():
-            selected, start, end = buf.get_selection_bounds()
-            if selected:
-                original = buf.get_text(start, end, False)
-                try:
-                    updated = paint_selection(original, self.ink_entry.get_text(), erase=erase)
-                except ValueError as error:
-                    self.toasts.add_toast(Adw.Toast.new(str(error)))
-                    return
-                if updated != original:
-                    start_offset = start.get_offset()
-                    buf.begin_user_action()
-                    try:
-                        buf.delete(start, end)
-                        buf.insert(buf.get_iter_at_offset(start_offset), updated)
-                    finally:
-                        buf.end_user_action()
-                    buf.select_range(buf.get_iter_at_offset(start_offset + len(updated)),
-                                     buf.get_iter_at_offset(start_offset))
-                self.editor.grab_focus()
+            start, end = buf.get_selection_bounds()
+            original = buf.get_text(start, end, False)
+            try:
+                updated = paint_selection(original, self.ink_entry.get_text(), erase=erase)
+            except ValueError as error:
+                self.toasts.add_toast(Adw.Toast.new(str(error)))
                 return
+            if updated != original:
+                start_offset = start.get_offset()
+                buf.begin_user_action()
+                try:
+                    buf.delete(start, end)
+                    buf.insert(buf.get_iter_at_offset(start_offset), updated)
+                finally:
+                    buf.end_user_action()
+                buf.select_range(buf.get_iter_at_offset(start_offset + len(updated)),
+                                 buf.get_iter_at_offset(start_offset))
+            self.editor.grab_focus()
+            return
         offset = buf.get_iter_at_mark(buf.get_insert()).get_offset()
         try:
             glyph = ' ' if erase else validate_ink(self.ink_entry.get_text())
@@ -488,9 +482,7 @@ class ArtworkEditor(Adw.Window):
         if not buf.get_has_selection():
             self.toasts.add_toast(Adw.Toast.new(_("Select artwork text first.")))
             return
-        has_range, start, end = buf.get_selection_bounds()
-        if not has_range:
-            return
+        start, end = buf.get_selection_bounds()
         original = buf.get_text(start, end, False)
         try:
             transformed = operation(original)
@@ -516,6 +508,8 @@ class ArtworkEditor(Adw.Window):
             self._library_window.present()
             return
         window = ArtworkLibraryWindow(self, self.config_dir)
+        # Sibling windows can be raised independently when reopening this file.
+        window.set_transient_for(self.get_transient_for())
         self._library_window = window
         window.connect("close-request", self._library_closed)
         window.present()
@@ -568,7 +562,7 @@ class ArtworkEditor(Adw.Window):
               "The original image and artwork file remain unchanged until Save."),
             "replace", _("Use Converted Photo"),
             lambda _dialog, response: (self._replace_with_template(template, window)
-                                       if response == "replace" else None))
+                                       if response == "replace" else None), parent=window)
 
     def _open_templates(self, *_unused):
         from artwork_templates_view import ArtworkTemplatesWindow
@@ -593,9 +587,9 @@ class ArtworkEditor(Adw.Window):
         self._replace_with_template(template, picker)
 
     def _replace_with_template(self, template, picker):
-        self.editor.get_buffer().set_text(template.artwork)
+        self._commit_canvas_stroke(template.artwork)
         picker.close()
-        self.editor.grab_focus()
+        self._restore_editing_focus()
 
     def _confirm_template_replace(self, template, picker):
         self._confirm(
@@ -604,17 +598,22 @@ class ArtworkEditor(Adw.Window):
               "Your file stays unchanged until Save."),
             "replace", _("Use Template"),
             lambda _dialog, response: (self._replace_with_template(template, picker)
-                                       if response == "replace" else None))
+                                       if response == "replace" else None), parent=picker)
 
     def _text(self):
         buf = self.editor.get_buffer()
         return buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
 
     def _changed(self, *_unused):
-        self.save_button.set_sensitive(self._text() != self.original_text)
+        dirty = self._text() != self.original_text
+        self.save_button.set_sensitive(dirty)
+        self.filename.set_text(("● " if dirty else "") + self.path.name)
+
+    def cancel_active_stroke(self):
+        return self.canvas_view.cancel_stroke()
 
     def _save_shortcut(self):
-        if self.save_button.get_sensitive():
+        if self.get_visible_dialog() is None and self.save_button.get_sensitive():
             self._save()
 
     def _save(self, *_unused):
@@ -629,6 +628,9 @@ class ArtworkEditor(Adw.Window):
         self._saved_count += 1
         self._changed()
         self.toasts.add_toast(Adw.Toast.new(_("Artwork saved.")))
+        for window in Gtk.Window.list_toplevels():
+            if window.get_visible() and hasattr(window, "artwork_saved"):
+                window.artwork_saved(self.path)
 
     def _close_requested(self, *_unused):
         if self._text() != self.original_text and not self._close_confirmed:
@@ -646,13 +648,13 @@ class ArtworkEditor(Adw.Window):
                 self._on_finished(message)
         return False
 
-    def _confirm(self, heading, detail, response_id, response_label, on_response):
+    def _confirm(self, heading, detail, response_id, response_label, on_response, *, parent=None):
         """Show one destructive confirmation; older libadwaita has no AlertDialog."""
         if hasattr(Adw, "AlertDialog"):
             dialog = Adw.AlertDialog.new(heading, detail)
             modern = True
         else:
-            dialog = Adw.MessageDialog.new(self, heading, detail)
+            dialog = Adw.MessageDialog.new(parent or self, heading, detail)
             modern = False
         dialog.add_response("keep", _("Keep editing"))
         dialog.add_response(response_id, response_label)
@@ -661,7 +663,7 @@ class ArtworkEditor(Adw.Window):
         dialog.set_response_appearance(response_id, Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.connect("response", on_response)
         if modern:
-            dialog.present(self)
+            dialog.present(parent or self)
         else:
             dialog.present()
 

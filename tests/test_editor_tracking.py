@@ -61,7 +61,7 @@ class EditorTrackingTests(unittest.TestCase):
                 self.assertEqual(first.presented, 2)
 
                 first.on_finished("Artwork saved.")
-                self.assertNotIn("DP-1", preferences._artwork_editors)
+                self.assertNotIn(first.target, preferences._artwork_editors)
                 self.assertIn(("Artwork saved.", False), preferences.notices)
 
                 PreferenceControlsMixin._edit_monitor_artwork(preferences, None, "DP-1")

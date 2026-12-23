@@ -27,6 +27,7 @@ class PhotoAsciiWindow(Adw.Window):
         super().__init__(transient_for=parent, title=_('Photo to ASCII'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(1040, 760)
+        self.set_size_request(360, 360)
         self.config_dir = Path(config_dir)
         self._on_use = on_use
         self._pixbuf = None

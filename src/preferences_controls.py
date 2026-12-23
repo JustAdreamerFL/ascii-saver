@@ -130,12 +130,7 @@ class PreferenceControlsMixin:
         self.artwork_preview.set_max_width_chars(48)
         self.artwork_name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE)
         self.artwork_name.set_max_width_chars(32)
-        controls = Gtk.FlowBox()
-        controls.set_selection_mode(Gtk.SelectionMode.NONE)
-        controls.set_min_children_per_line(1)
-        controls.set_max_children_per_line(4)
-        controls.set_column_spacing(6)
-        controls.set_row_spacing(4)
+        controls = Gtk.Box(spacing=6)
         choose = Gtk.Button(label=_("Choose…"))
         choose.set_tooltip_text(_("Use another text artwork as the default"))
         choose.connect("clicked", self._choose_default_artwork)
@@ -151,13 +146,19 @@ class PreferenceControlsMixin:
         reset.update_property(
             [Gtk.AccessibleProperty.LABEL], [_("Restore the shipped artwork")])
         reset.connect("clicked", self._reset_default_artwork)
-        for item in (self.artwork_name, choose, library, edit, reset):
-            controls.insert(item, -1)
-        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        edit.add_css_class("suggested-action")
+        controls.append(edit)
+        controls.append(choose)
+        controls.append(library)
+        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
+        file_row = Gtk.Box(spacing=6)
+        self.artwork_name.set_hexpand(True)
+        file_row.append(self.artwork_name)
+        file_row.append(reset)
+        layout.append(file_row)
         layout.append(self.artwork_preview)
         layout.append(controls)
-        adaptive_action_row(group, _("Default artwork"), layout,
-                            _("Text files in ~/.config/ascii-saver/"))
+        group.add(layout)
         self.section_groups["appearance"].add(group)
         self._refresh_artwork_preview()
 
@@ -498,7 +499,7 @@ class PreferenceControlsMixin:
 
     def _edit_monitor_artwork(self, _button, connector):
         """Always open an editor, even when no .txt handler is configured."""
-        from artwork_editor import ArtworkEditor
+        from artwork_editor import ArtworkEditor, present_open_artwork
         relative = self.monitor_artwork_entries[connector].get_text() or "logo.txt"
         base = ctl.config_dir.resolve()
         target = (base / relative).resolve()
@@ -507,13 +508,15 @@ class PreferenceControlsMixin:
             return
         if not hasattr(self, "_artwork_editors"):
             self._artwork_editors = {}
-        existing = self._artwork_editors.get(connector)
+        if present_open_artwork(target):
+            return
+        existing = self._artwork_editors.get(target)
         if existing is not None:
             existing.present()
             return
         def finished(message):
             # This only runs after a real close or a confirmed discard.
-            self._artwork_editors.pop(connector, None)
+            self._artwork_editors.pop(target, None)
             self._set_notice(message)
 
         try:
@@ -521,7 +524,7 @@ class PreferenceControlsMixin:
         except (OSError, UnicodeError) as error:
             self._set_notice(_("Cannot open artwork: {error}").format(error=error), error=True)
             return
-        self._artwork_editors[connector] = editor
+        self._artwork_editors[target] = editor
         editor.present()
 
     def _choose_monitor_artwork(self, _button, connector):
