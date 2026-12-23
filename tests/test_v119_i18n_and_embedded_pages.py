@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import ast
+import json
 import shutil
+import tempfile
 import unittest
+from pathlib import Path
 
 from _bootstrap import ROOT, SRC, read_source
 
@@ -123,6 +126,30 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('Gtk.DropDown.new_from_strings(language_labels())', controls)
         pages = read_source('preferences_pages.py')
         self.assertIn('"Interface language"', pages)
+
+
+class LanguagePersistenceTests(unittest.TestCase):
+    """The saved language must survive a restart, not only the dropdown."""
+
+    def _config(self, directory, value):
+        path = Path(directory) / 'config.json'
+        path.write_text(json.dumps({'language': value}), encoding='utf-8')
+        return path
+
+    def test_saved_language_is_loaded_back(self):
+        from helpers import load_config
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(load_config(self._config(directory, 'sk'))['language'], 'sk')
+
+    def test_unknown_language_falls_back_to_system(self):
+        from helpers import load_config
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(load_config(self._config(directory, 'klingon'))['language'], 'system')
+
+    def test_renderer_and_settings_read_the_saved_language(self):
+        load_saved = 'load_language(load_config(ctl.config_file).get("language"))'
+        self.assertIn(load_saved, read_source('app.py'))
+        self.assertIn(load_saved, read_source('settings.py'))
 
 
 def own_scope_nodes(node):

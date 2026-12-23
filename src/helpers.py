@@ -113,6 +113,14 @@ def _apply_config(config: dict, loaded: dict, origin: Path) -> dict:
         if key in loaded and isinstance(loaded[key], bool):
             config[key] = loaded[key]
 
+    if "language" in loaded:
+        from i18n import LANGUAGE_CHOICES
+        language = loaded["language"]
+        if language in LANGUAGE_CHOICES:
+            config["language"] = language
+        else:
+            _warn(f"{origin}: ignoring invalid language {language!r}")
+
     if "enabled" in loaded:
         enabled = loaded["enabled"]
         if isinstance(enabled, bool):

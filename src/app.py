@@ -1122,8 +1122,9 @@ def main() -> int:
         print("ascii-saver: XDG_RUNTIME_DIR is unset; refusing to start", file=sys.stderr)
         return 1
     Adw.init()
+    import ctl
     from i18n import load_language
-    load_language()
+    load_language(load_config(ctl.config_file).get("language"))
     app = SaverApplication(windowed=args.windowed, once=args.once)
     for signum in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGHUP", None)):
         if signum is None:
