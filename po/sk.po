@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:05+0100\n"
+"POT-Creation-Date: 2026-12-23 19:13+0100\n"
 "PO-Revision-Date: 2026-12-23 15:00+0100\n"
 "Last-Translator: Slavo <slavouli@gmail.com>\n"
 "Language-Team: Slovak\n"
@@ -294,7 +294,7 @@ msgstr "Príliš veľká grafika"
 msgid "Artwork saved. Later unsaved edits discarded."
 msgstr "Grafika uložená. Neskoršie neuložené úpravy zahodené."
 
-#: src/artwork_editor_io.py:36 src/artwork_editor.py:637
+#: src/artwork_editor_io.py:36 src/artwork_editor.py:650
 msgid "Artwork saved."
 msgstr "Grafika uložená."
 
@@ -318,11 +318,12 @@ msgstr "Znovu"
 msgid "Explore Styles"
 msgstr "Preskúmať štýly"
 
-#: src/artwork_editor.py:90 src/photo_ascii_view.py:27
+#: src/artwork_editor.py:90 src/artwork_library_view.py:55
+#: src/photo_ascii_view.py:28
 msgid "Photo to ASCII"
 msgstr "Fotografia na ASCII"
 
-#: src/artwork_editor.py:92
+#: src/artwork_editor.py:92 src/artwork_library_view.py:131
 msgid "Reopen Photo"
 msgstr "Znovu otvoriť fotografiu"
 
@@ -431,11 +432,15 @@ msgstr "Bunka {column}, {row} · {help}"
 msgid "Select artwork text first."
 msgstr "Najprv označte text grafiky."
 
-#: src/artwork_editor.py:567 src/artwork_editor.py:603
+#: src/artwork_editor.py:559 src/artwork_library_view.py:582
+msgid "Saved in My Artwork. Choose a display and press Apply."
+msgstr "Uložené v knižnici Moja grafika. Vyberte displej a kliknite na Použiť."
+
+#: src/artwork_editor.py:580 src/artwork_editor.py:616
 msgid "Replace unsaved edits?"
 msgstr "Nahradiť neuložené úpravy?"
 
-#: src/artwork_editor.py:568
+#: src/artwork_editor.py:581
 msgid ""
 "The converted photo will replace your current text. The original image and "
 "artwork file remain unchanged until Save."
@@ -443,11 +448,11 @@ msgstr ""
 "Konvertovaná fotografia nahradí aktuálny text. Pôvodný obrázok a súbor "
 "grafiky ostanú nezmenené až do uloženia."
 
-#: src/artwork_editor.py:570
+#: src/artwork_editor.py:583
 msgid "Use Converted Photo"
 msgstr "Použiť konvertovanú fotku"
 
-#: src/artwork_editor.py:604
+#: src/artwork_editor.py:617
 msgid ""
 "The chosen template will replace the current text. Your file stays unchanged "
 "until Save."
@@ -455,32 +460,32 @@ msgstr ""
 "Vybraná šablóna nahradí aktuálny text. Váš súbor ostane nezmenený až do "
 "uloženia."
 
-#: src/artwork_editor.py:606 src/artwork_templates_view.py:18
+#: src/artwork_editor.py:619 src/artwork_templates_view.py:18
 msgid "Use Template"
 msgstr "Použiť šablónu"
 
-#: src/artwork_editor.py:632 src/photo_ascii_view.py:545
+#: src/artwork_editor.py:645 src/photo_ascii_view.py:624
 #, python-brace-format
 msgid "Could not save artwork: {error}"
 msgstr "Grafiku nešlo uložiť: {error}"
 
-#: src/artwork_editor.py:639
+#: src/artwork_editor.py:652
 msgid "Apply to…"
 msgstr "Použiť pre…"
 
-#: src/artwork_editor.py:670
+#: src/artwork_editor.py:683
 msgid "Keep editing"
 msgstr "Pokračovať v úpravách"
 
-#: src/artwork_editor.py:684
+#: src/artwork_editor.py:697
 msgid "Discard unsaved edits?"
 msgstr "Zahodiť neuložené úpravy?"
 
-#: src/artwork_editor.py:685
+#: src/artwork_editor.py:698
 msgid "Changes that were not saved to the artwork file will be lost."
 msgstr "Zmeny, ktoré neboli uložené do súboru grafiky, sa stratia."
 
-#: src/artwork_editor.py:686 src/playlist_editor.py:227
+#: src/artwork_editor.py:699 src/playlist_editor.py:227
 #: src/preferences_gallery_view.py:243 src/preferences_shell.py:67
 msgid "Discard"
 msgstr "Zahodiť"
@@ -497,7 +502,7 @@ msgstr "Grafika je príliš veľká (maximum 2 MB)."
 msgid "Artwork directory must be inside the configuration folder."
 msgstr "Priečinok grafiky musí byť vnútri konfiguračného priečinka."
 
-#: src/artwork_library.py:50 src/artwork_library_view.py:297
+#: src/artwork_library.py:50 src/artwork_library_view.py:303
 msgid "Choose a nonempty UTF-8 text file up to 2 MB."
 msgstr "Vyberte neprázdny textový súbor v kódovaní UTF-8 do 2 MB."
 
@@ -509,166 +514,170 @@ msgstr "Grafika musí obsahovať neprázdny text bez NUL."
 msgid "Too many artworks with the same name."
 msgstr "Príliš veľa grafiky s rovnakým názvom."
 
-#: src/artwork_library_view.py:51
+#: src/artwork_library_view.py:52
 msgid "Add"
 msgstr "Pridať"
 
-#: src/artwork_library_view.py:54 src/artwork_library_view.py:334
+#: src/artwork_library_view.py:56 src/artwork_library_view.py:340
 msgid "Import Text File…"
 msgstr "Importovať textový súbor…"
 
-#: src/artwork_library_view.py:55
+#: src/artwork_library_view.py:57
 msgid "From Template"
 msgstr "Zo šablóny"
 
-#: src/artwork_library_view.py:56
+#: src/artwork_library_view.py:58
 msgid "Browse Online"
 msgstr "Prehliadať online"
 
-#: src/artwork_library_view.py:64
+#: src/artwork_library_view.py:66
 msgid "Refresh"
 msgstr "Obnoviť"
 
-#: src/artwork_library_view.py:67 src/preferences_controls.py:137
+#: src/artwork_library_view.py:69 src/preferences_controls.py:137
 #: src/preferences_controls.py:410
 msgid "Edit"
 msgstr "Upraviť"
 
-#: src/artwork_library_view.py:69
+#: src/artwork_library_view.py:71
 msgid "Details"
 msgstr "Podrobnosti"
 
-#: src/artwork_library_view.py:78
+#: src/artwork_library_view.py:80
 msgid "Search artwork"
 msgstr "Hľadať grafiku"
 
-#: src/artwork_library_view.py:83
+#: src/artwork_library_view.py:85
 msgid "Filters"
 msgstr "Filtre"
 
-#: src/artwork_library_view.py:84
+#: src/artwork_library_view.py:86
 msgid "All artwork"
 msgstr "Všetka grafika"
 
-#: src/artwork_library_view.py:84
+#: src/artwork_library_view.py:86
 msgid "Recently used"
 msgstr "Nedávno použité"
 
-#: src/artwork_library_view.py:87
+#: src/artwork_library_view.py:89
 msgid "All sources"
 msgstr "Všetky zdroje"
 
-#: src/artwork_library_view.py:87 src/artwork_library_view.py:380
+#: src/artwork_library_view.py:89 src/artwork_library_view.py:386
 msgid "Text artwork"
 msgstr "Textová grafika"
 
-#: src/artwork_library_view.py:87
+#: src/artwork_library_view.py:89
 msgid "Photo project"
 msgstr "Projekt fotografie"
 
-#: src/artwork_library_view.py:88
+#: src/artwork_library_view.py:90
 msgid "Filter by source type"
 msgstr "Filtrovať podľa typu zdroja"
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "All shapes"
 msgstr "Všetky tvary"
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "Landscape"
 msgstr "Na šírku"
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "Square"
 msgstr "Štvorec"
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "Portrait"
 msgstr "Na výšku"
 
-#: src/artwork_library_view.py:92
+#: src/artwork_library_view.py:94
 msgid "Filter by character-cell proportions"
 msgstr "Filtrovať podľa pomeru znakových buniek"
 
-#: src/artwork_library_view.py:95 src/artwork_online_view.py:88
+#: src/artwork_library_view.py:97 src/artwork_online_view.py:88
 msgid "Clear Filters"
 msgstr "Vyčistiť filtre"
 
-#: src/artwork_library_view.py:96
+#: src/artwork_library_view.py:98
 msgid "Show every saved artwork"
 msgstr "Zobraziť všetku uloženú grafiku"
 
-#: src/artwork_library_view.py:141
+#: src/artwork_library_view.py:132
+msgid "Adjust the photo and save a separate copy."
+msgstr "Upraviť prevod fotografie a uložiť samostatnú kópiu."
+
+#: src/artwork_library_view.py:147
 msgid "File details"
 msgstr "Podrobnosti o súbore"
 
-#: src/artwork_library_view.py:172
+#: src/artwork_library_view.py:178
 msgid "Apply _to"
 msgstr "Použiť _pre"
 
-#: src/artwork_library_view.py:180
+#: src/artwork_library_view.py:186
 msgid "Use Default"
 msgstr "Použiť predvolenú"
 
-#: src/artwork_library_view.py:183 src/artwork_library_view.py:242
-#: src/artwork_library_view.py:272
+#: src/artwork_library_view.py:189 src/artwork_library_view.py:248
+#: src/artwork_library_view.py:278
 msgid "Apply"
 msgstr "Použiť"
 
-#: src/artwork_library_view.py:207 src/artwork_library_view.py:231
+#: src/artwork_library_view.py:213 src/artwork_library_view.py:237
 msgid "Default artwork"
 msgstr "Predvolená grafika"
 
-#: src/artwork_library_view.py:207 src/measurements_ui.py:49
+#: src/artwork_library_view.py:213 src/measurements_ui.py:49
 #: src/performance_ui.py:81 src/performance_ui.py:159
 msgid "All displays"
 msgstr "Všetky displeje"
 
-#: src/artwork_library_view.py:209
+#: src/artwork_library_view.py:215
 msgid "All connected displays"
 msgstr "Všetky pripojené displeje"
 
-#: src/artwork_library_view.py:230
+#: src/artwork_library_view.py:236
 msgid "Default for all displays"
 msgstr "Predvolená pre všetky displeje"
 
-#: src/artwork_library_view.py:232
+#: src/artwork_library_view.py:238
 #, python-brace-format
 msgid "In use: {displays}"
 msgstr "Používa sa: {displays}"
 
-#: src/artwork_library_view.py:242
+#: src/artwork_library_view.py:248
 msgid "Applied"
 msgstr "Používa sa"
 
-#: src/artwork_library_view.py:244
+#: src/artwork_library_view.py:250
 msgid "Replaces separate choices on connected displays."
 msgstr "Pripojené displeje už nebudú mať vlastnú grafiku."
 
-#: src/artwork_library_view.py:246
+#: src/artwork_library_view.py:252
 #, python-brace-format
 msgid "Currently shared: {file}. Applying enables separate display settings."
 msgstr "Teraz: {file}. Zapnú sa samostatné nastavenia displejov."
 
-#: src/artwork_library_view.py:249
+#: src/artwork_library_view.py:255
 #, python-brace-format
 msgid "Current: {file}. Separate display choices stay in place."
 msgstr "Teraz: {file}. Vlastná grafika displejov sa nezmení."
 
-#: src/artwork_library_view.py:251
+#: src/artwork_library_view.py:257
 #, python-brace-format
 msgid "Current: {file}"
 msgstr "Teraz: {file}"
 
-#: src/artwork_library_view.py:267
+#: src/artwork_library_view.py:273
 msgid "Enable separate display settings?"
 msgstr "Zapnúť samostatné nastavenia displejov?"
 
-#: src/artwork_library_view.py:267
+#: src/artwork_library_view.py:273
 msgid "Use one artwork on all connected displays?"
 msgstr "Použiť rovnakú grafiku na všetkých pripojených displejoch?"
 
-#: src/artwork_library_view.py:268
+#: src/artwork_library_view.py:274
 msgid ""
 "This also enables saved frame rates, effects and artwork choices for other "
 "displays."
@@ -676,7 +685,7 @@ msgstr ""
 "Na ostatných displejoch sa aktivujú aj ich uložené nastavenia snímkovej "
 "frekvencie, efektov a grafiky."
 
-#: src/artwork_library_view.py:269
+#: src/artwork_library_view.py:275
 msgid ""
 "Connected displays will follow the new default. Disconnected displays keep "
 "their choices."
@@ -684,183 +693,183 @@ msgstr ""
 "Pripojené displeje prevezmú novú predvolenú grafiku. Nastavenia odpojených "
 "displejov zostanú nezmenené."
 
-#: src/artwork_library_view.py:271 src/artwork_library_view.py:562
-#: src/artwork_online_view.py:301 src/photo_ascii_view.py:361
+#: src/artwork_library_view.py:277 src/artwork_library_view.py:599
+#: src/artwork_online_view.py:301 src/photo_ascii_view.py:415
 #: src/preferences_actions.py:111
 msgid "Cancel"
 msgstr "Zrušiť"
 
-#: src/artwork_library_view.py:289
+#: src/artwork_library_view.py:295
 msgid "Open My Artwork from settings to apply a selection."
 msgstr "Ak chcete použiť grafiku, otvorte položku Moja grafika v nastaveniach."
 
-#: src/artwork_library_view.py:291
+#: src/artwork_library_view.py:297
 msgid "The display was disconnected. Choose another display."
 msgstr "Displej sa odpojil. Vyberte iný displej."
 
-#: src/artwork_library_view.py:294 src/preferences_actions.py:154
+#: src/artwork_library_view.py:300 src/preferences_actions.py:154
 #: src/preferences_controls.py:506
 msgid "Artwork file not found."
 msgstr "Súbor grafiky sa nenašiel."
 
-#: src/artwork_library_view.py:302
+#: src/artwork_library_view.py:308
 msgid "Save your edits before applying this artwork."
 msgstr "Pred použitím grafiky uložte zmeny."
 
-#: src/artwork_library_view.py:322
+#: src/artwork_library_view.py:328
 #, python-brace-format
 msgid "Could not apply artwork: {error}"
 msgstr "Grafiku sa nepodarilo nastaviť: {error}"
 
-#: src/artwork_library_view.py:331
+#: src/artwork_library_view.py:337
 msgid "Applied. The screensaver will use it next time it starts."
 msgstr "Šetrič použije túto grafiku pri ďalšom spustení."
 
-#: src/artwork_library_view.py:337
+#: src/artwork_library_view.py:343
 msgid "Text artwork (*.txt)"
 msgstr "Textová grafika (*.txt)"
 
-#: src/artwork_library_view.py:356
+#: src/artwork_library_view.py:362
 #, python-brace-format
 msgid "Cannot import artwork: {error}"
 msgstr "Grafiku nešlo importovať: {error}"
 
-#: src/artwork_library_view.py:379
+#: src/artwork_library_view.py:385
 msgid "Original artwork"
 msgstr "Pôvodná grafika"
 
-#: src/artwork_library_view.py:384
+#: src/artwork_library_view.py:390
 #, python-brace-format
 msgid "Could not read artwork library: {error}"
 msgstr "Knižnicu grafiky nešlo prečítať: {error}"
 
-#: src/artwork_library_view.py:414
+#: src/artwork_library_view.py:420
 #, python-brace-format
 msgid "{kind} · {orientation} · {columns}×{rows}"
 msgstr "{kind} · {orientation} · {columns}×{rows}"
 
-#: src/artwork_library_view.py:418 src/artwork_online_view.py:239
+#: src/artwork_library_view.py:424 src/artwork_online_view.py:239
 #, python-brace-format
 msgid " · {tags}"
 msgstr " · {tags}"
 
-#: src/artwork_library_view.py:420
+#: src/artwork_library_view.py:426
 #, python-brace-format
 msgid " · {author}"
 msgstr " · {author}"
 
-#: src/artwork_library_view.py:434
+#: src/artwork_library_view.py:440
 #, python-brace-format
 msgid "{shown} of {total} saved artworks"
 msgstr "{shown} z {total} uložených grafik"
 
-#: src/artwork_library_view.py:437
+#: src/artwork_library_view.py:443
 #, python-brace-format
 msgid " · {count} unreadable or unsafe files skipped"
 msgstr " · {count} nečitateľných alebo nebezpečných súborov preskočených"
 
-#: src/artwork_library_view.py:439
+#: src/artwork_library_view.py:445
 msgid ". No matches. Clear search or change filters."
 msgstr ". Žiadna zhoda. Vymažte hľadanie alebo zmeňte filtre."
 
-#: src/artwork_library_view.py:486
+#: src/artwork_library_view.py:492
 msgid "No results"
 msgstr "Žiadne výsledky"
 
-#: src/artwork_library_view.py:488
+#: src/artwork_library_view.py:495
 msgid "Not in use"
 msgstr "Zatiaľ sa nepoužíva"
 
-#: src/artwork_library_view.py:489
+#: src/artwork_library_view.py:496
 msgid "Clear the search or filters to see your artwork."
 msgstr "Vymažte hľadaný text alebo zrušte filtre."
 
-#: src/artwork_library_view.py:492
+#: src/artwork_library_view.py:499
 msgid "Choose an artwork to see its preview."
 msgstr "Vyberte grafiku na zobrazenie ukážky."
 
-#: src/artwork_library_view.py:496
+#: src/artwork_library_view.py:503
 #, python-brace-format
 msgid "{kind} · {orientation} · {columns} columns × {rows} lines"
 msgstr "{kind} · {orientation} · {columns} stĺpcov × {rows} riadkov"
 
-#: src/artwork_library_view.py:501
+#: src/artwork_library_view.py:508
 #, python-brace-format
 msgid "Tags: {tags}"
 msgstr "Štítky: {tags}"
 
-#: src/artwork_library_view.py:503
+#: src/artwork_library_view.py:510
 #, python-brace-format
 msgid "Author: {author}"
 msgstr "Autor: {author}"
 
-#: src/artwork_library_view.py:505
+#: src/artwork_library_view.py:512
 #, python-brace-format
 msgid "Description: {description}"
 msgstr "Popis: {description}"
 
-#: src/artwork_library_view.py:507
+#: src/artwork_library_view.py:514
 #, python-brace-format
 msgid "License: {license}"
 msgstr "Licencia: {license}"
 
-#: src/artwork_library_view.py:509
+#: src/artwork_library_view.py:516
 #, python-brace-format
 msgid "Source: {url}"
 msgstr "Zdroj: {url}"
 
-#: src/artwork_library_view.py:534
+#: src/artwork_library_view.py:541
 #, python-brace-format
 msgid "Could not open artwork: {error}"
 msgstr "Grafiku nešlo otvoriť: {error}"
 
-#: src/artwork_library_view.py:558
+#: src/artwork_library_view.py:595
 msgid "Artwork Details"
 msgstr "Podrobnosti grafiky"
 
-#: src/artwork_library_view.py:565
+#: src/artwork_library_view.py:602
 msgid "Save Details"
 msgstr "Uložiť podrobnosti"
 
-#: src/artwork_library_view.py:576
+#: src/artwork_library_view.py:613
 msgid "Tags (comma separated)"
 msgstr "Štítky (oddelené čiarkou)"
 
-#: src/artwork_library_view.py:577
+#: src/artwork_library_view.py:614
 msgid "Creator (leave blank if unknown)"
 msgstr "Autor (nechajte prázdne, ak neznámy)"
 
-#: src/artwork_library_view.py:578
+#: src/artwork_library_view.py:615
 msgid "Description"
 msgstr "Popis"
 
-#: src/artwork_library_view.py:579
+#: src/artwork_library_view.py:616
 msgid "License (only if confirmed)"
 msgstr "Licencia (len ak potvrdená)"
 
-#: src/artwork_library_view.py:580
+#: src/artwork_library_view.py:617
 msgid "Source HTTPS link"
 msgstr "Odkaz na zdroj (HTTPS)"
 
-#: src/artwork_library_view.py:605
+#: src/artwork_library_view.py:642
 #, python-brace-format
 msgid "Could not save artwork details: {error}"
 msgstr "Podrobnosti grafiky nešlo uložiť: {error}"
 
-#: src/artwork_library_view.py:609
+#: src/artwork_library_view.py:646
 msgid "Artwork details saved."
 msgstr "Podrobnosti grafiky uložené."
 
-#: src/artwork_library_view.py:638
+#: src/artwork_library_view.py:675
 msgid "Save a Copy"
 msgstr "Uložiť kópiu"
 
-#: src/artwork_library_view.py:651
+#: src/artwork_library_view.py:688
 #, python-brace-format
 msgid "Could not save template: {error}"
 msgstr "Šablónu nešlo uložiť: {error}"
 
-#: src/artwork_library_view.py:655
+#: src/artwork_library_view.py:692
 msgid "Template saved as a new artwork."
 msgstr "Šablóna uložená ako nová grafika."
 
@@ -1013,7 +1022,12 @@ msgid ""
 "Tags: {tags}\n"
 "Author: unknown · {license}\n"
 "Source: {source}"
-msgstr "{title}\n{description}\nŠtítky: {tags}\nAutor: neznámy · {license}\nZdroj: {source}"
+msgstr ""
+"{title}\n"
+"{description}\n"
+"Štítky: {tags}\n"
+"Autor: neznámy · {license}\n"
+"Zdroj: {source}"
 
 #: src/artwork_online_view.py:288
 msgid "No description provided"
@@ -1032,7 +1046,10 @@ msgid ""
 "The repository claims CC0, but individual creators and reuse rights are not "
 "verified. Import saves a separate local copy with its source and license "
 "warning. Please review rights before distributing it."
-msgstr "Repozitár uvádza CC0, ale práva jednotlivých autorov a opätovného použitia nie sú overené. Import uloží samostatnú lokálnu kópiu s údajmi o zdroji a upozornením na licenciu. Pred ďalším šírením si overte práva."
+msgstr ""
+"Repozitár uvádza CC0, ale práva jednotlivých autorov a opätovného použitia "
+"nie sú overené. Import uloží samostatnú lokálnu kópiu s údajmi o zdroji a "
+"upozornením na licenciu. Pred ďalším šírením si overte práva."
 
 #: src/artwork_online_view.py:311
 #, python-brace-format
@@ -1491,7 +1508,8 @@ msgstr "Vyskúšať postupnosť efektov"
 
 #: src/main_view.py:57
 msgid "Opens a resizable preview; click again to close it"
-msgstr "Otvorí ukážku, ktorej možno zmeniť veľkosť; ďalším kliknutím ju zavriete"
+msgstr ""
+"Otvorí ukážku, ktorej možno zmeniť veľkosť; ďalším kliknutím ju zavriete"
 
 #: src/main_view.py:70
 msgid "Interface"
@@ -1555,14 +1573,19 @@ msgstr "Displej"
 msgid ""
 "{effects} measured effects · {runs} completed runs · durations exclude the "
 "final artwork hold; short/medium/long is relative to this display"
-msgstr "{effects} nameraných efektov · {runs} dokončených behov · trvania nezahŕňajú záverečné podržanie grafiky; krátke/stredné/dlhé je relatívne k tomuto displeju"
+msgstr ""
+"{effects} nameraných efektov · {runs} dokončených behov · trvania nezahŕňajú "
+"záverečné podržanie grafiky; krátke/stredné/dlhé je relatívne k tomuto "
+"displeju"
 
 #: src/measurements_ui.py:65
 #, python-brace-format
 msgid ""
 "{runs} run(s) · min {minimum:.2f} s · max {maximum:.2f} s · {relative} "
 "duration"
-msgstr "{runs} beh(ov) · min {minimum:.2f} s · max {maximum:.2f} s · trvanie {relative}"
+msgstr ""
+"{runs} beh(ov) · min {minimum:.2f} s · max {maximum:.2f} s · trvanie "
+"{relative}"
 
 #: src/measurements_ui.py:69
 msgid " · preliminary"
@@ -1735,7 +1758,8 @@ msgstr "nastavený limit {cap:g} FPS"
 #: src/performance_ui.py:266
 #, python-brace-format
 msgid "duration {seconds:.2f} s ({runs} completed runs, no final hold)"
-msgstr "trvanie {seconds:.2f} s ({runs} dokončených behov, bez záverečného podržania)"
+msgstr ""
+"trvanie {seconds:.2f} s ({runs} dokončených behov, bez záverečného podržania)"
 
 #: src/performance_ui.py:268
 #, python-brace-format
@@ -1766,7 +1790,7 @@ msgstr "Jemný detail"
 msgid "Minimal"
 msgstr "Minimálny"
 
-#: src/photo_ascii.py:21
+#: src/photo_ascii.py:21 src/photo_ascii_view.py:326
 msgid "Custom"
 msgstr "Vlastný"
 
@@ -1842,227 +1866,213 @@ msgstr "Neplatný krok riadku obrázka."
 msgid "Incomplete image pixel buffer."
 msgstr "Neúplný buffer pixelov obrázka."
 
-#: src/photo_ascii_view.py:43 src/photo_ascii_view.py:395
+#: src/photo_ascii_view.py:47 src/photo_ascii_view.py:60
+#: src/photo_ascii_view.py:446
 msgid "Open Photo"
 msgstr "Otvoriť fotografiu"
 
-#: src/photo_ascii_view.py:46
+#: src/photo_ascii_view.py:51
 msgid "Use in Editor"
 msgstr "Použiť v editore"
 
-#: src/photo_ascii_view.py:47
-msgid ""
-"Replace the current editor buffer. Saving there will overwrite that existing "
-"artwork."
-msgstr "Nahradí aktuálny obsah editora. Uložením prepíšete existujúcu grafiku."
+#: src/photo_ascii_view.py:52
+msgid "Insert the text into the editor without saving a photo project."
+msgstr "Vložiť text do editora bez uloženia projektu fotografie."
 
-#: src/photo_ascii_view.py:65
-msgid ""
-"Turn a photo into editable ASCII art. Adjust the essentials, then save a new "
-"artwork or continue in the editor."
-msgstr ""
-"Premeňte fotografiu na upraviteľnú ASCII grafiku. Upravte základné "
-"nastavenia a potom uložte novú grafiku alebo pokračujte v editore."
+#: src/photo_ascii_view.py:61
+msgid "Drop a PNG, JPEG, WebP or BMP here, up to 25 MB."
+msgstr "Sem presuňte obrázok PNG, JPEG, WebP alebo BMP do 25 MB."
 
-#: src/photo_ascii_view.py:74
-msgid "Original photo"
-msgstr "Pôvodná fotografia"
+#: src/photo_ascii_view.py:62
+msgid "Choose Photo…"
+msgstr "Vybrať fotografiu…"
 
-#: src/photo_ascii_view.py:80
-msgid "Choose a local image to start"
-msgstr "Začnite výberom lokálneho obrázka"
+#: src/photo_ascii_view.py:79
+msgid "Original"
+msgstr "Originál"
 
-#: src/photo_ascii_view.py:87
+#: src/photo_ascii_view.py:86
+msgid "Actual size"
+msgstr "Skutočná veľkosť"
+
+#: src/photo_ascii_view.py:95
 msgid "Live ASCII preview"
 msgstr "Živá ASCII ukážka"
 
-#: src/photo_ascii_view.py:105
-msgid "Start with a creative look"
-msgstr "Začnite kreatívnym vzhľadom"
-
-#: src/photo_ascii_view.py:106
-msgid ""
-"Try a style, then make it your own. Applying a look changes the preview, "
-"never a saved artwork."
-msgstr ""
-"Vyskúšajte štýl a prispôsobte si ho. Použitie vzhľadu mení len ukážku, nikdy "
-"uloženú grafiku."
-
-#: src/photo_ascii_view.py:108
+#: src/photo_ascii_view.py:125
 msgid "Look"
 msgstr "Vzhľad"
 
-#: src/photo_ascii_view.py:110
-msgid "Try selected look"
-msgstr "Vyskúšať vybraný vzhľad"
+#: src/photo_ascii_view.py:127
+msgid "Reset conversion settings"
+msgstr "Obnoviť nastavenia prevodu"
 
-#: src/photo_ascii_view.py:111
-msgid "Apply its photo-to-ASCII settings. You can adjust everything afterward."
-msgstr ""
-"Použije jeho nastavenia prevodu fotografie na ASCII. Potom môžete všetko "
-"upraviť."
-
-#: src/photo_ascii_view.py:112
-msgid "Apply Look"
-msgstr "Použiť vzhľad"
-
-#: src/photo_ascii_view.py:116
+#: src/photo_ascii_view.py:131
 msgid "My conversion presets"
 msgstr "Moje predvoľby prevodu"
 
-#: src/photo_ascii_view.py:117
+#: src/photo_ascii_view.py:132
 msgid "Save and reuse your favorite settings"
 msgstr "Uložte si obľúbené nastavenia a používajte ich znova"
 
-#: src/photo_ascii_view.py:120
+#: src/photo_ascii_view.py:134
 msgid "New preset name"
 msgstr "Názov novej predvoľby"
 
-#: src/photo_ascii_view.py:122
+#: src/photo_ascii_view.py:136
 msgid "Save current settings"
 msgstr "Uložiť aktuálne nastavenia"
 
-#: src/photo_ascii_view.py:123
+#: src/photo_ascii_view.py:137
 msgid "Save a new personal look, without changing the photo or artwork"
 msgstr "Uloží nový osobný vzhľad bez zmeny fotografie alebo grafiky"
 
-#: src/photo_ascii_view.py:124
+#: src/photo_ascii_view.py:138
 msgid "Save Preset"
 msgstr "Uložiť predvoľbu"
 
-#: src/photo_ascii_view.py:129
+#: src/photo_ascii_view.py:143
 msgid "Remove selected preset"
 msgstr "Odstrániť vybranú predvoľbu"
 
-#: src/photo_ascii_view.py:130
+#: src/photo_ascii_view.py:144
 msgid "Only personal presets can be removed; built-in looks are permanent"
 msgstr "Odstrániť sa dajú len osobné predvoľby, vstavané vzhľady sú trvalé"
 
-#: src/photo_ascii_view.py:131 src/photo_ascii_view.py:362
+#: src/photo_ascii_view.py:145 src/photo_ascii_view.py:416
 msgid "Remove"
 msgstr "Odstrániť"
 
-#: src/photo_ascii_view.py:140
-msgid "Adjust your artwork"
-msgstr "Upravte grafiku"
-
-#: src/photo_ascii_view.py:141
-msgid "Good defaults first. The preview updates as you adjust."
-msgstr "Najprv rozumné predvolené hodnoty. Ukážka sa mení pri každej úprave."
-
-#: src/photo_ascii_view.py:144
+#: src/photo_ascii_view.py:157
 msgid "Width (characters)"
 msgstr "Šírka (znaky)"
 
-#: src/photo_ascii_view.py:149
+#: src/photo_ascii_view.py:162
 msgid "Height (lines)"
 msgstr "Výška (riadky)"
 
-#: src/photo_ascii_view.py:153
+#: src/photo_ascii_view.py:166
 msgid "Framing"
 msgstr "Zarámovanie"
 
-#: src/photo_ascii_view.py:154
-msgid "Fill frame (center crop)"
-msgstr "Vyplniť rám (stredový výrez)"
+#: src/photo_ascii_view.py:167
+msgid "Crop to fill"
+msgstr "Orezať na veľkosť rámu"
 
-#: src/photo_ascii_view.py:154
-msgid "Keep full photo (pad with spaces)"
-msgstr "Zachovať celú fotografiu (doplniť medzerami)"
+#: src/photo_ascii_view.py:167
+msgid "Fit entire photo"
+msgstr "Celá fotografia"
 
-#: src/photo_ascii_view.py:157
+#: src/photo_ascii_view.py:170
 msgid "ASCII style"
 msgstr "ASCII štýl"
 
-#: src/photo_ascii_view.py:161
+#: src/photo_ascii_view.py:174
 msgid "Brightness"
 msgstr "Jas"
 
-#: src/photo_ascii_view.py:163
-msgid "0 is the original brightness"
-msgstr "0 je pôvodný jas"
-
-#: src/photo_ascii_view.py:166
+#: src/photo_ascii_view.py:179
 msgid "Contrast"
 msgstr "Kontrast"
 
-#: src/photo_ascii_view.py:170
+#: src/photo_ascii_view.py:183
 msgid "Invert light and dark"
 msgstr "Prehodiť svetlé a tmavé"
 
-#: src/photo_ascii_view.py:175
+#: src/photo_ascii_view.py:188
 msgid "Advanced image tools"
 msgstr "Pokročilé nástroje obrázka"
 
-#: src/photo_ascii_view.py:176
+#: src/photo_ascii_view.py:189
 msgid "Gamma, detail, custom characters and finishing"
 msgstr "Gama, detail, vlastné znaky a dokončenie"
 
-#: src/photo_ascii_view.py:180
+#: src/photo_ascii_view.py:193
 msgid "Gamma"
 msgstr "Gama"
 
-#: src/photo_ascii_view.py:181
+#: src/photo_ascii_view.py:194
 msgid "1.0 is neutral; higher values brighten midtones"
 msgstr "1.0 je neutrálna hodnota, vyššie hodnoty zosvetľujú stredné tóny"
 
-#: src/photo_ascii_view.py:186
+#: src/photo_ascii_view.py:199
 msgid "Edge definition"
 msgstr "Zvýraznenie hrán"
 
-#: src/photo_ascii_view.py:187
+#: src/photo_ascii_view.py:200
 msgid "Emphasize local detail without changing the photo"
 msgstr "Zvýrazní lokálny detail bez zmeny fotografie"
 
-#: src/photo_ascii_view.py:191
+#: src/photo_ascii_view.py:204
 msgid "Softening blur"
 msgstr "Zmäkčujúce rozmazanie"
 
-#: src/photo_ascii_view.py:192
+#: src/photo_ascii_view.py:205
 msgid "Smooth fine noise before character sampling; 0 is neutral"
 msgstr "Vyhladí jemný šum pred výberom znakov, 0 je neutrálna"
 
-#: src/photo_ascii_view.py:195
+#: src/photo_ascii_view.py:208
 msgid "Fine sharpening"
 msgstr "Jemné doostrenie"
 
-#: src/photo_ascii_view.py:196
+#: src/photo_ascii_view.py:209
 msgid "Diagonal-aware local contrast, distinct from edge definition"
 msgstr "Lokálny kontrast citlivý na diagonály, odlišný od zvýraznenia hrán"
 
-#: src/photo_ascii_view.py:198
+#: src/photo_ascii_view.py:211
 msgid "Dithering"
 msgstr "Dithering"
 
-#: src/photo_ascii_view.py:199
+#: src/photo_ascii_view.py:212
 msgid "Mix different character densities to smooth gradients"
 msgstr "Premieša rôznu hustotu znakov na vyhladenie prechodov"
 
-#: src/photo_ascii_view.py:201
+#: src/photo_ascii_view.py:214
 msgid "Posterization"
 msgstr "Posterizácia"
 
-#: src/photo_ascii_view.py:202
+#: src/photo_ascii_view.py:215
 msgid "Limit tones for bold, graphic shapes"
 msgstr "Obmedzí tóny pre výrazné grafické tvary"
 
-#: src/photo_ascii_view.py:206
+#: src/photo_ascii_view.py:217
+msgid "Off"
+msgstr "Vypnuté"
+
+#: src/photo_ascii_view.py:217
+#, python-brace-format
+msgid "{count} tones"
+msgstr "Počet odtieňov: {count}"
+
+#: src/photo_ascii_view.py:219
 msgid "Transparent pixels"
 msgstr "Priehľadné pixely"
 
-#: src/photo_ascii_view.py:207
+#: src/photo_ascii_view.py:220
 msgid "Background for transparent PNG or WebP images"
 msgstr "Pozadie pre priehľadné obrázky PNG alebo WebP"
 
-#: src/photo_ascii_view.py:211
+#: src/photo_ascii_view.py:221
+msgid "White"
+msgstr "Biela"
+
+#: src/photo_ascii_view.py:221
+msgid "Gray"
+msgstr "Sivá"
+
+#: src/photo_ascii_view.py:221
+msgid "Black"
+msgstr "Čierna"
+
+#: src/photo_ascii_view.py:224
 msgid "Custom characters: dark to light"
 msgstr "Vlastné znaky: od tmavého po svetlý"
 
-#: src/photo_ascii_view.py:216
+#: src/photo_ascii_view.py:229
 msgid "Character ramp guide"
 msgstr "Sprievodca škálou znakov"
 
-#: src/photo_ascii_view.py:217
+#: src/photo_ascii_view.py:230
 msgid ""
 "Type 2–63 different ASCII symbols, darkest first. A blank for highlights is "
 "added automatically."
@@ -2070,11 +2080,11 @@ msgstr ""
 "Zadajte 2-63 rôznych ASCII symbolov, od najtmavšieho. Medzera pre svetlá sa "
 "pridá automaticky."
 
-#: src/photo_ascii_view.py:219
+#: src/photo_ascii_view.py:233
 msgid "Restore advanced defaults"
 msgstr "Obnoviť predvolené pokročilé hodnoty"
 
-#: src/photo_ascii_view.py:220
+#: src/photo_ascii_view.py:234
 msgid ""
 "Neutral gamma, no edge boost, blur or fine sharpening, no dithering or "
 "posterization, default symbols, white background"
@@ -2082,169 +2092,133 @@ msgstr ""
 "Neutrálna gama, bez zvýraznenia hrán, rozmazania a doostrenia, bez "
 "ditheringu a posterizácie, predvolené znaky, biele pozadie"
 
-#: src/photo_ascii_view.py:221
+#: src/photo_ascii_view.py:235
 msgid "Reset"
 msgstr "Obnoviť"
 
-#: src/photo_ascii_view.py:243
-msgid "Keep your artwork"
-msgstr "Uložte si grafiku"
-
-#: src/photo_ascii_view.py:244
-msgid ""
-"Save an editable project containing your original photo, conversion settings "
-"and a separate ASCII .txt asset."
-msgstr ""
-"Uloží upraviteľný projekt s pôvodnou fotografiou, nastaveniami prevodu a "
-"samostatným ASCII súborom .txt."
-
-#: src/photo_ascii_view.py:246
+#: src/photo_ascii_view.py:259
 msgid "Artwork name"
 msgstr "Názov grafiky"
 
-#: src/photo_ascii_view.py:249
-msgid "Save as New Artwork"
-msgstr "Uložiť ako novú grafiku"
+#: src/photo_ascii_view.py:264
+msgid "Save Copy"
+msgstr "Uložiť kópiu"
 
-#: src/photo_ascii_view.py:254
-msgid ""
-"The source photo and settings are stored with each new artwork. Reopen the "
-"artwork later to continue converting. Use in Editor changes the open text "
-"only after its own Save."
+#: src/photo_ascii_view.py:266
+msgid "Save a new artwork, its source photo and settings in My Artwork."
 msgstr ""
-"Zdrojová fotografia a nastavenia sa ukladajú s každou novou grafikou. Neskôr "
-"ju znovu otvorte a pokračujte v prevode. Použiť v editore zmení otvorený "
-"text až po vlastnom uložení."
+"Uložiť novú grafiku so zdrojovou fotografiou a nastaveniami do knižnice Moja "
+"grafika."
 
-#: src/photo_ascii_view.py:257
-msgid "No photo loaded"
-msgstr "Žiadna načítaná fotografia"
-
-#: src/photo_ascii_view.py:272
+#: src/photo_ascii_view.py:322
 #, python-brace-format
 msgid "Personal presets unavailable: {error}"
 msgstr "Osobné predvoľby nie sú dostupné: {error}"
 
-#: src/photo_ascii_view.py:279
+#: src/photo_ascii_view.py:336
 #, python-brace-format
 msgid "Skipped {count} invalid preset file(s)."
 msgstr "Preskočené neplatné súbory predvolieb: {count}."
 
-#: src/photo_ascii_view.py:289
-msgid "Choose a creative style"
-msgstr "Vyberte kreatívny štýl"
-
-#: src/photo_ascii_view.py:337
-#, python-brace-format
-msgid "Applied {preset}. Fine-tune it below."
-msgstr "Použitá predvoľba {preset}. Doladíte ju nižšie."
-
-#: src/photo_ascii_view.py:343
+#: src/photo_ascii_view.py:402
 #, python-brace-format
 msgid "Could not save preset: {error}"
 msgstr "Predvoľbu nešlo uložiť: {error}"
 
-#: src/photo_ascii_view.py:347
+#: src/photo_ascii_view.py:406
 #, python-brace-format
 msgid "Saved personal preset: {preset}"
 msgstr "Uložená osobná predvoľba: {preset}"
 
-#: src/photo_ascii_view.py:353
+#: src/photo_ascii_view.py:412
 msgid "Remove personal preset?"
 msgstr "Odstrániť osobnú predvoľbu?"
 
-#: src/photo_ascii_view.py:354
+#: src/photo_ascii_view.py:413
 #, python-brace-format
 msgid ""
 "This removes “{preset}” from your presets. Current image settings and saved "
 "artwork are unchanged."
-msgstr "Odstráni „{preset}“ z vašich predvolieb. Aktuálne nastavenia obrázka ani uložená grafika sa nezmenia."
+msgstr ""
+"Odstráni „{preset}“ z vašich predvolieb. Aktuálne nastavenia obrázka ani "
+"uložená grafika sa nezmenia."
 
-#: src/photo_ascii_view.py:377
+#: src/photo_ascii_view.py:428
 #, python-brace-format
 msgid "Could not remove preset: {error}"
 msgstr "Predvoľbu nešlo odstrániť: {error}"
 
-#: src/photo_ascii_view.py:380
+#: src/photo_ascii_view.py:431
 msgid "Personal preset removed. Current artwork is unchanged."
 msgstr "Osobná predvoľba odstránená. Aktuálna grafika sa nezmenila."
 
-#: src/photo_ascii_view.py:397
+#: src/photo_ascii_view.py:448
 msgid "Images (PNG, JPEG, WebP, BMP)"
 msgstr "Obrázky (PNG, JPEG, WebP, BMP)"
 
-#: src/photo_ascii_view.py:411 src/photo_ascii_view.py:420
+#: src/photo_ascii_view.py:463 src/photo_ascii_view.py:479
 #, python-brace-format
 msgid "Could not open the image: {error}"
 msgstr "Obrázok nešlo otvoriť: {error}"
 
-#: src/photo_ascii_view.py:414
+#: src/photo_ascii_view.py:466
 msgid "Choose a local image file."
 msgstr "Vyberte lokálny obrázok."
 
-#: src/photo_ascii_view.py:428
+#: src/photo_ascii_view.py:488
 msgid "Image must be a local file smaller than 25 MB."
 msgstr "Obrázok musí byť lokálny súbor menší ako 25 MB."
 
-#: src/photo_ascii_view.py:431
+#: src/photo_ascii_view.py:491
 msgid "Not a supported image."
 msgstr "Nepodporovaný obrázok."
 
-#: src/photo_ascii_view.py:434
+#: src/photo_ascii_view.py:494
 msgid "Image dimensions are too large."
 msgstr "Rozmery obrázka sú príliš veľké."
 
-#: src/photo_ascii_view.py:438
+#: src/photo_ascii_view.py:498
 msgid "Only PNG, JPEG, WebP and BMP are supported."
 msgstr "Podporované sú len PNG, JPEG, WebP a BMP."
 
-#: src/photo_ascii_view.py:444
+#: src/photo_ascii_view.py:504
 msgid "The photo changed while it was being opened. Retry the import."
 msgstr "Fotografia sa počas otvárania zmenila. Skúste import znova."
 
-#: src/photo_ascii_view.py:446
+#: src/photo_ascii_view.py:506
 msgid "Image must be RGB or RGBA."
 msgstr "Obrázok musí byť RGB alebo RGBA."
 
-#: src/photo_ascii_view.py:461
+#: src/photo_ascii_view.py:534
 msgid ""
-"Photo recipe loaded. This artwork also has manual text changes, which are "
-"not applied to the photo conversion. Saving a new variant will preserve both."
-msgstr ""
-"Recept fotografie načítaný. Táto grafika má aj ručné zmeny textu, ktoré sa "
-"na prevod fotografie neaplikujú. Uložením nového variantu sa zachovajú obe."
+"Manual text edits stay in the original artwork. This preview uses the photo "
+"only."
+msgstr "Ručné úpravy textu zostanú v pôvodnej grafike. Náhľad vychádza iba z fotografie."
 
-#: src/photo_ascii_view.py:463
-msgid ""
-"Photo recipe reopened. Adjust the conversion, then Save as New Artwork to "
-"keep the original."
-msgstr ""
-"Recept fotografie znovu otvorený. Upravte prevod a potom ho uložte ako novú "
-"grafiku, aby originál zostal nezmenený."
+#: src/photo_ascii_view.py:536
+msgid "Save Copy creates a new version and keeps this artwork."
+msgstr "Tlačidlo Uložiť kópiu vytvorí novú verziu a pôvodnú grafiku zachová."
 
-#: src/photo_ascii_view.py:465
+#: src/photo_ascii_view.py:538
 #, python-brace-format
 msgid "Could not reopen photo project: {error}"
 msgstr "Fotografický projekt nešlo znovu otvoriť: {error}"
 
-#: src/photo_ascii_view.py:513
+#: src/photo_ascii_view.py:588
 #, python-brace-format
 msgid "Adjust your conversion settings: {error}"
 msgstr "Upravte nastavenia prevodu: {error}"
 
-#: src/photo_ascii_view.py:519
+#: src/photo_ascii_view.py:596
+msgid "The result is blank. Lower the brightness or invert the image."
+msgstr "Výsledok je prázdny. Znížte jas alebo obráťte svetlé a tmavé odtiene."
+
+#: src/photo_ascii_view.py:598
 #, python-brace-format
 msgid "{columns} columns × {rows} lines · preview updated"
 msgstr "{columns} stĺpcov × {rows} riadkov · ukážka aktualizovaná"
 
-#: src/photo_ascii_view.py:547
-#, python-brace-format
-msgid ""
-"Saved {reference} with its editable photo project. Select it in the artwork "
-"picker to use or reopen it."
-msgstr "Uložené {reference} s upraviteľným fotografickým projektom. Vyberte ho vo výbere grafiky, ak ho chcete použiť alebo znovu otvoriť."
-
-#: src/photo_ascii_view.py:548
+#: src/photo_ascii_view.py:630 src/photo_ascii_view.py:631
 #, python-brace-format
 msgid "Saved as {reference}"
 msgstr "Uložené ako {reference}"
@@ -3361,7 +3335,9 @@ msgstr "Názvy vylúčených efektov nesmú byť prázdne ani začínať na '-'.
 msgid ""
 "Artwork for {display}: choose a .txt from the artwork library or enter a "
 "filename in the configuration folder."
-msgstr "Grafika pre {display}: vyberte .txt z knižnice grafiky alebo zadajte názov súboru v konfiguračnom priečinku."
+msgstr ""
+"Grafika pre {display}: vyberte .txt z knižnice grafiky alebo zadajte názov "
+"súboru v konfiguračnom priečinku."
 
 #: src/preferences_pages.py:23
 msgid "Respect application inhibitors"
@@ -3671,7 +3647,9 @@ msgstr "Neuložené zmeny zahodené."
 msgid ""
 "Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
 "are still here; saving Preferences would overwrite those playlist changes."
-msgstr "Playlisty sa zmenili v editore playlistov. Vaše neuložené úpravy surového playlistu sú stále tu; uloženie nastavení by tie zmeny playlistov prepísalo."
+msgstr ""
+"Playlisty sa zmenili v editore playlistov. Vaše neuložené úpravy surového "
+"playlistu sú stále tu; uloženie nastavení by tie zmeny playlistov prepísalo."
 
 #: src/preferences_state.py:301
 #, python-brace-format
@@ -3792,25 +3770,34 @@ msgstr "Nastavenie aktualizácií nešlo uložiť: {error}"
 #: src/updates_ui.py:88
 msgid ""
 "Updates are managed by Flatpak. Use your software center or flatpak update."
-msgstr "Aktualizácie spravuje Flatpak. Použite softvérové centrum alebo flatpak update."
+msgstr ""
+"Aktualizácie spravuje Flatpak. Použite softvérové centrum alebo flatpak "
+"update."
 
 #: src/updates_ui.py:91
 msgid ""
 "This copy was installed by your package manager. Update it there, or run "
 "install-online.sh."
-msgstr "Túto kópiu nainštaloval správca balíkov. Aktualizujte ju tam alebo spustite install-online.sh."
+msgstr ""
+"Túto kópiu nainštaloval správca balíkov. Aktualizujte ju tam alebo spustite "
+"install-online.sh."
 
 #: src/updates_ui.py:96
 msgid ""
 "Development builds do not update themselves. Update the source and rebuild "
 "with install-dev.sh."
-msgstr "Vývojové zostavy sa neaktualizujú samy. Aktualizujte zdroj a znovu zostavte pomocou install-dev.sh."
+msgstr ""
+"Vývojové zostavy sa neaktualizujú samy. Aktualizujte zdroj a znovu zostavte "
+"pomocou install-dev.sh."
 
 #: src/updates_ui.py:100
 msgid ""
 "This build is not a user-local installation, so it cannot update itself. "
 "Install with install-online.sh to enable updates."
-msgstr "Táto zostava nie je lokálna inštalácia používateľa, takže sa nevie aktualizovať sama. Nainštalujte ju cez install-online.sh, aby boli aktualizácie dostupné."
+msgstr ""
+"Táto zostava nie je lokálna inštalácia používateľa, takže sa nevie "
+"aktualizovať sama. Nainštalujte ju cez install-online.sh, aby boli "
+"aktualizácie dostupné."
 
 #: src/updates_ui.py:119
 msgid "Checking for updates..."
@@ -3844,12 +3831,123 @@ msgstr "Posledná kontrola zlyhala"
 
 #: src/updates_ui.py:182
 msgid "Save or discard your Preferences changes before installing the update."
-msgstr "Pred inštaláciou aktualizácie uložte alebo zahoďte zmeny v nastaveniach."
+msgstr ""
+"Pred inštaláciou aktualizácie uložte alebo zahoďte zmeny v nastaveniach."
 
 #: src/updates_ui.py:189
 #, python-brace-format
 msgid "Could not start the update: {error}"
 msgstr "Aktualizáciu nešlo spustiť: {error}"
+
+#~ msgid "Fill frame (center crop)"
+#~ msgstr "Vyplniť rám (stredový výrez)"
+
+#~ msgid "Keep full photo (pad with spaces)"
+#~ msgstr "Zachovať celú fotografiu (doplniť medzerami)"
+
+#~ msgid ""
+#~ "Photo recipe loaded. This artwork also has manual text changes, which are "
+#~ "not applied to the photo conversion. Saving a new variant will preserve "
+#~ "both."
+#~ msgstr ""
+#~ "Recept fotografie načítaný. Táto grafika má aj ručné zmeny textu, ktoré "
+#~ "sa na prevod fotografie neaplikujú. Uložením nového variantu sa zachovajú "
+#~ "obe."
+
+#~ msgid ""
+#~ "Photo recipe reopened. Adjust the conversion, then Save as New Artwork to "
+#~ "keep the original."
+#~ msgstr ""
+#~ "Recept fotografie znovu otvorený. Upravte prevod a potom ho uložte ako "
+#~ "novú grafiku, aby originál zostal nezmenený."
+
+#~ msgid ""
+#~ "Replace the current editor buffer. Saving there will overwrite that "
+#~ "existing artwork."
+#~ msgstr ""
+#~ "Nahradí aktuálny obsah editora. Uložením prepíšete existujúcu grafiku."
+
+#~ msgid ""
+#~ "Turn a photo into editable ASCII art. Adjust the essentials, then save a "
+#~ "new artwork or continue in the editor."
+#~ msgstr ""
+#~ "Premeňte fotografiu na upraviteľnú ASCII grafiku. Upravte základné "
+#~ "nastavenia a potom uložte novú grafiku alebo pokračujte v editore."
+
+#~ msgid "Choose a local image to start"
+#~ msgstr "Začnite výberom lokálneho obrázka"
+
+#~ msgid "Start with a creative look"
+#~ msgstr "Začnite kreatívnym vzhľadom"
+
+#~ msgid ""
+#~ "Try a style, then make it your own. Applying a look changes the preview, "
+#~ "never a saved artwork."
+#~ msgstr ""
+#~ "Vyskúšajte štýl a prispôsobte si ho. Použitie vzhľadu mení len ukážku, "
+#~ "nikdy uloženú grafiku."
+
+#~ msgid "Try selected look"
+#~ msgstr "Vyskúšať vybraný vzhľad"
+
+#~ msgid ""
+#~ "Apply its photo-to-ASCII settings. You can adjust everything afterward."
+#~ msgstr ""
+#~ "Použije jeho nastavenia prevodu fotografie na ASCII. Potom môžete všetko "
+#~ "upraviť."
+
+#~ msgid "Apply Look"
+#~ msgstr "Použiť vzhľad"
+
+#~ msgid "Adjust your artwork"
+#~ msgstr "Upravte grafiku"
+
+#~ msgid "Good defaults first. The preview updates as you adjust."
+#~ msgstr ""
+#~ "Najprv rozumné predvolené hodnoty. Ukážka sa mení pri každej úprave."
+
+#~ msgid "0 is the original brightness"
+#~ msgstr "0 je pôvodný jas"
+
+#~ msgid "Keep your artwork"
+#~ msgstr "Uložte si grafiku"
+
+#~ msgid ""
+#~ "Save an editable project containing your original photo, conversion "
+#~ "settings and a separate ASCII .txt asset."
+#~ msgstr ""
+#~ "Uloží upraviteľný projekt s pôvodnou fotografiou, nastaveniami prevodu a "
+#~ "samostatným ASCII súborom .txt."
+
+#~ msgid "Save as New Artwork"
+#~ msgstr "Uložiť ako novú grafiku"
+
+#~ msgid ""
+#~ "The source photo and settings are stored with each new artwork. Reopen "
+#~ "the artwork later to continue converting. Use in Editor changes the open "
+#~ "text only after its own Save."
+#~ msgstr ""
+#~ "Zdrojová fotografia a nastavenia sa ukladajú s každou novou grafikou. "
+#~ "Neskôr ju znovu otvorte a pokračujte v prevode. Použiť v editore zmení "
+#~ "otvorený text až po vlastnom uložení."
+
+#~ msgid "No photo loaded"
+#~ msgstr "Žiadna načítaná fotografia"
+
+#~ msgid "Choose a creative style"
+#~ msgstr "Vyberte kreatívny štýl"
+
+#, python-brace-format
+#~ msgid "Applied {preset}. Fine-tune it below."
+#~ msgstr "Použitá predvoľba {preset}. Doladíte ju nižšie."
+
+#, python-brace-format
+#~ msgid ""
+#~ "Saved {reference} with its editable photo project. Select it in the "
+#~ "artwork picker to use or reopen it."
+#~ msgstr ""
+#~ "Uložené {reference} s upraviteľným fotografickým projektom. Vyberte ho vo "
+#~ "výbere grafiky, ak ho chcete použiť alebo znovu otvoriť."
 
 #~ msgid "Search names, tags, authors and descriptions"
 #~ msgstr "Hľadajte v názvoch, štítkoch, autoroch a popisoch"

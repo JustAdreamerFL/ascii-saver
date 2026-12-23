@@ -151,7 +151,7 @@ class PhotoUIContracts(unittest.TestCase):
         self.assertIn('self._photo_window.close()', editor)
         self.assertIn('Adw.BreakpointCondition.parse(\'max-width: 770sp\')', view)
         self.assertIn("narrow.add_setter(compare, 'orientation', Gtk.Orientation.VERTICAL)", view)
-        self.assertIn('self.photo.set_pixbuf(pixbuf)', view)
+        self.assertIn('self.photo.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))', view)
         self.assertIn('self.preview.get_buffer().set_text(artwork)', view)
         self.assertIn('self._on_use(self._artwork, self)', view)
         self.assertIn('save_photo_project(self.config_dir', view)

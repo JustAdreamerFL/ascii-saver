@@ -34,6 +34,7 @@ class ArtworkLibraryWindow(Adw.Window):
         self._rows = {}
         self._opened_editors = {}
         self._template_picker = None
+        self._photo_window = None
         self._online_picker = None
         self._selected_reference = None
         self._resetting_filters = False
@@ -51,7 +52,8 @@ class ArtworkLibraryWindow(Adw.Window):
         add = Gtk.MenuButton(label=_("Add"))
         popover = Gtk.Popover()
         options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        for label, callback in ((_("Import Text File…"), self._import_file),
+        for label, callback in ((_("Photo to ASCII"), self._add_photo),
+                                (_("Import Text File…"), self._import_file),
                                 (_("From Template"), self._from_template),
                                 (_("Browse Online"), self._browse_online)):
             item = Gtk.Button(label=label, css_classes=["flat"])
@@ -126,6 +128,10 @@ class ArtworkLibraryWindow(Adw.Window):
         info.append(heading)
         self.usage = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
         info.append(self.usage)
+        self.reopen_button = Gtk.Button(label=_("Reopen Photo"), halign=Gtk.Align.START, visible=False)
+        self.reopen_button.set_tooltip_text(_("Adjust the photo and save a separate copy."))
+        self.reopen_button.connect("clicked", self._reopen_photo)
+        info.append(self.reopen_button)
         self.meta = Gtk.Label(xalign=0, wrap=True, selectable=True)
         self.meta.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.meta.add_css_class('dim-label')
@@ -485,6 +491,7 @@ class ArtworkLibraryWindow(Adw.Window):
         self._selected_reference = asset.reference if asset else None
         self.title_label.set_text(self._title(asset) if asset else _("No results"))
         self.details.set_visible(asset is not None)
+        self.reopen_button.set_visible(asset is not None and asset.kind == "Photo project")
         self.usage.set_text((self._usage(asset.reference) or _("Not in use")) if asset else
                             _("Clear the search or filters to see your artwork."))
         self._update_apply()
@@ -546,7 +553,37 @@ class ArtworkLibraryWindow(Adw.Window):
         if not self._closed:
             self._refresh(select_reference=reference)
 
+    def _add_photo(self, *_unused):
+        self._show_photo(None)
+
+    def _reopen_photo(self, *_unused):
+        if self._selected_reference:
+            self._show_photo(self._selected_reference)
+
+    def _show_photo(self, reference):
+        from photo_ascii_view import PhotoAsciiWindow
+        if self._photo_window is not None:
+            self._photo_window.present()
+            return
+        self._photo_window = PhotoAsciiWindow(self, self.config_dir, saved_reference=reference,
+                                              on_saved=self._photo_saved)
+        self._photo_window.connect("close-request", self._photo_closed)
+        self._photo_window.present()
+
+    def _photo_closed(self, *_unused):
+        self._photo_window = None
+        return False
+
+    def _photo_saved(self, reference):
+        if self._closed:
+            return
+        self._show_added(reference)
+        self.present()
+        self.toasts.add_toast(Adw.Toast.new(_("Saved in My Artwork. Choose a display and press Apply.")))
+
     def _closing(self, *_unused):
+        if self._photo_window is not None:
+            self._photo_window.close()
         self._closed = True
         return False
 

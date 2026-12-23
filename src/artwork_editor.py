@@ -530,7 +530,7 @@ class ArtworkEditor(Adw.Window):
         if self._photo_window is not None:
             self._photo_window.present()
             return
-        window = PhotoAsciiWindow(self, self.config_dir, self._use_photo)
+        window = PhotoAsciiWindow(self, self.config_dir, self._use_photo, on_saved=self._photo_saved)
         self._photo_window = window
         window.connect("close-request", self._photo_closed)
         window.present()
@@ -543,10 +543,23 @@ class ArtworkEditor(Adw.Window):
             return
         from photo_ascii_view import PhotoAsciiWindow
         window = PhotoAsciiWindow(self, self.config_dir, self._use_photo,
-                                  saved_reference=self._saved_photo_reference)
+                                  saved_reference=self._saved_photo_reference, on_saved=self._photo_saved)
         self._photo_window = window
         window.connect("close-request", self._photo_closed)
         window.present()
+
+    def _photo_saved(self, reference):
+        # Save Copy creates a separate project, never a new version of this buffer.
+        parent = self.get_transient_for()
+        if hasattr(parent, "_open_artwork_library"):
+            library = getattr(parent, "_artwork_library_window", None)
+            target = library._target if library else None
+            parent._open_artwork_library(target=target, reference=reference)
+            parent._artwork_library_window.toasts.add_toast(
+                Adw.Toast.new(_("Saved in My Artwork. Choose a display and press Apply.")))
+        else:
+            self._open_library()
+            self._library_window._show_added(reference)
 
     def _photo_closed(self, *_unused):
         self._photo_window = None

@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:05+0100\n"
+"POT-Creation-Date: 2026-12-23 19:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -286,7 +286,7 @@ msgstr ""
 msgid "Artwork saved. Later unsaved edits discarded."
 msgstr ""
 
-#: src/artwork_editor_io.py:36 src/artwork_editor.py:637
+#: src/artwork_editor_io.py:36 src/artwork_editor.py:650
 msgid "Artwork saved."
 msgstr ""
 
@@ -310,11 +310,12 @@ msgstr ""
 msgid "Explore Styles"
 msgstr ""
 
-#: src/artwork_editor.py:90 src/photo_ascii_view.py:27
+#: src/artwork_editor.py:90 src/artwork_library_view.py:55
+#: src/photo_ascii_view.py:28
 msgid "Photo to ASCII"
 msgstr ""
 
-#: src/artwork_editor.py:92
+#: src/artwork_editor.py:92 src/artwork_library_view.py:131
 msgid "Reopen Photo"
 msgstr ""
 
@@ -422,52 +423,56 @@ msgstr ""
 msgid "Select artwork text first."
 msgstr ""
 
-#: src/artwork_editor.py:567 src/artwork_editor.py:603
+#: src/artwork_editor.py:559 src/artwork_library_view.py:582
+msgid "Saved in My Artwork. Choose a display and press Apply."
+msgstr ""
+
+#: src/artwork_editor.py:580 src/artwork_editor.py:616
 msgid "Replace unsaved edits?"
 msgstr ""
 
-#: src/artwork_editor.py:568
+#: src/artwork_editor.py:581
 msgid ""
 "The converted photo will replace your current text. The original image and "
 "artwork file remain unchanged until Save."
 msgstr ""
 
-#: src/artwork_editor.py:570
+#: src/artwork_editor.py:583
 msgid "Use Converted Photo"
 msgstr ""
 
-#: src/artwork_editor.py:604
+#: src/artwork_editor.py:617
 msgid ""
 "The chosen template will replace the current text. Your file stays unchanged "
 "until Save."
 msgstr ""
 
-#: src/artwork_editor.py:606 src/artwork_templates_view.py:18
+#: src/artwork_editor.py:619 src/artwork_templates_view.py:18
 msgid "Use Template"
 msgstr ""
 
-#: src/artwork_editor.py:632 src/photo_ascii_view.py:545
+#: src/artwork_editor.py:645 src/photo_ascii_view.py:624
 #, python-brace-format
 msgid "Could not save artwork: {error}"
 msgstr ""
 
-#: src/artwork_editor.py:639
+#: src/artwork_editor.py:652
 msgid "Apply to…"
 msgstr ""
 
-#: src/artwork_editor.py:670
+#: src/artwork_editor.py:683
 msgid "Keep editing"
 msgstr ""
 
-#: src/artwork_editor.py:684
+#: src/artwork_editor.py:697
 msgid "Discard unsaved edits?"
 msgstr ""
 
-#: src/artwork_editor.py:685
+#: src/artwork_editor.py:698
 msgid "Changes that were not saved to the artwork file will be lost."
 msgstr ""
 
-#: src/artwork_editor.py:686 src/playlist_editor.py:227
+#: src/artwork_editor.py:699 src/playlist_editor.py:227
 #: src/preferences_gallery_view.py:243 src/preferences_shell.py:67
 msgid "Discard"
 msgstr ""
@@ -484,7 +489,7 @@ msgstr ""
 msgid "Artwork directory must be inside the configuration folder."
 msgstr ""
 
-#: src/artwork_library.py:50 src/artwork_library_view.py:297
+#: src/artwork_library.py:50 src/artwork_library_view.py:303
 msgid "Choose a nonempty UTF-8 text file up to 2 MB."
 msgstr ""
 
@@ -496,354 +501,358 @@ msgstr ""
 msgid "Too many artworks with the same name."
 msgstr ""
 
-#: src/artwork_library_view.py:51
+#: src/artwork_library_view.py:52
 msgid "Add"
 msgstr ""
 
-#: src/artwork_library_view.py:54 src/artwork_library_view.py:334
+#: src/artwork_library_view.py:56 src/artwork_library_view.py:340
 msgid "Import Text File…"
 msgstr ""
 
-#: src/artwork_library_view.py:55
+#: src/artwork_library_view.py:57
 msgid "From Template"
 msgstr ""
 
-#: src/artwork_library_view.py:56
+#: src/artwork_library_view.py:58
 msgid "Browse Online"
 msgstr ""
 
-#: src/artwork_library_view.py:64
+#: src/artwork_library_view.py:66
 msgid "Refresh"
 msgstr ""
 
-#: src/artwork_library_view.py:67 src/preferences_controls.py:137
+#: src/artwork_library_view.py:69 src/preferences_controls.py:137
 #: src/preferences_controls.py:410
 msgid "Edit"
 msgstr ""
 
-#: src/artwork_library_view.py:69
+#: src/artwork_library_view.py:71
 msgid "Details"
 msgstr ""
 
-#: src/artwork_library_view.py:78
+#: src/artwork_library_view.py:80
 msgid "Search artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:83
+#: src/artwork_library_view.py:85
 msgid "Filters"
 msgstr ""
 
-#: src/artwork_library_view.py:84
+#: src/artwork_library_view.py:86
 msgid "All artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:84
+#: src/artwork_library_view.py:86
 msgid "Recently used"
 msgstr ""
 
-#: src/artwork_library_view.py:87
+#: src/artwork_library_view.py:89
 msgid "All sources"
 msgstr ""
 
-#: src/artwork_library_view.py:87 src/artwork_library_view.py:380
+#: src/artwork_library_view.py:89 src/artwork_library_view.py:386
 msgid "Text artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:87
+#: src/artwork_library_view.py:89
 msgid "Photo project"
 msgstr ""
 
-#: src/artwork_library_view.py:88
+#: src/artwork_library_view.py:90
 msgid "Filter by source type"
 msgstr ""
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "All shapes"
 msgstr ""
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "Landscape"
 msgstr ""
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "Square"
 msgstr ""
 
-#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:93 src/artwork_online_view.py:77
 msgid "Portrait"
 msgstr ""
 
-#: src/artwork_library_view.py:92
+#: src/artwork_library_view.py:94
 msgid "Filter by character-cell proportions"
 msgstr ""
 
-#: src/artwork_library_view.py:95 src/artwork_online_view.py:88
+#: src/artwork_library_view.py:97 src/artwork_online_view.py:88
 msgid "Clear Filters"
 msgstr ""
 
-#: src/artwork_library_view.py:96
+#: src/artwork_library_view.py:98
 msgid "Show every saved artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:141
+#: src/artwork_library_view.py:132
+msgid "Adjust the photo and save a separate copy."
+msgstr ""
+
+#: src/artwork_library_view.py:147
 msgid "File details"
 msgstr ""
 
-#: src/artwork_library_view.py:172
+#: src/artwork_library_view.py:178
 msgid "Apply _to"
 msgstr ""
 
-#: src/artwork_library_view.py:180
+#: src/artwork_library_view.py:186
 msgid "Use Default"
 msgstr ""
 
-#: src/artwork_library_view.py:183 src/artwork_library_view.py:242
-#: src/artwork_library_view.py:272
+#: src/artwork_library_view.py:189 src/artwork_library_view.py:248
+#: src/artwork_library_view.py:278
 msgid "Apply"
 msgstr ""
 
-#: src/artwork_library_view.py:207 src/artwork_library_view.py:231
+#: src/artwork_library_view.py:213 src/artwork_library_view.py:237
 msgid "Default artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:207 src/measurements_ui.py:49
+#: src/artwork_library_view.py:213 src/measurements_ui.py:49
 #: src/performance_ui.py:81 src/performance_ui.py:159
 msgid "All displays"
 msgstr ""
 
-#: src/artwork_library_view.py:209
+#: src/artwork_library_view.py:215
 msgid "All connected displays"
 msgstr ""
 
-#: src/artwork_library_view.py:230
+#: src/artwork_library_view.py:236
 msgid "Default for all displays"
 msgstr ""
 
-#: src/artwork_library_view.py:232
+#: src/artwork_library_view.py:238
 #, python-brace-format
 msgid "In use: {displays}"
 msgstr ""
 
-#: src/artwork_library_view.py:242
+#: src/artwork_library_view.py:248
 msgid "Applied"
 msgstr ""
 
-#: src/artwork_library_view.py:244
+#: src/artwork_library_view.py:250
 msgid "Replaces separate choices on connected displays."
 msgstr ""
 
-#: src/artwork_library_view.py:246
+#: src/artwork_library_view.py:252
 #, python-brace-format
 msgid "Currently shared: {file}. Applying enables separate display settings."
 msgstr ""
 
-#: src/artwork_library_view.py:249
+#: src/artwork_library_view.py:255
 #, python-brace-format
 msgid "Current: {file}. Separate display choices stay in place."
 msgstr ""
 
-#: src/artwork_library_view.py:251
+#: src/artwork_library_view.py:257
 #, python-brace-format
 msgid "Current: {file}"
 msgstr ""
 
-#: src/artwork_library_view.py:267
+#: src/artwork_library_view.py:273
 msgid "Enable separate display settings?"
 msgstr ""
 
-#: src/artwork_library_view.py:267
+#: src/artwork_library_view.py:273
 msgid "Use one artwork on all connected displays?"
 msgstr ""
 
-#: src/artwork_library_view.py:268
+#: src/artwork_library_view.py:274
 msgid ""
 "This also enables saved frame rates, effects and artwork choices for other "
 "displays."
 msgstr ""
 
-#: src/artwork_library_view.py:269
+#: src/artwork_library_view.py:275
 msgid ""
 "Connected displays will follow the new default. Disconnected displays keep "
 "their choices."
 msgstr ""
 
-#: src/artwork_library_view.py:271 src/artwork_library_view.py:562
-#: src/artwork_online_view.py:301 src/photo_ascii_view.py:361
+#: src/artwork_library_view.py:277 src/artwork_library_view.py:599
+#: src/artwork_online_view.py:301 src/photo_ascii_view.py:415
 #: src/preferences_actions.py:111
 msgid "Cancel"
 msgstr ""
 
-#: src/artwork_library_view.py:289
+#: src/artwork_library_view.py:295
 msgid "Open My Artwork from settings to apply a selection."
 msgstr ""
 
-#: src/artwork_library_view.py:291
+#: src/artwork_library_view.py:297
 msgid "The display was disconnected. Choose another display."
 msgstr ""
 
-#: src/artwork_library_view.py:294 src/preferences_actions.py:154
+#: src/artwork_library_view.py:300 src/preferences_actions.py:154
 #: src/preferences_controls.py:506
 msgid "Artwork file not found."
 msgstr ""
 
-#: src/artwork_library_view.py:302
+#: src/artwork_library_view.py:308
 msgid "Save your edits before applying this artwork."
 msgstr ""
 
-#: src/artwork_library_view.py:322
+#: src/artwork_library_view.py:328
 #, python-brace-format
 msgid "Could not apply artwork: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:331
+#: src/artwork_library_view.py:337
 msgid "Applied. The screensaver will use it next time it starts."
 msgstr ""
 
-#: src/artwork_library_view.py:337
+#: src/artwork_library_view.py:343
 msgid "Text artwork (*.txt)"
 msgstr ""
 
-#: src/artwork_library_view.py:356
+#: src/artwork_library_view.py:362
 #, python-brace-format
 msgid "Cannot import artwork: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:379
+#: src/artwork_library_view.py:385
 msgid "Original artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:384
+#: src/artwork_library_view.py:390
 #, python-brace-format
 msgid "Could not read artwork library: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:414
+#: src/artwork_library_view.py:420
 #, python-brace-format
 msgid "{kind} · {orientation} · {columns}×{rows}"
 msgstr ""
 
-#: src/artwork_library_view.py:418 src/artwork_online_view.py:239
+#: src/artwork_library_view.py:424 src/artwork_online_view.py:239
 #, python-brace-format
 msgid " · {tags}"
 msgstr ""
 
-#: src/artwork_library_view.py:420
+#: src/artwork_library_view.py:426
 #, python-brace-format
 msgid " · {author}"
 msgstr ""
 
-#: src/artwork_library_view.py:434
+#: src/artwork_library_view.py:440
 #, python-brace-format
 msgid "{shown} of {total} saved artworks"
 msgstr ""
 
-#: src/artwork_library_view.py:437
+#: src/artwork_library_view.py:443
 #, python-brace-format
 msgid " · {count} unreadable or unsafe files skipped"
 msgstr ""
 
-#: src/artwork_library_view.py:439
+#: src/artwork_library_view.py:445
 msgid ". No matches. Clear search or change filters."
 msgstr ""
 
-#: src/artwork_library_view.py:486
+#: src/artwork_library_view.py:492
 msgid "No results"
 msgstr ""
 
-#: src/artwork_library_view.py:488
+#: src/artwork_library_view.py:495
 msgid "Not in use"
 msgstr ""
 
-#: src/artwork_library_view.py:489
+#: src/artwork_library_view.py:496
 msgid "Clear the search or filters to see your artwork."
 msgstr ""
 
-#: src/artwork_library_view.py:492
+#: src/artwork_library_view.py:499
 msgid "Choose an artwork to see its preview."
-msgstr ""
-
-#: src/artwork_library_view.py:496
-#, python-brace-format
-msgid "{kind} · {orientation} · {columns} columns × {rows} lines"
-msgstr ""
-
-#: src/artwork_library_view.py:501
-#, python-brace-format
-msgid "Tags: {tags}"
 msgstr ""
 
 #: src/artwork_library_view.py:503
 #, python-brace-format
+msgid "{kind} · {orientation} · {columns} columns × {rows} lines"
+msgstr ""
+
+#: src/artwork_library_view.py:508
+#, python-brace-format
+msgid "Tags: {tags}"
+msgstr ""
+
+#: src/artwork_library_view.py:510
+#, python-brace-format
 msgid "Author: {author}"
 msgstr ""
 
-#: src/artwork_library_view.py:505
+#: src/artwork_library_view.py:512
 #, python-brace-format
 msgid "Description: {description}"
 msgstr ""
 
-#: src/artwork_library_view.py:507
+#: src/artwork_library_view.py:514
 #, python-brace-format
 msgid "License: {license}"
 msgstr ""
 
-#: src/artwork_library_view.py:509
+#: src/artwork_library_view.py:516
 #, python-brace-format
 msgid "Source: {url}"
 msgstr ""
 
-#: src/artwork_library_view.py:534
+#: src/artwork_library_view.py:541
 #, python-brace-format
 msgid "Could not open artwork: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:558
+#: src/artwork_library_view.py:595
 msgid "Artwork Details"
 msgstr ""
 
-#: src/artwork_library_view.py:565
+#: src/artwork_library_view.py:602
 msgid "Save Details"
 msgstr ""
 
-#: src/artwork_library_view.py:576
+#: src/artwork_library_view.py:613
 msgid "Tags (comma separated)"
 msgstr ""
 
-#: src/artwork_library_view.py:577
+#: src/artwork_library_view.py:614
 msgid "Creator (leave blank if unknown)"
 msgstr ""
 
-#: src/artwork_library_view.py:578
+#: src/artwork_library_view.py:615
 msgid "Description"
 msgstr ""
 
-#: src/artwork_library_view.py:579
+#: src/artwork_library_view.py:616
 msgid "License (only if confirmed)"
 msgstr ""
 
-#: src/artwork_library_view.py:580
+#: src/artwork_library_view.py:617
 msgid "Source HTTPS link"
 msgstr ""
 
-#: src/artwork_library_view.py:605
+#: src/artwork_library_view.py:642
 #, python-brace-format
 msgid "Could not save artwork details: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:609
+#: src/artwork_library_view.py:646
 msgid "Artwork details saved."
 msgstr ""
 
-#: src/artwork_library_view.py:638
+#: src/artwork_library_view.py:675
 msgid "Save a Copy"
 msgstr ""
 
-#: src/artwork_library_view.py:651
+#: src/artwork_library_view.py:688
 #, python-brace-format
 msgid "Could not save template: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:655
+#: src/artwork_library_view.py:692
 msgid "Template saved as a new artwork."
 msgstr ""
 
@@ -1730,7 +1739,7 @@ msgstr ""
 msgid "Minimal"
 msgstr ""
 
-#: src/photo_ascii.py:21
+#: src/photo_ascii.py:21 src/photo_ascii_view.py:326
 msgid "Custom"
 msgstr ""
 
@@ -1804,390 +1813,351 @@ msgstr ""
 msgid "Incomplete image pixel buffer."
 msgstr ""
 
-#: src/photo_ascii_view.py:43 src/photo_ascii_view.py:395
+#: src/photo_ascii_view.py:47 src/photo_ascii_view.py:60
+#: src/photo_ascii_view.py:446
 msgid "Open Photo"
 msgstr ""
 
-#: src/photo_ascii_view.py:46
+#: src/photo_ascii_view.py:51
 msgid "Use in Editor"
 msgstr ""
 
-#: src/photo_ascii_view.py:47
-msgid ""
-"Replace the current editor buffer. Saving there will overwrite that existing "
-"artwork."
+#: src/photo_ascii_view.py:52
+msgid "Insert the text into the editor without saving a photo project."
 msgstr ""
 
-#: src/photo_ascii_view.py:65
-msgid ""
-"Turn a photo into editable ASCII art. Adjust the essentials, then save a new "
-"artwork or continue in the editor."
+#: src/photo_ascii_view.py:61
+msgid "Drop a PNG, JPEG, WebP or BMP here, up to 25 MB."
 msgstr ""
 
-#: src/photo_ascii_view.py:74
-msgid "Original photo"
+#: src/photo_ascii_view.py:62
+msgid "Choose Photo…"
 msgstr ""
 
-#: src/photo_ascii_view.py:80
-msgid "Choose a local image to start"
+#: src/photo_ascii_view.py:79
+msgid "Original"
 msgstr ""
 
-#: src/photo_ascii_view.py:87
+#: src/photo_ascii_view.py:86
+msgid "Actual size"
+msgstr ""
+
+#: src/photo_ascii_view.py:95
 msgid "Live ASCII preview"
 msgstr ""
 
-#: src/photo_ascii_view.py:105
-msgid "Start with a creative look"
-msgstr ""
-
-#: src/photo_ascii_view.py:106
-msgid ""
-"Try a style, then make it your own. Applying a look changes the preview, "
-"never a saved artwork."
-msgstr ""
-
-#: src/photo_ascii_view.py:108
+#: src/photo_ascii_view.py:125
 msgid "Look"
 msgstr ""
 
-#: src/photo_ascii_view.py:110
-msgid "Try selected look"
+#: src/photo_ascii_view.py:127
+msgid "Reset conversion settings"
 msgstr ""
 
-#: src/photo_ascii_view.py:111
-msgid "Apply its photo-to-ASCII settings. You can adjust everything afterward."
-msgstr ""
-
-#: src/photo_ascii_view.py:112
-msgid "Apply Look"
-msgstr ""
-
-#: src/photo_ascii_view.py:116
+#: src/photo_ascii_view.py:131
 msgid "My conversion presets"
 msgstr ""
 
-#: src/photo_ascii_view.py:117
+#: src/photo_ascii_view.py:132
 msgid "Save and reuse your favorite settings"
 msgstr ""
 
-#: src/photo_ascii_view.py:120
+#: src/photo_ascii_view.py:134
 msgid "New preset name"
 msgstr ""
 
-#: src/photo_ascii_view.py:122
+#: src/photo_ascii_view.py:136
 msgid "Save current settings"
 msgstr ""
 
-#: src/photo_ascii_view.py:123
+#: src/photo_ascii_view.py:137
 msgid "Save a new personal look, without changing the photo or artwork"
 msgstr ""
 
-#: src/photo_ascii_view.py:124
+#: src/photo_ascii_view.py:138
 msgid "Save Preset"
 msgstr ""
 
-#: src/photo_ascii_view.py:129
+#: src/photo_ascii_view.py:143
 msgid "Remove selected preset"
 msgstr ""
 
-#: src/photo_ascii_view.py:130
+#: src/photo_ascii_view.py:144
 msgid "Only personal presets can be removed; built-in looks are permanent"
 msgstr ""
 
-#: src/photo_ascii_view.py:131 src/photo_ascii_view.py:362
+#: src/photo_ascii_view.py:145 src/photo_ascii_view.py:416
 msgid "Remove"
 msgstr ""
 
-#: src/photo_ascii_view.py:140
-msgid "Adjust your artwork"
-msgstr ""
-
-#: src/photo_ascii_view.py:141
-msgid "Good defaults first. The preview updates as you adjust."
-msgstr ""
-
-#: src/photo_ascii_view.py:144
+#: src/photo_ascii_view.py:157
 msgid "Width (characters)"
 msgstr ""
 
-#: src/photo_ascii_view.py:149
+#: src/photo_ascii_view.py:162
 msgid "Height (lines)"
 msgstr ""
 
-#: src/photo_ascii_view.py:153
+#: src/photo_ascii_view.py:166
 msgid "Framing"
 msgstr ""
 
-#: src/photo_ascii_view.py:154
-msgid "Fill frame (center crop)"
+#: src/photo_ascii_view.py:167
+msgid "Crop to fill"
 msgstr ""
 
-#: src/photo_ascii_view.py:154
-msgid "Keep full photo (pad with spaces)"
-msgstr ""
-
-#: src/photo_ascii_view.py:157
-msgid "ASCII style"
-msgstr ""
-
-#: src/photo_ascii_view.py:161
-msgid "Brightness"
-msgstr ""
-
-#: src/photo_ascii_view.py:163
-msgid "0 is the original brightness"
-msgstr ""
-
-#: src/photo_ascii_view.py:166
-msgid "Contrast"
+#: src/photo_ascii_view.py:167
+msgid "Fit entire photo"
 msgstr ""
 
 #: src/photo_ascii_view.py:170
+msgid "ASCII style"
+msgstr ""
+
+#: src/photo_ascii_view.py:174
+msgid "Brightness"
+msgstr ""
+
+#: src/photo_ascii_view.py:179
+msgid "Contrast"
+msgstr ""
+
+#: src/photo_ascii_view.py:183
 msgid "Invert light and dark"
 msgstr ""
 
-#: src/photo_ascii_view.py:175
+#: src/photo_ascii_view.py:188
 msgid "Advanced image tools"
 msgstr ""
 
-#: src/photo_ascii_view.py:176
+#: src/photo_ascii_view.py:189
 msgid "Gamma, detail, custom characters and finishing"
 msgstr ""
 
-#: src/photo_ascii_view.py:180
+#: src/photo_ascii_view.py:193
 msgid "Gamma"
 msgstr ""
 
-#: src/photo_ascii_view.py:181
+#: src/photo_ascii_view.py:194
 msgid "1.0 is neutral; higher values brighten midtones"
 msgstr ""
 
-#: src/photo_ascii_view.py:186
+#: src/photo_ascii_view.py:199
 msgid "Edge definition"
 msgstr ""
 
-#: src/photo_ascii_view.py:187
+#: src/photo_ascii_view.py:200
 msgid "Emphasize local detail without changing the photo"
 msgstr ""
 
-#: src/photo_ascii_view.py:191
+#: src/photo_ascii_view.py:204
 msgid "Softening blur"
 msgstr ""
 
-#: src/photo_ascii_view.py:192
+#: src/photo_ascii_view.py:205
 msgid "Smooth fine noise before character sampling; 0 is neutral"
 msgstr ""
 
-#: src/photo_ascii_view.py:195
+#: src/photo_ascii_view.py:208
 msgid "Fine sharpening"
 msgstr ""
 
-#: src/photo_ascii_view.py:196
+#: src/photo_ascii_view.py:209
 msgid "Diagonal-aware local contrast, distinct from edge definition"
 msgstr ""
 
-#: src/photo_ascii_view.py:198
+#: src/photo_ascii_view.py:211
 msgid "Dithering"
 msgstr ""
 
-#: src/photo_ascii_view.py:199
+#: src/photo_ascii_view.py:212
 msgid "Mix different character densities to smooth gradients"
 msgstr ""
 
-#: src/photo_ascii_view.py:201
+#: src/photo_ascii_view.py:214
 msgid "Posterization"
 msgstr ""
 
-#: src/photo_ascii_view.py:202
+#: src/photo_ascii_view.py:215
 msgid "Limit tones for bold, graphic shapes"
 msgstr ""
 
-#: src/photo_ascii_view.py:206
-msgid "Transparent pixels"
-msgstr ""
-
-#: src/photo_ascii_view.py:207
-msgid "Background for transparent PNG or WebP images"
-msgstr ""
-
-#: src/photo_ascii_view.py:211
-msgid "Custom characters: dark to light"
-msgstr ""
-
-#: src/photo_ascii_view.py:216
-msgid "Character ramp guide"
+#: src/photo_ascii_view.py:217
+msgid "Off"
 msgstr ""
 
 #: src/photo_ascii_view.py:217
+#, python-brace-format
+msgid "{count} tones"
+msgstr ""
+
+#: src/photo_ascii_view.py:219
+msgid "Transparent pixels"
+msgstr ""
+
+#: src/photo_ascii_view.py:220
+msgid "Background for transparent PNG or WebP images"
+msgstr ""
+
+#: src/photo_ascii_view.py:221
+msgid "White"
+msgstr ""
+
+#: src/photo_ascii_view.py:221
+msgid "Gray"
+msgstr ""
+
+#: src/photo_ascii_view.py:221
+msgid "Black"
+msgstr ""
+
+#: src/photo_ascii_view.py:224
+msgid "Custom characters: dark to light"
+msgstr ""
+
+#: src/photo_ascii_view.py:229
+msgid "Character ramp guide"
+msgstr ""
+
+#: src/photo_ascii_view.py:230
 msgid ""
 "Type 2–63 different ASCII symbols, darkest first. A blank for highlights is "
 "added automatically."
 msgstr ""
 
-#: src/photo_ascii_view.py:219
+#: src/photo_ascii_view.py:233
 msgid "Restore advanced defaults"
 msgstr ""
 
-#: src/photo_ascii_view.py:220
+#: src/photo_ascii_view.py:234
 msgid ""
 "Neutral gamma, no edge boost, blur or fine sharpening, no dithering or "
 "posterization, default symbols, white background"
 msgstr ""
 
-#: src/photo_ascii_view.py:221
+#: src/photo_ascii_view.py:235
 msgid "Reset"
 msgstr ""
 
-#: src/photo_ascii_view.py:243
-msgid "Keep your artwork"
-msgstr ""
-
-#: src/photo_ascii_view.py:244
-msgid ""
-"Save an editable project containing your original photo, conversion settings "
-"and a separate ASCII .txt asset."
-msgstr ""
-
-#: src/photo_ascii_view.py:246
+#: src/photo_ascii_view.py:259
 msgid "Artwork name"
 msgstr ""
 
-#: src/photo_ascii_view.py:249
-msgid "Save as New Artwork"
+#: src/photo_ascii_view.py:264
+msgid "Save Copy"
 msgstr ""
 
-#: src/photo_ascii_view.py:254
-msgid ""
-"The source photo and settings are stored with each new artwork. Reopen the "
-"artwork later to continue converting. Use in Editor changes the open text "
-"only after its own Save."
+#: src/photo_ascii_view.py:266
+msgid "Save a new artwork, its source photo and settings in My Artwork."
 msgstr ""
 
-#: src/photo_ascii_view.py:257
-msgid "No photo loaded"
-msgstr ""
-
-#: src/photo_ascii_view.py:272
+#: src/photo_ascii_view.py:322
 #, python-brace-format
 msgid "Personal presets unavailable: {error}"
 msgstr ""
 
-#: src/photo_ascii_view.py:279
+#: src/photo_ascii_view.py:336
 #, python-brace-format
 msgid "Skipped {count} invalid preset file(s)."
 msgstr ""
 
-#: src/photo_ascii_view.py:289
-msgid "Choose a creative style"
-msgstr ""
-
-#: src/photo_ascii_view.py:337
-#, python-brace-format
-msgid "Applied {preset}. Fine-tune it below."
-msgstr ""
-
-#: src/photo_ascii_view.py:343
+#: src/photo_ascii_view.py:402
 #, python-brace-format
 msgid "Could not save preset: {error}"
 msgstr ""
 
-#: src/photo_ascii_view.py:347
+#: src/photo_ascii_view.py:406
 #, python-brace-format
 msgid "Saved personal preset: {preset}"
 msgstr ""
 
-#: src/photo_ascii_view.py:353
+#: src/photo_ascii_view.py:412
 msgid "Remove personal preset?"
 msgstr ""
 
-#: src/photo_ascii_view.py:354
+#: src/photo_ascii_view.py:413
 #, python-brace-format
 msgid ""
 "This removes “{preset}” from your presets. Current image settings and saved "
 "artwork are unchanged."
 msgstr ""
 
-#: src/photo_ascii_view.py:377
+#: src/photo_ascii_view.py:428
 #, python-brace-format
 msgid "Could not remove preset: {error}"
 msgstr ""
 
-#: src/photo_ascii_view.py:380
+#: src/photo_ascii_view.py:431
 msgid "Personal preset removed. Current artwork is unchanged."
 msgstr ""
 
-#: src/photo_ascii_view.py:397
+#: src/photo_ascii_view.py:448
 msgid "Images (PNG, JPEG, WebP, BMP)"
 msgstr ""
 
-#: src/photo_ascii_view.py:411 src/photo_ascii_view.py:420
+#: src/photo_ascii_view.py:463 src/photo_ascii_view.py:479
 #, python-brace-format
 msgid "Could not open the image: {error}"
 msgstr ""
 
-#: src/photo_ascii_view.py:414
+#: src/photo_ascii_view.py:466
 msgid "Choose a local image file."
 msgstr ""
 
-#: src/photo_ascii_view.py:428
+#: src/photo_ascii_view.py:488
 msgid "Image must be a local file smaller than 25 MB."
 msgstr ""
 
-#: src/photo_ascii_view.py:431
+#: src/photo_ascii_view.py:491
 msgid "Not a supported image."
 msgstr ""
 
-#: src/photo_ascii_view.py:434
+#: src/photo_ascii_view.py:494
 msgid "Image dimensions are too large."
 msgstr ""
 
-#: src/photo_ascii_view.py:438
+#: src/photo_ascii_view.py:498
 msgid "Only PNG, JPEG, WebP and BMP are supported."
 msgstr ""
 
-#: src/photo_ascii_view.py:444
+#: src/photo_ascii_view.py:504
 msgid "The photo changed while it was being opened. Retry the import."
 msgstr ""
 
-#: src/photo_ascii_view.py:446
+#: src/photo_ascii_view.py:506
 msgid "Image must be RGB or RGBA."
 msgstr ""
 
-#: src/photo_ascii_view.py:461
+#: src/photo_ascii_view.py:534
 msgid ""
-"Photo recipe loaded. This artwork also has manual text changes, which are "
-"not applied to the photo conversion. Saving a new variant will preserve both."
+"Manual text edits stay in the original artwork. This preview uses the photo "
+"only."
 msgstr ""
 
-#: src/photo_ascii_view.py:463
-msgid ""
-"Photo recipe reopened. Adjust the conversion, then Save as New Artwork to "
-"keep the original."
+#: src/photo_ascii_view.py:536
+msgid "Save Copy creates a new version and keeps this artwork."
 msgstr ""
 
-#: src/photo_ascii_view.py:465
+#: src/photo_ascii_view.py:538
 #, python-brace-format
 msgid "Could not reopen photo project: {error}"
 msgstr ""
 
-#: src/photo_ascii_view.py:513
+#: src/photo_ascii_view.py:588
 #, python-brace-format
 msgid "Adjust your conversion settings: {error}"
 msgstr ""
 
-#: src/photo_ascii_view.py:519
+#: src/photo_ascii_view.py:596
+msgid "The result is blank. Lower the brightness or invert the image."
+msgstr ""
+
+#: src/photo_ascii_view.py:598
 #, python-brace-format
 msgid "{columns} columns × {rows} lines · preview updated"
 msgstr ""
 
-#: src/photo_ascii_view.py:547
-#, python-brace-format
-msgid ""
-"Saved {reference} with its editable photo project. Select it in the artwork "
-"picker to use or reopen it."
-msgstr ""
-
-#: src/photo_ascii_view.py:548
+#: src/photo_ascii_view.py:630 src/photo_ascii_view.py:631
 #, python-brace-format
 msgid "Saved as {reference}"
 msgstr ""

@@ -128,9 +128,9 @@ class PhotoPresetUIContracts(unittest.TestCase):
     def test_progressive_editor_actions_are_wired_and_no_implicit_export(self):
         view = (SRC / 'photo_ascii_view.py').read_text()
         ast.parse(view)
-        for code in ("Adw.PreferencesGroup(title='Start with a creative look'",
+        for code in ("self.look = Adw.ComboRow(",
                      "self.personal_presets.set_expanded(False)",
-                     "label='Apply Look'", "label='Save Preset'", "label='Remove'",
+                     'self._apply_selected_preset()', "self.save_preset_button.connect(", "self.delete_preset_button.connect(",
                      'def _apply_selected_preset(', 'def _save_custom_preset(',
                      'def _confirm_delete_preset(', 'def _remove_custom_preset(',
                      'self._apply_settings(preset.settings)',

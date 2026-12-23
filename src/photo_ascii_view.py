@@ -1,7 +1,7 @@
 """GTK Artwork Studio photo importer with responsive live source / ASCII view.
 
 The source photo is never edited or moved. User must explicitly choose Use in
-Editor (dirty-buffer confirmation handled by ArtworkEditor) or Save as New.
+Editor (dirty-buffer confirmation handled by ArtworkEditor) or Save Copy.
 """
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 gi.require_version('GdkPixbuf', '2.0')
-from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GdkPixbuf
+gi.require_version('PangoCairo', '1.0')
+from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GdkPixbuf, Pango, PangoCairo
 from window_shortcuts import install_close_shortcuts
 
 from photo_ascii import (AVAILABLE_RAMPS, CUSTOM_RAMP_NAME, DEFAULT_CUSTOM_RAMP,
@@ -23,11 +24,11 @@ from i18n import _
 
 
 class PhotoAsciiWindow(Adw.Window):
-    def __init__(self, parent, config_dir: Path, on_use, saved_reference: str | None = None):
+    def __init__(self, parent, config_dir: Path, on_use=None, saved_reference: str | None = None, *, on_saved=None):
         super().__init__(transient_for=parent, title=_('Photo to ASCII'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(1040, 760)
-        self.set_size_request(360, 360)
+        self.set_size_request(360, 470)
         self.config_dir = Path(config_dir)
         self._on_use = on_use
         self._pixbuf = None
@@ -37,86 +38,99 @@ class PhotoAsciiWindow(Adw.Window):
         self._artwork = ''
         self._refresh_id = None
 
+        self._closed = False
+        self._syncing_look = False
+        self._on_saved = on_saved
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         toolbar.add_top_bar(header)
-        open_button = Gtk.Button(label=_('Open Photo'))
-        open_button.connect('clicked', self._choose_image)
-        header.pack_start(open_button)
-        self.use_button = Gtk.Button(label=_('Use in Editor'))
-        self.use_button.set_tooltip_text(_('Replace the current editor buffer. Saving there will overwrite that existing artwork.'))
+        self.open_button = Gtk.Button(icon_name="document-open-symbolic", tooltip_text=_("Open Photo"),
+                                      visible=False)
+        self.open_button.connect("clicked", self._choose_image)
+        header.pack_start(self.open_button)
+        self.use_button = Gtk.Button(label=_("Use in Editor"), visible=False)
+        self.use_button.set_tooltip_text(_("Insert the text into the editor without saving a photo project."))
         self.use_button.set_sensitive(False)
-        self.use_button.connect('clicked', self._use_in_editor)
+        self.use_button.connect("clicked", self._use_in_editor)
         header.pack_end(self.use_button)
-
-        scroller = Gtk.ScrolledWindow(hexpand=True, vexpand=True)
-        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        main.set_margin_start(16)
-        main.set_margin_end(16)
-        main.set_margin_top(16)
-        main.set_margin_bottom(16)
-        scroller.set_child(main)
-        toolbar.set_content(scroller)
-        self.toasts = Adw.ToastOverlay()
-        self.toasts.set_child(toolbar)
+        self.toasts = Adw.ToastOverlay(child=toolbar)
         self.set_content(self.toasts)
+        self.pages = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
+        toolbar.set_content(self.pages)
+        start = Adw.StatusPage(icon_name="image-x-generic-symbolic", title=_("Open Photo"),
+                               description=_("Drop a PNG, JPEG, WebP or BMP here, up to 25 MB."))
+        choose = Gtk.Button(label=_("Choose Photo…"), halign=Gtk.Align.CENTER,
+                            css_classes=["suggested-action", "pill"])
+        choose.connect("clicked", self._choose_image)
+        start.set_child(choose)
+        self.pages.add_named(start, "empty")
+        drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
+        drop.connect("drop", self._drop_file)
+        self.add_controller(drop)
 
-        intro = Gtk.Label(label=_('Turn a photo into editable ASCII art. Adjust the essentials, then save a new artwork or continue in the editor.'),
-                          xalign=0, wrap=True)
-        intro.add_css_class('dim-label')
-        main.append(intro)
-
-        compare = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12, hexpand=True)
-        main.append(compare)
-        source_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
-                                 hexpand=True, vexpand=True)
-        source_section.append(Gtk.Label(label=_('Original photo'), xalign=0, css_classes=['heading']))
-        self.photo = Gtk.Picture()
-        self.photo.set_can_shrink(True)
-        self.photo.set_size_request(210, 230)
-        self.photo.set_content_fit(Gtk.ContentFit.CONTAIN)
-        source_section.append(self.photo)
-        self.filename = Gtk.Label(label=_('Choose a local image to start'), xalign=0, wrap=True)
-        self.filename.add_css_class('dim-label')
-        source_section.append(self.filename)
-        compare.append(source_section)
-
-        ascii_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
-                                hexpand=True, vexpand=True)
-        ascii_section.append(Gtk.Label(label=_('Live ASCII preview'), xalign=0, css_classes=['heading']))
+        compare = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12,
+                          margin_start=12, margin_end=12, margin_top=8, margin_bottom=6)
+        self.pages.add_named(compare, "workspace")
+        view = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True, vexpand=True)
+        compare.append(view)
+        bar = Gtk.Box(spacing=6)
+        mode = Gtk.Box(css_classes=["linked"])
+        self.ascii_toggle = Gtk.ToggleButton(label="ASCII", active=True)
+        self.source_toggle = Gtk.ToggleButton(label=_("Original"), group=self.ascii_toggle)
+        mode.append(self.ascii_toggle)
+        mode.append(self.source_toggle)
+        bar.append(mode)
+        self.filename = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE,
+                                  css_classes=["dim-label", "caption"])
+        bar.append(self.filename)
+        self.zoom = Gtk.ToggleButton(label="1:1", tooltip_text=_("Actual size"))
+        bar.append(self.zoom)
+        view.append(bar)
+        self.views = Gtk.Stack(hexpand=True, vexpand=True)
+        view.append(self.views)
+        self.photo = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN)
+        self.views.add_named(self.photo, "photo")
+        self.fit_preview = Gtk.DrawingArea(hexpand=True, vexpand=True)
+        self.fit_preview.set_draw_func(self._draw_preview)
+        self.fit_preview.update_property([Gtk.AccessibleProperty.LABEL], [_("Live ASCII preview")])
+        self.views.add_named(self.fit_preview, "fit")
         self.preview = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
-                                    left_margin=10, right_margin=10, top_margin=10,
-                                    bottom_margin=10)
+                                    left_margin=10, right_margin=10, top_margin=10, bottom_margin=10)
         self.preview.set_wrap_mode(Gtk.WrapMode.NONE)
-        preview_scroll = Gtk.ScrolledWindow(hexpand=True, vexpand=True)
-        preview_scroll.set_size_request(210, 260)
-        preview_scroll.set_min_content_height(230)
-        preview_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
-        preview_scroll.set_child(self.preview)
-        ascii_section.append(preview_scroll)
-        compare.append(ascii_section)
+        self.views.add_named(Gtk.ScrolledWindow(child=self.preview), "actual")
+        self.views.set_visible_child_name("fit")
+        self.source_toggle.connect("toggled", self._switch_view)
+        self.zoom.connect("toggled", self._switch_view)
+        self.status = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                                css_classes=["dim-label", "caption"], lines=3,
+                                ellipsize=Pango.EllipsizeMode.END)
+        view.append(self.status)
+        self.controls = Gtk.ScrolledWindow(vexpand=True, width_request=376,
+                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                       margin_start=4, margin_end=8, margin_top=4, margin_bottom=10)
+        self.controls.set_child(main)
+        compare.append(self.controls)
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 770sp'))
         narrow.add_setter(compare, 'orientation', Gtk.Orientation.VERTICAL)
+        narrow.add_setter(self.controls, 'width-request', -1)
+        narrow.add_setter(self.controls, 'hexpand', True)
+        narrow.add_setter(self.filename, 'visible', False)
+        narrow.add_setter(view, 'vexpand', False)
+        narrow.add_setter(self.views, 'height-request', 140)
+        narrow.add_setter(self.views, 'vexpand', False)
         self.add_breakpoint(narrow)
-
-        # Curated styles are immediately discoverable. Personal preset editing
-        # stays inside a collapsed section so beginners see only Look/Apply.
-        looks = Adw.PreferencesGroup(title=_('Start with a creative look'),
-                                     description=_('Try a style, then make it your own. Applying a look changes the preview, never a saved artwork.'))
+        looks = Adw.PreferencesGroup()
         main.append(looks)
-        self.look = Adw.ComboRow(title=_('Look'))
+        self.look = Adw.ComboRow(title=_("Look"))
         looks.add(self.look)
-        use_look_row = Adw.ActionRow(title=_('Try selected look'),
-                                     subtitle=_('Apply its photo-to-ASCII settings. You can adjust everything afterward.'))
-        self.apply_look_button = Gtk.Button(label=_('Apply Look'), valign=Gtk.Align.CENTER)
-        self.apply_look_button.connect('clicked', self._apply_selected_preset)
-        use_look_row.add_suffix(self.apply_look_button)
-        looks.add(use_look_row)
+        self.reset = Gtk.Button(icon_name="edit-undo-symbolic", tooltip_text=_("Reset conversion settings"),
+                                valign=Gtk.Align.CENTER, css_classes=["flat"])
+        self.reset.connect("clicked", self._reset_settings)
+        self.look.add_suffix(self.reset)
         self.personal_presets = Adw.ExpanderRow(title=_('My conversion presets'),
                                                subtitle=_('Save and reuse your favorite settings'))
         self.personal_presets.set_expanded(False)
-        looks.add(self.personal_presets)
         self.preset_name = Adw.EntryRow(title=_('New preset name'))
         self.personal_presets.add_row(self.preset_name)
         save_row = Adw.ActionRow(title=_('Save current settings'),
@@ -137,8 +151,7 @@ class PhotoAsciiWindow(Adw.Window):
         self.preset_name.connect('notify::text', self._preset_name_changed)
         self.look.connect('notify::selected', self._selected_preset_changed)
 
-        basic = Adw.PreferencesGroup(title=_('Adjust your artwork'),
-                                     description=_('Good defaults first. The preview updates as you adjust.'))
+        basic = Adw.PreferencesGroup()
         main.append(basic)
         self.columns = Adw.SpinRow.new_with_range(16, 120, 2)
         self.columns.set_title(_('Width (characters)'))
@@ -151,7 +164,7 @@ class PhotoAsciiWindow(Adw.Window):
         self.rows.set_value(28)
         basic.add(self.rows)
         self.fit = Adw.ComboRow(title=_('Framing'))
-        fit_model = Gtk.StringList.new([_('Fill frame (center crop)'), _('Keep full photo (pad with spaces)')])
+        fit_model = Gtk.StringList.new([_('Crop to fill'), _('Fit entire photo')])
         self.fit.set_model(fit_model)
         basic.add(self.fit)
         self.ramp = Adw.ComboRow(title=_('ASCII style'))
@@ -160,7 +173,7 @@ class PhotoAsciiWindow(Adw.Window):
         self.brightness = Adw.SpinRow.new_with_range(-100, 100, 5)
         self.brightness.set_title(_('Brightness'))
         self.brightness.set_digits(0)
-        self.brightness.set_subtitle(_('0 is the original brightness'))
+        self.brightness.set_value(0)
         basic.add(self.brightness)
         self.contrast = Adw.SpinRow.new_with_range(0, 200, 5)
         self.contrast.set_title(_('Contrast'))
@@ -201,11 +214,11 @@ class PhotoAsciiWindow(Adw.Window):
         self.posterize = Adw.ComboRow(title=_('Posterization'),
                                       subtitle=_('Limit tones for bold, graphic shapes'))
         self.posterize.set_model(Gtk.StringList.new(
-            ['Off'] + [f'{n} tones' for n in range(2, 9)]))
+            [_('Off')] + [_('{count} tones').format(count=n) for n in range(2, 9)]))
         self.advanced.add_row(self.posterize)
         self.alpha_background = Adw.ComboRow(title=_('Transparent pixels'),
                                              subtitle=_('Background for transparent PNG or WebP images'))
-        self.alpha_background.set_model(Gtk.StringList.new(['White', 'Gray', 'Black']))
+        self.alpha_background.set_model(Gtk.StringList.new([_('White'), _('Gray'), _('Black')]))
         self.alpha_background.set_sensitive(False)
         self.advanced.add_row(self.alpha_background)
         self.custom_ramp = Adw.EntryRow(title=_('Custom characters: dark to light'))
@@ -216,6 +229,7 @@ class PhotoAsciiWindow(Adw.Window):
             title=_('Character ramp guide'),
             subtitle=_('Type 2–63 different ASCII symbols, darkest first. A blank for highlights is added automatically.')))
         self.ramp.connect('notify::selected', self._ramp_selected)
+        basic.add(self.personal_presets)
         reset_row = Adw.ActionRow(title=_('Restore advanced defaults'),
                                   subtitle=_('Neutral gamma, no edge boost, blur or fine sharpening, no dithering or posterization, default symbols, white background'))
         reset_button = Gtk.Button(label=_('Reset'), valign=Gtk.Align.CENTER)
@@ -240,27 +254,63 @@ class PhotoAsciiWindow(Adw.Window):
                                (self.custom_ramp, 'notify::text')):
             widget.connect(signal, self._schedule_refresh)
 
-        export = Adw.PreferencesGroup(title=_('Keep your artwork'),
-                                      description=_('Save an editable project containing your original photo, conversion settings and a separate ASCII .txt asset.'))
-        main.append(export)
-        self.art_name = Adw.EntryRow(title=_('Artwork name'))
-        self.art_name.set_text('photo-art')
-        export.add(self.art_name)
-        self.save_new_button = Gtk.Button(label=_('Save as New Artwork'), halign=Gtk.Align.START)
-        self.save_new_button.add_css_class('suggested-action')
-        self.save_new_button.set_sensitive(False)
-        self.save_new_button.connect('clicked', self._save_new)
-        main.append(self.save_new_button)
-        note = Gtk.Label(label=_('The source photo and settings are stored with each new artwork. Reopen the artwork later to continue converting. Use in Editor changes the open text only after its own Save.'), xalign=0, wrap=True)
-        note.add_css_class('dim-label')
-        main.append(note)
-        self.status = Gtk.Label(label=_('No photo loaded'), xalign=0, wrap=True)
-        self.status.add_css_class('dim-label')
-        main.append(self.status)
+        self.footer = Gtk.Box(spacing=10, margin_top=6, margin_bottom=10,
+                              margin_start=12, margin_end=12, visible=False)
+        self.art_name = Adw.EntryRow(title=_("Artwork name"))
+        self.art_name.connect("notify::text", self._update_export)
+        names = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, hexpand=True, css_classes=["boxed-list"])
+        names.append(self.art_name)
+        self.footer.append(names)
+        self.save_new_button = Gtk.Button(label=_("Save Copy"), valign=Gtk.Align.CENTER,
+                                          css_classes=["suggested-action"], sensitive=False)
+        self.save_new_button.set_tooltip_text(_("Save a new artwork, its source photo and settings in My Artwork."))
+        self.save_new_button.connect("clicked", self._save_new)
+        self.footer.append(self.save_new_button)
+        toolbar.add_bottom_bar(self.footer)
         self._load_presets()
         self.connect('close-request', self._closing)
         if saved_reference is not None:
             self._open_saved_project(saved_reference)
+
+    def _switch_view(self, *_unused):
+        source = self.source_toggle.get_active()
+        self.zoom.set_sensitive(not source)
+        self.views.set_visible_child_name("photo" if source else "actual" if self.zoom.get_active() else "fit")
+
+    def _draw_preview(self, area, cr, width, height):
+        if not self._artwork or width <= 12 or height <= 12:
+            return
+        # Scale the complete shaped grid, not the image or individual lines.
+        layout = area.create_pango_layout(self._artwork.rstrip("\n"))
+        layout.set_font_description(Pango.FontDescription.from_string("Monospace 14"))
+        w, h = layout.get_pixel_size()
+        scale = min((width - 12) / max(w, 1), (height - 12) / max(h, 1))
+        cr.save()
+        cr.translate((width - w * scale) / 2, (height - h * scale) / 2)
+        cr.scale(scale, scale)
+        Gdk.cairo_set_source_rgba(cr, area.get_color())
+        PangoCairo.show_layout(cr, layout)
+        cr.restore()
+
+    def _update_export(self, *_unused):
+        valid = bool(self._artwork.strip())
+        self.save_new_button.set_sensitive(valid and bool(self.art_name.get_text().strip()))
+        self.use_button.set_sensitive(valid and self._on_use is not None)
+
+    def _reset_settings(self, *_unused):
+        self._apply_settings(PhotoSettings())
+
+    def _sync_look(self):
+        # Never apply the first preset as a side effect of rebuilding the list.
+        settings = self._settings()
+        index = next((i for i, item in enumerate(self._presets) if item.settings == settings),
+                     len(self._presets))
+        self._syncing_look = True
+        try:
+            self.look.set_selected(index)
+            self._selected_preset_changed()
+        finally:
+            self._syncing_look = False
 
     def _load_presets(self, select_key=None):
         try:
@@ -270,11 +320,18 @@ class PhotoAsciiWindow(Adw.Window):
             from photo_presets import BUILTIN_PRESETS
             self._presets, skipped = list(BUILTIN_PRESETS), 0
             self._show_error(_('Personal presets unavailable: {error}').format(error=error))
-        self.look.set_model(Gtk.StringList.new([_(item.name) for item in self._presets]))
-        chosen = next((i for i, item in enumerate(self._presets)
-                       if item.key == select_key), 0)
-        self.look.set_selected(chosen)
-        self._selected_preset_changed()
+        names = [_(item.name) if item.builtin else item.name for item in self._presets]
+        self._syncing_look = True
+        try:
+            self.look.set_model(Gtk.StringList.new(names + [_("Custom")]))
+            chosen = next((i for i, item in enumerate(self._presets) if item.key == select_key), None)
+            if chosen is not None:
+                self.look.set_selected(chosen)
+                self._selected_preset_changed()
+            else:
+                self._sync_look()
+        finally:
+            self._syncing_look = False
         if skipped:
             self.toasts.add_toast(Adw.Toast.new(_('Skipped {count} invalid preset file(s).').format(count=skipped)))
 
@@ -284,15 +341,17 @@ class PhotoAsciiWindow(Adw.Window):
 
     def _selected_preset_changed(self, *_unused):
         preset = self._selected_preset()
-        self.apply_look_button.set_sensitive(preset is not None)
         self.delete_preset_button.set_sensitive(preset is not None and not preset.builtin)
-        self.look.set_subtitle(_(preset.description) if preset is not None else _('Choose a creative style'))
+        self.look.set_tooltip_text(_(preset.description) if preset and preset.builtin else None)
+        if not self._syncing_look and preset is not None:
+            self._apply_selected_preset()
 
     def _preset_name_changed(self, *_unused):
         self.save_preset_button.set_sensitive(bool(self.preset_name.get_text().strip()))
 
     def _apply_settings(self, settings):
-        # Suppress intermediate renders while ten controls are updated.
+        self.ascii_toggle.set_active(True)
+        # Suppress intermediate renders while the controls are updated.
         self._loading_project = True
         try:
             self.columns.set_value(settings.columns)
@@ -319,6 +378,7 @@ class PhotoAsciiWindow(Adw.Window):
             self._refresh_id = None
         if settings.ramp == CUSTOM_RAMP_NAME:
             self.advanced.set_expanded(True)
+        self._sync_look()
         self._refresh()
 
     def _ramp_selected(self, *_unused):
@@ -334,7 +394,6 @@ class PhotoAsciiWindow(Adw.Window):
         if preset is None:
             return
         self._apply_settings(preset.settings)
-        self.toasts.add_toast(Adw.Toast.new(_('Applied {preset}. Fine-tune it below.').format(preset=_(preset.name))))
 
     def _save_custom_preset(self, *_unused):
         try:
@@ -352,12 +411,7 @@ class PhotoAsciiWindow(Adw.Window):
             return
         title = _('Remove personal preset?')
         body = _('This removes “{preset}” from your presets. Current image settings and saved artwork are unchanged.').format(preset=preset.name)
-        if hasattr(Adw, 'AlertDialog'):
-            dialog = Adw.AlertDialog.new(title, body)
-            modern = True
-        else:
-            dialog = Adw.MessageDialog.new(self, title, body)
-            modern = False
+        dialog = Adw.AlertDialog.new(title, body)
         dialog.add_response('cancel', _('Cancel'))
         dialog.add_response('remove', _('Remove'))
         dialog.set_default_response('cancel')
@@ -365,10 +419,7 @@ class PhotoAsciiWindow(Adw.Window):
         dialog.set_response_appearance('remove', Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.connect('response', lambda _dialog, response: (
             self._remove_custom_preset(preset.key) if response == 'remove' else None))
-        if modern:
-            dialog.present(self)
-        else:
-            dialog.present()
+        dialog.present(self)
 
     def _remove_custom_preset(self, key):
         try:
@@ -406,14 +457,22 @@ class PhotoAsciiWindow(Adw.Window):
         try:
             chosen = dialog.open_finish(result)
         except GLib.Error as error:
-            if error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED):
+            if (error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED) or
+                    error.matches(Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED)):
                 return
             self._show_error(_('Could not open the image: {error}').format(error=error.message))
             return
         if chosen is None or not chosen.get_path():
             self._show_error(_('Choose a local image file.'))
             return
-        path = Path(chosen.get_path())
+        self._import_photo(Path(chosen.get_path()))
+
+    def _drop_file(self, _drop, file, _x, _y):
+        return bool(file.get_path() and self._import_photo(Path(file.get_path())))
+
+    def _import_photo(self, path):
+        if self._closed:
+            return False
         try:
             self._load_source(path)
         except (OSError, ValueError, GLib.Error) as error:
@@ -421,6 +480,7 @@ class PhotoAsciiWindow(Adw.Window):
             return
         self.art_name.set_text(path.stem)
         self._refresh()
+        return True
 
     def _load_source(self, path: Path):
         """Keep the original photo bytes in memory for an editable export."""
@@ -444,12 +504,23 @@ class PhotoAsciiWindow(Adw.Window):
             raise ValueError(_('The photo changed while it was being opened. Retry the import.'))
         if pixbuf.get_n_channels() not in (3, 4):
             raise ValueError(_('Image must be RGB or RGBA.'))
+        pixbuf = pixbuf.apply_embedded_orientation()
+        if self._refresh_id is not None:
+            GLib.source_remove(self._refresh_id)
+            self._refresh_id = None
         self._source_bytes = data
         self._source_extension = extension
         self._pixbuf = pixbuf
         self.alpha_background.set_sensitive(pixbuf.get_has_alpha())
-        self.photo.set_pixbuf(pixbuf)
+        self.photo.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
         self.filename.set_text(path.name)
+        self.filename.set_tooltip_text(path.name)
+        self.pages.set_visible_child_name("workspace")
+        self.footer.set_visible(True)
+        self.open_button.set_visible(True)
+        self.use_button.set_visible(self._on_use is not None)
+        self.ascii_toggle.set_active(True)
+        self.zoom.set_active(False)
 
     def _open_saved_project(self, reference: str):
         try:
@@ -457,10 +528,12 @@ class PhotoAsciiWindow(Adw.Window):
             self._load_source(project.source_path)
             self._apply_settings(project.settings)
             self.art_name.set_text(Path(reference).stem)
+            self.filename.set_text(Path(reference).stem)
+            self.filename.set_tooltip_text(reference)
             if project.text_modified:
-                self.status.set_text(_('Photo recipe loaded. This artwork also has manual text changes, which are not applied to the photo conversion. Saving a new variant will preserve both.'))
+                self.status.set_text(_('Manual text edits stay in the original artwork. This preview uses the photo only.'))
             else:
-                self.status.set_text(_('Photo recipe reopened. Adjust the conversion, then Save as New Artwork to keep the original.'))
+                self.status.set_text(_('Save Copy creates a new version and keeps this artwork.'))
         except (OSError, ValueError, GLib.Error) as error:
             self._show_error(_('Could not reopen photo project: {error}').format(error=error))
 
@@ -492,6 +565,7 @@ class PhotoAsciiWindow(Adw.Window):
     def _schedule_refresh(self, *_unused):
         if self._loading_project or self._pixbuf is None or self._refresh_id is not None:
             return
+        self.ascii_toggle.set_active(True)
         self._refresh_id = GLib.timeout_add(80, self._refresh)
 
     def _refresh(self):
@@ -505,6 +579,7 @@ class PhotoAsciiWindow(Adw.Window):
                                      rowstride=buf.get_rowstride(), settings=self._settings())
         except (ValueError, IndexError) as error:
             self._artwork = ''
+            self.fit_preview.queue_draw()
             self.preview.get_buffer().set_text('')
             self.use_button.set_sensitive(False)
             self.save_new_button.set_sensitive(False)
@@ -513,9 +588,13 @@ class PhotoAsciiWindow(Adw.Window):
             self.status.set_text(_('Adjust your conversion settings: {error}').format(error=error))
             return GLib.SOURCE_REMOVE
         self._artwork = artwork
+        self.fit_preview.queue_draw()
         self.preview.get_buffer().set_text(artwork)
-        self.use_button.set_sensitive(True)
-        self.save_new_button.set_sensitive(True)
+        self._update_export()
+        self._sync_look()
+        if not artwork.strip():
+            self.status.set_text(_("The result is blank. Lower the brightness or invert the image."))
+            return GLib.SOURCE_REMOVE
         self.status.set_text(_('{columns} columns × {rows} lines · preview updated').format(
             columns=int(self.columns.get_value()), rows=int(self.rows.get_value())))
         return GLib.SOURCE_REMOVE
@@ -530,12 +609,12 @@ class PhotoAsciiWindow(Adw.Window):
 
     def _use_in_editor(self, *_unused):
         self._ensure_latest_preview()
-        if self._artwork:
+        if self._artwork.strip() and self._on_use is not None:
             self._on_use(self._artwork, self)
 
     def _save_new(self, *_unused):
         self._ensure_latest_preview()
-        if not self._artwork or self._source_bytes is None:
+        if self._closed or not self._artwork.strip() or not self.art_name.get_text().strip() or self._source_bytes is None:
             return
         try:
             reference = save_photo_project(self.config_dir, self.art_name.get_text(),
@@ -544,14 +623,19 @@ class PhotoAsciiWindow(Adw.Window):
         except (OSError, ValueError) as error:
             self._show_error(_('Could not save artwork: {error}').format(error=error))
             return
-        self.status.set_text(_('Saved {reference} with its editable photo project. Select it in the artwork picker to use or reopen it.').format(reference=reference))
-        self.toasts.add_toast(Adw.Toast.new(_('Saved as {reference}').format(reference=reference)))
+        if self._on_saved is not None:
+            self._on_saved(reference)
+            self.close()
+            return
+        self.status.set_text(_("Saved as {reference}").format(reference=reference))
+        self.toasts.add_toast(Adw.Toast.new(_("Saved as {reference}").format(reference=reference)))
 
     def _show_error(self, message):
         self.status.set_text(message)
         self.toasts.add_toast(Adw.Toast.new(message))
 
     def _closing(self, *_unused):
+        self._closed = True
         if self._refresh_id is not None:
             GLib.source_remove(self._refresh_id)
             self._refresh_id = None
