@@ -150,7 +150,7 @@ class PhotoAsciiWindow(Adw.Window):
         self.rows.set_value(28)
         basic.add(self.rows)
         self.fit = Adw.ComboRow(title=_('Framing'))
-        fit_model = Gtk.StringList.new(['Fill frame (center crop)', 'Keep full photo (pad with spaces)'])
+        fit_model = Gtk.StringList.new([_('Fill frame (center crop)'), _('Keep full photo (pad with spaces)')])
         self.fit.set_model(fit_model)
         basic.add(self.fit)
         self.ramp = Adw.ComboRow(title=_('ASCII style'))
@@ -268,14 +268,14 @@ class PhotoAsciiWindow(Adw.Window):
             # A bad personal library must not disable the built-in looks.
             from photo_presets import BUILTIN_PRESETS
             self._presets, skipped = list(BUILTIN_PRESETS), 0
-            self._show_error(f'Personal presets unavailable: {error}')
+            self._show_error(_('Personal presets unavailable: {error}').format(error=error))
         self.look.set_model(Gtk.StringList.new([item.name for item in self._presets]))
         chosen = next((i for i, item in enumerate(self._presets)
                        if item.key == select_key), 0)
         self.look.set_selected(chosen)
         self._selected_preset_changed()
         if skipped:
-            self.toasts.add_toast(Adw.Toast.new(f'Skipped {skipped} invalid preset file(s).'))
+            self.toasts.add_toast(Adw.Toast.new(_('Skipped {count} invalid preset file(s).').format(count=skipped)))
 
     def _selected_preset(self):
         position = self.look.get_selected()
@@ -285,7 +285,7 @@ class PhotoAsciiWindow(Adw.Window):
         preset = self._selected_preset()
         self.apply_look_button.set_sensitive(preset is not None)
         self.delete_preset_button.set_sensitive(preset is not None and not preset.builtin)
-        self.look.set_subtitle(preset.description if preset is not None else 'Choose a creative style')
+        self.look.set_subtitle(preset.description if preset is not None else _('Choose a creative style'))
 
     def _preset_name_changed(self, *_unused):
         self.save_preset_button.set_sensitive(bool(self.preset_name.get_text().strip()))
@@ -333,32 +333,32 @@ class PhotoAsciiWindow(Adw.Window):
         if preset is None:
             return
         self._apply_settings(preset.settings)
-        self.toasts.add_toast(Adw.Toast.new(f'Applied {preset.name}. Fine-tune it below.'))
+        self.toasts.add_toast(Adw.Toast.new(_('Applied {preset}. Fine-tune it below.').format(preset=preset.name)))
 
     def _save_custom_preset(self, *_unused):
         try:
             saved = save_preset(self.config_dir, self.preset_name.get_text(), self._settings())
         except (OSError, ValueError) as error:
-            self._show_error(f'Could not save preset: {error}')
+            self._show_error(_('Could not save preset: {error}').format(error=error))
             return
         self._load_presets(select_key=saved.key)
         self.preset_name.set_text('')
-        self.toasts.add_toast(Adw.Toast.new(f'Saved personal preset: {saved.name}'))
+        self.toasts.add_toast(Adw.Toast.new(_('Saved personal preset: {preset}').format(preset=saved.name)))
 
     def _confirm_delete_preset(self, *_unused):
         preset = self._selected_preset()
         if preset is None or preset.builtin:
             return
+        title = _('Remove personal preset?')
+        body = _('This removes “{preset}” from your presets. Current image settings and saved artwork are unchanged.').format(preset=preset.name)
         if hasattr(Adw, 'AlertDialog'):
-            dialog = Adw.AlertDialog.new('Remove personal preset?',
-                                          f'This removes “{preset.name}” from your presets. Current image settings and saved artwork are unchanged.')
+            dialog = Adw.AlertDialog.new(title, body)
             modern = True
         else:
-            dialog = Adw.MessageDialog.new(self, 'Remove personal preset?',
-                                             f'This removes “{preset.name}” from your presets. Current image settings and saved artwork are unchanged.')
+            dialog = Adw.MessageDialog.new(self, title, body)
             modern = False
-        dialog.add_response('cancel', 'Cancel')
-        dialog.add_response('remove', 'Remove')
+        dialog.add_response('cancel', _('Cancel'))
+        dialog.add_response('remove', _('Remove'))
         dialog.set_default_response('cancel')
         dialog.set_close_response('cancel')
         dialog.set_response_appearance('remove', Adw.ResponseAppearance.DESTRUCTIVE)
@@ -373,10 +373,10 @@ class PhotoAsciiWindow(Adw.Window):
         try:
             delete_preset(self.config_dir, key)
         except (OSError, ValueError) as error:
-            self._show_error(f'Could not remove preset: {error}')
+            self._show_error(_('Could not remove preset: {error}').format(error=error))
             return
         self._load_presets()
-        self.toasts.add_toast(Adw.Toast.new('Personal preset removed. Current artwork is unchanged.'))
+        self.toasts.add_toast(Adw.Toast.new(_('Personal preset removed. Current artwork is unchanged.')))
 
     def _reset_advanced(self, *_unused):
         # Every changed control schedules the same coalesced preview update.
@@ -393,7 +393,7 @@ class PhotoAsciiWindow(Adw.Window):
         dialog = Gtk.FileDialog()
         dialog.set_title(_('Open Photo'))
         file_filter = Gtk.FileFilter()
-        file_filter.set_name('Images (PNG, JPEG, WebP, BMP)')
+        file_filter.set_name(_('Images (PNG, JPEG, WebP, BMP)'))
         for kind in ('image/png', 'image/jpeg', 'image/webp', 'image/bmp'):
             file_filter.add_mime_type(kind)
         model = Gio.ListStore.new(Gtk.FileFilter)
@@ -407,16 +407,16 @@ class PhotoAsciiWindow(Adw.Window):
         except GLib.Error as error:
             if error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED):
                 return
-            self._show_error(f'Could not open the image: {error.message}')
+            self._show_error(_('Could not open the image: {error}').format(error=error.message))
             return
         if chosen is None or not chosen.get_path():
-            self._show_error('Choose a local image file.')
+            self._show_error(_('Choose a local image file.'))
             return
         path = Path(chosen.get_path())
         try:
             self._load_source(path)
         except (OSError, ValueError, GLib.Error) as error:
-            self._show_error(f'Could not open the image: {error}')
+            self._show_error(_('Could not open the image: {error}').format(error=error))
             return
         self.art_name.set_text(path.stem)
         self._refresh()
@@ -461,7 +461,7 @@ class PhotoAsciiWindow(Adw.Window):
             else:
                 self.status.set_text(_('Photo recipe reopened. Adjust the conversion, then Save as New Artwork to keep the original.'))
         except (OSError, ValueError, GLib.Error) as error:
-            self._show_error(f'Could not reopen photo project: {error}')
+            self._show_error(_('Could not reopen photo project: {error}').format(error=error))
 
     def _settings(self):
         # An incomplete custom string must not block a standard ramp after
@@ -509,13 +509,14 @@ class PhotoAsciiWindow(Adw.Window):
             self.save_new_button.set_sensitive(False)
             # An unfinished character ramp is a normal editing state, not a
             # reason to flood the screen with an error toast on every keypress.
-            self.status.set_text(f'Adjust your conversion settings: {error}')
+            self.status.set_text(_('Adjust your conversion settings: {error}').format(error=error))
             return GLib.SOURCE_REMOVE
         self._artwork = artwork
         self.preview.get_buffer().set_text(artwork)
         self.use_button.set_sensitive(True)
         self.save_new_button.set_sensitive(True)
-        self.status.set_text(f'{int(self.columns.get_value())} columns × {int(self.rows.get_value())} lines · preview updated')
+        self.status.set_text(_('{columns} columns × {rows} lines · preview updated').format(
+            columns=int(self.columns.get_value()), rows=int(self.rows.get_value())))
         return GLib.SOURCE_REMOVE
 
     def _ensure_latest_preview(self):
@@ -540,10 +541,10 @@ class PhotoAsciiWindow(Adw.Window):
                                            self._artwork, self._source_bytes,
                                            self._source_extension, self._settings())
         except (OSError, ValueError) as error:
-            self._show_error(f'Could not save artwork: {error}')
+            self._show_error(_('Could not save artwork: {error}').format(error=error))
             return
-        self.status.set_text(f'Saved {reference} with its editable photo project. Select it in the artwork picker to use or reopen it.')
-        self.toasts.add_toast(Adw.Toast.new(f'Saved as {reference}'))
+        self.status.set_text(_('Saved {reference} with its editable photo project. Select it in the artwork picker to use or reopen it.').format(reference=reference))
+        self.toasts.add_toast(Adw.Toast.new(_('Saved as {reference}').format(reference=reference)))
 
     def _show_error(self, message):
         self.status.set_text(message)

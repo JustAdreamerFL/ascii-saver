@@ -12,7 +12,7 @@ from palette_engine import palette_color_for_round
 from preferences_model import validate_form
 from edit_state import EditBaseline
 from monitor_config import merge_monitor_settings
-from i18n import LANGUAGE_CHOICES
+from i18n import LANGUAGE_CHOICES, _
 
 class PreferenceStateMixin:
     def _connect_dirty_signals(self):
@@ -136,7 +136,7 @@ class PreferenceStateMixin:
     def _discard_changes(self, _button=None):
         self._load_preferences()
         self._mark_saved()
-        self._set_notice("Unsaved changes discarded.")
+        self._set_notice(_("Unsaved changes discarded."))
 
     def _load_preferences(self) -> None:
         self._loading_preferences = True
@@ -216,8 +216,8 @@ class PreferenceStateMixin:
                 self._loading_preferences = False
         elif latest != prior:
             self._set_notice(
-                "Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
-                "are still here; saving Preferences would overwrite those playlist changes.",
+                _("Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
+                  "are still here; saving Preferences would overwrite those playlist changes."),
                 error=True)
         # The stored configuration is authoritative even when there is a
         # conflict. Keep any unsaved raw edits in the form for manual review.
@@ -298,10 +298,10 @@ class PreferenceStateMixin:
         try:
             ctl.update_config_values(updates)
         except (OSError, SystemExit) as error:
-            self._set_notice(f"Could not save preferences: {error}", error=True)
+            self._set_notice(_("Could not save preferences: {error}").format(error=error), error=True)
             return
         self._mark_saved()
-        self._set_notice("Saved.")
+        self._set_notice(_("Saved."))
         # The status and playback controls live in this same window. Refresh
         # them immediately rather than waiting for the two-second poll.
         self._refresh_status()

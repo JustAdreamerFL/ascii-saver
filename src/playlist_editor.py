@@ -18,7 +18,7 @@ from adwaita_ui import make_group
 from edit_state import EditBaseline
 from playlist_gallery_model import visible_effects, selection_caption
 from effect_metadata import effect_caption
-from i18n import _
+from i18n import _, N_
 
 class PlaylistEditor(Adw.BreakpointBin):
     """Ordered-playlist editor embedded as a page of the main window."""
@@ -62,14 +62,14 @@ class PlaylistEditor(Adw.BreakpointBin):
         left.append(ls)
         buttons = Gtk.Box(spacing=6)
         for icon, callback, tip in [
-            ('list-add-symbolic', self.add, 'Add playlist'),
-            ('list-remove-symbolic', self.remove, 'Remove playlist'),
-            ('go-up-symbolic', lambda _: self.move(-1), 'Move playlist up'),
-            ('go-down-symbolic', lambda _: self.move(1), 'Move playlist down'),
+            ('list-add-symbolic', self.add, N_('Add playlist')),
+            ('list-remove-symbolic', self.remove, N_('Remove playlist')),
+            ('go-up-symbolic', lambda _: self.move(-1), N_('Move playlist up')),
+            ('go-down-symbolic', lambda _: self.move(1), N_('Move playlist down')),
         ]:
             button = Gtk.Button.new_from_icon_name(icon)
-            button.set_tooltip_text(tip)
-            button.update_property([Gtk.AccessibleProperty.LABEL], [tip])
+            button.set_tooltip_text(_(tip))
+            button.update_property([Gtk.AccessibleProperty.LABEL], [_(tip)])
             button.set_hexpand(True)
             button.connect('clicked', callback)
             buttons.append(button)
@@ -172,10 +172,10 @@ class PlaylistEditor(Adw.BreakpointBin):
         self.duration_pref = Gtk.DropDown.new_from_strings([_('Any duration'), _('Short'), _('Medium'), _('Long')])
         self.stage_size = Gtk.SpinButton.new_with_range(1, 12, 1)
         self.stage_size.set_value(4)
-        for title, widget in (('Energy pattern', self.pattern),
-                              ('Preferred duration', self.duration_pref),
-                              ('Effects per stage', self.stage_size)):
-            row = Adw.ActionRow(title=title)
+        for title, widget in ((N_('Energy pattern'), self.pattern),
+                              (N_('Preferred duration'), self.duration_pref),
+                              (N_('Effects per stage'), self.stage_size)):
+            row = Adw.ActionRow(title=_(title))
             widget.set_valign(Gtk.Align.CENTER)
             row.add_suffix(widget)
             generator.add_row(row)
@@ -326,7 +326,7 @@ class PlaylistEditor(Adw.BreakpointBin):
         self.populate()
         self._mark_playlist_dirty()
         self.status.set_text(_("Changes discarded."))
-        self.toast_overlay.add_toast(Adw.Toast.new("Playlist changes discarded."))
+        self.toast_overlay.add_toast(Adw.Toast.new(_("Playlist changes discarded.")))
 
     def generate_playlists(self, _button):
         pattern=list(PATTERNS)[self.pattern.get_selected()]
@@ -430,7 +430,8 @@ class PlaylistEditor(Adw.BreakpointBin):
             check=Gtk.CheckButton(label=effect)
             check.set_active(effect in p['effects'])
             check.set_hexpand(True)
-            check.set_tooltip_text(f"Suggested duration: {category['duration']}; intensity: {category['intensity']}. Not measured.")
+            check.set_tooltip_text(_("Suggested duration: {duration}; intensity: {intensity}. Not measured.").format(
+                duration=category['duration'], intensity=category['intensity']))
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8)
             tile.add_css_class('playlist-effect-card')
             if check.get_active():
@@ -442,7 +443,7 @@ class PlaylistEditor(Adw.BreakpointBin):
             toggle_thumbnail = Gtk.Button()
             toggle_thumbnail.add_css_class('flat')
             toggle_thumbnail.add_css_class('playlist-thumbnail-action')
-            toggle_thumbnail.set_tooltip_text(f'Toggle {effect} in this playlist')
+            toggle_thumbnail.set_tooltip_text(_('Toggle {effect} in this playlist').format(effect=effect))
             toggle_thumbnail.set_hexpand(True)
             if path.is_file():
                 preview = AnimatedPreview(
@@ -458,8 +459,8 @@ class PlaylistEditor(Adw.BreakpointBin):
             controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
             controls.append(check)
             play = Gtk.Button.new_from_icon_name('media-playback-start-symbolic')
-            play.set_tooltip_text(f'Play {effect} with your own artwork in a separate preview window')
-            play.update_property([Gtk.AccessibleProperty.LABEL], [f'Play {effect}'])
+            play.set_tooltip_text(_('Play {effect} with your own artwork in a separate preview window').format(effect=effect))
+            play.update_property([Gtk.AccessibleProperty.LABEL], [_('Play {effect}').format(effect=effect)])
             play.connect('clicked', self._play_effect, effect)
             controls.append(play)
             tile.append(controls)
@@ -499,7 +500,7 @@ class PlaylistEditor(Adw.BreakpointBin):
         self._mark_playlist_dirty()
 
     def add(self,*_):
-        self.items.append(dict(name='New playlist',enabled=True,order='sequential',effects=['beams']))
+        self.items.append(dict(name=_('New playlist'),enabled=True,order='sequential',effects=['beams']))
         self.current=len(self.items)-1;self.populate()
         self._mark_playlist_dirty()
 
@@ -525,13 +526,13 @@ class PlaylistEditor(Adw.BreakpointBin):
             self.populate()
             self._mark_playlist_dirty()
             self.status.set_text(_('Saved. The next screensaver launch uses these playlists.'))
-            self.toast_overlay.add_toast(Adw.Toast.new('Playlists saved.'))
+            self.toast_overlay.add_toast(Adw.Toast.new(_('Playlists saved.')))
             # Keep the raw JSON buffer on the Animations page in sync without
             # discarding unsaved preference edits elsewhere.
             if self.host is not None:
                 self.host._reload_external_playlists()
         except (ValueError,OSError,SystemExit) as e:
-            self.status.set_text(f'Cannot save: {e}')
+            self.status.set_text(_('Cannot save: {error}').format(error=e))
 
 if __name__ == '__main__':
     # Preserve the direct script entry point, but route it to the already

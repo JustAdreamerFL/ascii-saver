@@ -13,7 +13,7 @@ from preferences_defaults import default_for, install_numeric_reset
 from helpers import load_config, DEFAULT_CONFIG
 from palette_editor_model import MAX_COLORS, add_color, remove_color, reset_colors
 import ctl
-from i18n import _, language_labels
+from i18n import _, N_, language_labels
 
 class PreferenceControlsMixin:
     def _make_common_widgets(self):
@@ -22,12 +22,12 @@ class PreferenceControlsMixin:
         # spacing, column widths and adaptive margins.
         section_groups = {}
         for name, title, description in (
-            ("general", "Activation", None),
-            ("appearance", "Artwork and colors", None),
-            ("displays", "Monitor layout", None),
-            ("animations", "Animation playback", None),
+            ("general", N_("Activation"), None),
+            ("appearance", N_("Artwork and colors"), None),
+            ("displays", N_("Monitor layout"), None),
+            ("animations", N_("Animation playback"), None),
         ):
-            group = make_lockable_group(title, description)
+            group = make_lockable_group(_(title), _(description) if description else None)
             self._page_boxes[name].append(group)
             section_groups[name] = group
         self.enabled = Adw.SwitchRow()
@@ -49,10 +49,10 @@ class PreferenceControlsMixin:
         self.delay.set_numeric(True)
         self.font = Gtk.FontDialogButton.new(Gtk.FontDialog())
         self.font.set_hexpand(False)
-        self.font.update_property([Gtk.AccessibleProperty.LABEL], ["Screensaver font"])
+        self.font.update_property([Gtk.AccessibleProperty.LABEL], [_("Screensaver font")])
         self.background = Gtk.ColorDialogButton.new(Gtk.ColorDialog())
         self.background.set_tooltip_text(_("Background color of the terminal; affects all monitors unless independently configured"))
-        self.background.update_property([Gtk.AccessibleProperty.LABEL], ["Background color"])
+        self.background.update_property([Gtk.AccessibleProperty.LABEL], [_("Background color")])
         self.frame_rate = Gtk.SpinButton.new_with_range(1, 240, 1)
         self.frame_rate.set_numeric(True)
         self.effect_hold = Gtk.SpinButton.new_with_range(0, 120, 0.5)
@@ -107,7 +107,7 @@ class PreferenceControlsMixin:
         self.palette_reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         self.palette_reset.set_tooltip_text(_("Restore default palette"))
         self.palette_reset.update_property(
-            [Gtk.AccessibleProperty.LABEL], ["Restore default palette"])
+            [Gtk.AccessibleProperty.LABEL], [_("Restore default palette")])
         self.palette_reset.connect("clicked", lambda *_: self._replace_shared_palette(reset_colors()))
         for button in (self.palette_add, self.palette_remove, self.palette_reset):
             palette_actions.append(button)
@@ -149,7 +149,7 @@ class PreferenceControlsMixin:
         reset.add_css_class("flat")
         reset.set_tooltip_text(_("Restore the artwork shipped with ASCII Saver"))
         reset.update_property(
-            [Gtk.AccessibleProperty.LABEL], ["Restore the shipped artwork"])
+            [Gtk.AccessibleProperty.LABEL], [_("Restore the shipped artwork")])
         reset.connect("clicked", self._reset_default_artwork)
         for item in (self.artwork_name, choose, library, edit, reset):
             controls.insert(item, -1)
@@ -164,10 +164,11 @@ class PreferenceControlsMixin:
     def _color_button(self, color, position, scope):
         rgba = Gdk.RGBA()
         if not rgba.parse(color):
-            raise ValueError(f"Invalid palette color: {color}")
+            raise ValueError(_("Invalid palette color: {color}").format(color=color))
         button = Gtk.ColorDialogButton.new(Gtk.ColorDialog())
-        button.set_tooltip_text(f"{scope} color {position}")
-        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{scope} color {position}"])
+        description = _("{scope} color {position}").format(scope=_(scope), position=position)
+        button.set_tooltip_text(description)
+        button.update_property([Gtk.AccessibleProperty.LABEL], [description])
         button.set_rgba(rgba)
         # Reset must react immediately to a manually changed swatch, not only
         # to Add/Remove. This callback runs even for the initial widgets.
@@ -264,15 +265,15 @@ class PreferenceControlsMixin:
                                 detail: str) -> str:
         if configured and running:
             if "systemd" in detail:
-                return "Active via the systemd user service."
-            return "Active; starts automatically at login."
+                return _("Active via the systemd user service.")
+            return _("Active; starts automatically at login.")
         if configured and watcher_configured:
-            return "Enabled for the next login; not running now."
+            return _("Enabled for the next login; not running now.")
         if configured:
-            return "Automatic activation is on, but the idle watcher is not running."
+            return _("Automatic activation is on, but the idle watcher is not running.")
         if running:
-            return "Idle watcher running; automatic activation is off."
-        return "Disabled; the screensaver will not start automatically."
+            return _("Idle watcher running; automatic activation is off.")
+        return _("Disabled; the screensaver will not start automatically.")
 
     def _refresh_activation_control(self) -> None:
         config = load_config(ctl.config_file)
@@ -298,7 +299,7 @@ class PreferenceControlsMixin:
         except OSError:
             conflicts = []
         if conflicts:
-            row.set_subtitle("Conflict: " + "; ".join(conflicts)[:180])
+            row.set_subtitle(_("Conflict: {details}").format(details="; ".join(conflicts))[:180])
         else:
             row.set_subtitle(_("No conflicting installation detected; this build is authoritative."))
 
@@ -312,13 +313,13 @@ class PreferenceControlsMixin:
             try:
                 ok, message = ctl.set_activation_enabled(desired)
             except (OSError, SystemExit) as error:
-                ok, message = False, f"Could not save automatic activation: {error}"
+                ok, message = False, _("Could not save automatic activation: {error}").format(error=error)
             self._refresh_activation_control()
             if not ok:
                 self.toast_overlay.add_toast(Adw.Toast.new(message[:180]))
             else:
                 self.toast_overlay.add_toast(Adw.Toast.new(
-                    "Automatic activation enabled" if desired else "Automatic activation disabled"
+                    _("Automatic activation enabled") if desired else _("Automatic activation disabled")
                 ))
         finally:
             row.set_sensitive(True)
@@ -385,13 +386,13 @@ class PreferenceControlsMixin:
         reset_color_button = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         reset_color_button.set_tooltip_text(_("Use shared palette colors"))
         reset_color_button.update_property(
-            [Gtk.AccessibleProperty.LABEL], ["Use shared palette colors"])
+            [Gtk.AccessibleProperty.LABEL], [_("Use shared palette colors")])
         reset_color_button.connect("clicked", lambda *_: self._replace_monitor_palette(
             connector, [self._rgba_hex(b) for b in self.palette_entries]))
         for button in (add_color_button, remove_color_button, reset_color_button):
             palette_actions.append(button)
         palette_layout.append(palette_actions)
-        palette_row = adaptive_action_row(self.monitor_colors_group, f"{label} · Palette", palette_layout)
+        palette_row = adaptive_action_row(self.monitor_colors_group, _("{display} · Palette").format(display=label), palette_layout)
         self.monitor_palette_flows[connector] = swatches
         self.monitor_palette_buttons[connector] = []
         self.monitor_palette_actions[connector] = (add_color_button, remove_color_button, reset_color_button)
@@ -400,7 +401,7 @@ class PreferenceControlsMixin:
 
         artwork = Gtk.Entry()
         artwork.set_text(config.get("monitor_artwork", {}).get(connector, ""))
-        artwork.update_property([Gtk.AccessibleProperty.LABEL], [f"{label} artwork file"])
+        artwork.update_property([Gtk.AccessibleProperty.LABEL], [_("{display} artwork file").format(display=label)])
         artwork_label = Gtk.Label(xalign=1, ellipsize=Pango.EllipsizeMode.MIDDLE)
         artwork_label.set_max_width_chars(17)
         self.monitor_artwork_entries[connector] = artwork
@@ -414,12 +415,12 @@ class PreferenceControlsMixin:
         reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         reset.add_css_class("flat")
         reset.set_tooltip_text(_("Use default artwork"))
-        reset.update_property([Gtk.AccessibleProperty.LABEL], ["Use default artwork"])
+        reset.update_property([Gtk.AccessibleProperty.LABEL], [_("Use default artwork")])
         reset.connect("clicked", lambda _button, e=artwork: e.set_text(""))
 
         def selection_changed(entry, *_args, lbl=artwork_label, btn=reset):
             selected = entry.get_text()
-            lbl.set_text(Path(selected).name if selected else "Default")
+            lbl.set_text(Path(selected).name if selected else _("Default"))
             btn.set_opacity(1 if selected else 0)
             btn.set_sensitive(bool(selected))
             btn.set_focusable(bool(selected))
@@ -434,7 +435,7 @@ class PreferenceControlsMixin:
         picker_box.set_row_spacing(4)
         for item in (artwork_label, editor, picker, reset):
             picker_box.insert(item, -1)
-        artwork_row = adaptive_action_row(self.monitor_artwork_group, f"{label} · Artwork", picker_box,
+        artwork_row = adaptive_action_row(self.monitor_artwork_group, _("{display} · Artwork").format(display=label), picker_box,
                                  _("Text files in ~/.config/ascii-saver/artworks/"))
         self._monitor_rows[connector] = (rate_row, palette_row, artwork_row)
 
@@ -455,8 +456,9 @@ class PreferenceControlsMixin:
         if model:
             for index in range(model.get_n_items()):
                 monitor = model.get_item(index)
-                connector = monitor.get_connector() or monitor.get_model() or f"Display {index + 1}"
-                targets[connector] = f"Display {index + 1}: {monitor.get_model() or 'Monitor'}"
+                connector = monitor.get_connector() or monitor.get_model() or _("Display {number}").format(number=index + 1)
+                targets[connector] = _("Display {number}: {model}").format(
+                    number=index + 1, model=monitor.get_model() or _("Monitor"))
 
         new = set(targets) - set(self._monitor_rows)
         old = self._monitor_connected - set(targets)
@@ -482,8 +484,8 @@ class PreferenceControlsMixin:
                 self.monitor_labels[connector] = label
                 fps_row, palette_row, artwork_row = self._monitor_rows[connector]
                 fps_row.set_title(label)
-                palette_row.set_title(f"{label} · Palette")
-                artwork_row.set_title(f"{label} · Artwork")
+                palette_row.set_title(_("{display} · Palette").format(display=label))
+                artwork_row.set_title(_("{display} · Artwork").format(display=label))
             self._monitor_connected = set(targets)
         finally:
             self._loading_preferences = was_loading
@@ -501,7 +503,7 @@ class PreferenceControlsMixin:
         base = ctl.config_dir.resolve()
         target = (base / relative).resolve()
         if not target.is_relative_to(base) or not target.is_file():
-            self._set_notice("Artwork file not found.", error=True)
+            self._set_notice(_("Artwork file not found."), error=True)
             return
         if not hasattr(self, "_artwork_editors"):
             self._artwork_editors = {}
@@ -517,7 +519,7 @@ class PreferenceControlsMixin:
         try:
             editor = ArtworkEditor(self, target, on_finished=finished, config_dir=ctl.config_dir)
         except (OSError, UnicodeError) as error:
-            self._set_notice(f"Cannot open artwork: {error}", error=True)
+            self._set_notice(_("Cannot open artwork: {error}").format(error=error), error=True)
             return
         self._artwork_editors[connector] = editor
         editor.present()
@@ -532,7 +534,7 @@ class PreferenceControlsMixin:
         dialog.set_title(_("Choose ASCII artwork"))
         dialog.set_initial_folder(Gio.File.new_for_path(str(library)))
         file_filter = Gtk.FileFilter()
-        file_filter.set_name("Text artwork (*.txt)")
+        file_filter.set_name(_("Text artwork (*.txt)"))
         file_filter.add_pattern("*.txt")
         filters = Gio.ListStore.new(Gtk.FileFilter)
         filters.append(file_filter)
@@ -549,7 +551,7 @@ class PreferenceControlsMixin:
             except GLib.Error as error:
                 # Closing the file dialog without choosing is not an error.
                 if "dismiss" not in str(error).lower() and "cancel" not in str(error).lower():
-                    self._set_notice(f"Cannot select artwork: {error}", error=True)
+                    self._set_notice(_("Cannot select artwork: {error}").format(error=error), error=True)
             except (OSError, ValueError) as error:
-                self._set_notice(f"Cannot import artwork: {error}", error=True)
+                self._set_notice(_("Cannot import artwork: {error}").format(error=error), error=True)
         dialog.open(self, None, selected)

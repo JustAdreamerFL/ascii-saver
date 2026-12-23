@@ -6,6 +6,7 @@ preference back to its factory default is itself an unsaved edit until saved.
 from __future__ import annotations
 
 from helpers import DEFAULT_CONFIG
+from i18n import _
 
 
 NUMERIC_DEFAULTS = {
@@ -34,8 +35,8 @@ def install_numeric_reset(row, control, default, Gtk):
     """Add a reset action on the right, visible only when not at the default."""
     reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
     reset.add_css_class("flat")
-    reset.set_tooltip_text(f"Restore default: {default:g}")
-    reset.update_property([Gtk.AccessibleProperty.LABEL], [f"Reset to {default:g}"])
+    reset.set_tooltip_text(_("Restore default: {value}").format(value=f"{default:g}"))
+    reset.update_property([Gtk.AccessibleProperty.LABEL], [_("Reset to {value}").format(value=f"{default:g}")])
 
     # Reserve space even at factory value. Hiding the widget would resize the
     # whole Adw.ActionRow, causing its slider and label to jump horizontally.

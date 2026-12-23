@@ -29,7 +29,7 @@ class UpdatesUiMixin:
         group = make_group(_("Updates"))
         self.updates_group = group
         self.updates_expander = Adw.ExpanderRow(
-            title=f"Version {BUILD_VERSION}", subtitle=_("Not checked yet")
+            title=_("Version {version}").format(version=BUILD_VERSION), subtitle=_("Not checked yet")
         )
         self.update_auto_row = Adw.SwitchRow(
             title=_("Check for updates automatically"),
@@ -74,7 +74,7 @@ class UpdatesUiMixin:
                 try:
                     UpdateSettings.load().set_auto(row.get_active())
                 except OSError as error:
-                    self._notice(f"Could not save update preference: {error}", error=True)
+                    self._notice(_("Could not save update preference: {error}").format(error=error), error=True)
 
             self.update_auto_row.connect("notify::active", auto_changed)
             return
@@ -85,18 +85,18 @@ class UpdatesUiMixin:
     @staticmethod
     def _unsupported_update_text(reason: str | None) -> str:
         if reason == updater.FLATPAK:
-            return "Updates are managed by Flatpak. Use your software center or flatpak update."
+            return _("Updates are managed by Flatpak. Use your software center or flatpak update.")
         if reason == updater.PACKAGE_MANAGER:
-            return (
+            return _(
                 "This copy was installed by your package manager. "
                 "Update it there, or run install-online.sh."
             )
         if reason == updater.DEVELOPMENT:
-            return (
+            return _(
                 "Development builds do not update themselves. "
                 "Update the source and rebuild with install-dev.sh."
             )
-        return (
+        return _(
             "This build is not a user-local installation, so it cannot update itself. "
             "Install with install-online.sh to enable updates."
         )
@@ -124,7 +124,7 @@ class UpdatesUiMixin:
                 report = updater.check_now()
             except Exception as error:
                 report = updater.Report(
-                    FAILED, BUILD_VERSION, message=f"update check failed: {error}"
+                    FAILED, BUILD_VERSION, message=_("update check failed: {error}").format(error=error)
                 )
 
             def finished() -> bool:
@@ -134,7 +134,7 @@ class UpdatesUiMixin:
                 self.update_spinner.set_visible(False)
                 self.update_button.set_sensitive(True)
                 self.install_button.set_sensitive(True)
-                self.updates_expander.set_title(f"Version {report.current}")
+                self.updates_expander.set_title(_("Version {version}").format(version=report.current))
                 self._render_updates()
                 return GLib.SOURCE_REMOVE
 
@@ -146,7 +146,7 @@ class UpdatesUiMixin:
         found = getattr(self, "_updates_availability", None)
         if found is None or not found.ready:
             return
-        self.updates_expander.set_title(f"Version {updater.current_version(found.root)}")
+        self.updates_expander.set_title(_("Version {version}").format(version=updater.current_version(found.root)))
         settings = UpdateSettings.load()
         pending = updater.pending_version()
         # One action per row. While an update waits, the check button gives
@@ -154,7 +154,7 @@ class UpdatesUiMixin:
         self.update_button.set_visible(pending is None)
         self.install_button.set_visible(pending is not None)
         if pending is not None:
-            self.updates_expander.set_subtitle(f"Version {pending} is available")
+            self.updates_expander.set_subtitle(_("Version {version} is available").format(version=pending))
             self.update_row.set_title(_("Install update"))
             self.update_row.set_subtitle("")
             self.updates_expander.set_expanded(True)
@@ -162,16 +162,16 @@ class UpdatesUiMixin:
         self.update_row.set_title(_("Check for updates"))
         self.update_row.set_subtitle("")
         if settings.last_result == UP_TO_DATE:
-            state = "Current version"
+            state = _("Current version")
         elif settings.last_result == AVAILABLE:
             if settings.offered_version:
-                state = f"Version {settings.offered_version} is available"
+                state = _("Version {version} is available").format(version=settings.offered_version)
             else:
-                state = "An update is available"
+                state = _("An update is available")
         elif settings.last_result == FAILED:
-            state = settings.message or "The last check failed"
+            state = settings.message or _("The last check failed")
         else:
-            state = "Not checked yet"
+            state = _("Not checked yet")
         self.updates_expander.set_subtitle(state)
 
     def _install_update(self) -> None:
@@ -179,14 +179,14 @@ class UpdatesUiMixin:
             return
         if getattr(self, "_pending_changes", False):
             self._notice(
-                "Save or discard your Preferences changes before installing the update.",
+                _("Save or discard your Preferences changes before installing the update."),
                 error=True,
             )
             return
         try:
             updater.request_install_and_restart()
         except OSError as error:
-            self._notice(f"Could not start the update: {error}", error=True)
+            self._notice(_("Could not start the update: {error}").format(error=error), error=True)
             return
         # The running process cannot replace its own files. The detached
         # helper waits for this process to exit, applies the staged update

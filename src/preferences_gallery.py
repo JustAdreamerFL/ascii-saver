@@ -39,7 +39,7 @@ class GalleryControllerMixin:
             ctl.update_config_values({"exclude_effects": list(snapshot[0]),
                                       "effect_preview_mode": snapshot[1]})
         except (OSError, ValueError, SystemExit) as error:
-            self.library_toast_overlay.add_toast(Adw.Toast.new(f"Could not save library: {error}"))
+            self.library_toast_overlay.add_toast(Adw.Toast.new(_("Could not save library: {error}").format(error=error)))
             return
         self._library_baseline.commit(snapshot)
         # Preference snapshot layout: preview mode at 4, effect switches at 7.
@@ -47,7 +47,7 @@ class GalleryControllerMixin:
             self._saved_snapshot, self._preference_snapshot(), (4, 7))
         self._mark_dirty()  # Preserve dirty state of unrelated settings.
         self._mark_library_dirty()
-        self.library_toast_overlay.add_toast(Adw.Toast.new("Library changes saved."))
+        self.library_toast_overlay.add_toast(Adw.Toast.new(_("Library changes saved.")))
 
     def _discard_library_changes(self, _button=None):
         excluded, mode = self._library_baseline.restore()
@@ -60,7 +60,7 @@ class GalleryControllerMixin:
             self._loading_preferences = False
         self._mark_dirty()
         self._mark_library_dirty()
-        self.library_toast_overlay.add_toast(Adw.Toast.new("Library changes discarded."))
+        self.library_toast_overlay.add_toast(Adw.Toast.new(_("Library changes discarded.")))
 
 
 
@@ -129,7 +129,8 @@ class GalleryControllerMixin:
         if hasattr(self, "gallery_stack"):
             self.gallery_stack.set_visible_child_name("gallery" if matching else "empty")
         self.library_count.set_text(
-            f"Showing {len(matching)} of {len(EFFECTS)} effects. Filters do not change saved selections."
+            _("Showing {shown} of {total} effects. Filters do not change saved selections.").format(
+                shown=len(matching), total=len(EFFECTS))
         )
         if hasattr(self, "gallery_scroll"):
             self._queue_gallery_sync()
@@ -244,9 +245,9 @@ class GalleryControllerMixin:
             config = self._preview_palette_config()
             artwork = self._preview_artwork_path(self)
             if not binary.is_file() or not os.access(binary, os.X_OK):
-                raise FileNotFoundError(f"Missing Rust ttfx: {binary}")
+                raise FileNotFoundError(_("Missing Rust ttfx: {path}").format(path=binary))
             if not artwork.is_file():
-                raise FileNotFoundError(f"Missing artwork: {artwork}")
+                raise FileNotFoundError(_("Missing artwork: {path}").format(path=artwork))
             terminal.set_hexpand(False)
             terminal.set_vexpand(False)
             terminal.set_halign(Gtk.Align.CENTER)
@@ -264,7 +265,7 @@ class GalleryControllerMixin:
             self._effect_preview_host = host
             self.preview_area.set_child(host)
             self._effect_preview_terminal = terminal
-            self.preview_title.set_text(f"Previewing {effect} with your artwork")
+            self.preview_title.set_text(_("Previewing {effect} with your artwork").format(effect=effect))
             self.live_preview_revealer.set_reveal_child(True)
             cancellable = Gio.Cancellable()
             self._effect_preview_cancellable = cancellable
@@ -276,7 +277,7 @@ class GalleryControllerMixin:
                     # The PTY has exited; keep its last painted frame visible
                     # without displaying the insertion caret.
                     terminal.feed(b"\x1b[?25l")
-                    self.preview_title.set_text(f"Finished: {effect}. Choose another effect to preview.")
+                    self.preview_title.set_text(_("Finished: {effect}. Choose another effect to preview.").format(effect=effect))
 
             def spawned(_terminal, pid, error, _data):
                 if generation != self._effect_preview_generation:
@@ -291,7 +292,7 @@ class GalleryControllerMixin:
                             pass
                     return
                 if error is not None:
-                    self.preview_title.set_text(f"Could not launch {effect}: {error.message}")
+                    self.preview_title.set_text(_("Could not launch {effect}: {error}").format(effect=effect, error=error.message))
                 elif pid and pid > 0:
                     self._effect_preview_pid = pid
 
@@ -315,6 +316,6 @@ class GalleryControllerMixin:
             )
         except Exception as error:
             self._stop_effect_preview()
-            self.preview_title.set_text(f"Preview failed for {effect}: {error}")
+            self.preview_title.set_text(_("Preview failed for {effect}: {error}").format(effect=effect, error=error))
             self.live_preview_revealer.set_reveal_child(True)
 

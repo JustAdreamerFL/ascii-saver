@@ -28,7 +28,7 @@ class PreviewGuiContract(unittest.TestCase):
         self.assertIn('gallery_shell.append(self.gallery_stack)', source)
         self.assertIn('self.gallery_stack.add_named(gallery_scroll, "gallery")', source)
         self.assertIn('self.live_preview_revealer.set_reveal_child(True)', source)
-        self.assertIn('self.preview_title.set_text(f"Preview failed for {effect}: {error}")', source)
+        self.assertIn('self.preview_title.set_text("Preview failed for {effect}: {error}".format(effect=effect, error=error))', source)
 
     def test_library_and_playlist_are_adjacent_in_sticky_toolbar(self):
         source = all_ui_source()

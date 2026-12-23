@@ -172,9 +172,9 @@ class EffectPreviewWindow(Adw.Window):
             artwork = Path(artwork_path) if artwork_path is not None else resolve_preview_artwork(
                 config, ctl.config_dir, ctl.config_dir / 'logo.txt')
             if not (binary.is_file() and os.access(binary, os.X_OK)):
-                raise FileNotFoundError(f'Rust renderer unavailable: {binary}')
+                raise FileNotFoundError(_('Rust renderer unavailable: {path}').format(path=binary))
             if not artwork.is_file():
-                raise FileNotFoundError(f'Artwork unavailable: {artwork}')
+                raise FileNotFoundError(_('Artwork unavailable: {path}').format(path=artwork))
             terminal.set_hexpand(True)
             terminal.set_vexpand(True)
             terminal.set_font(Pango.FontDescription.from_string(font_name))
@@ -205,7 +205,7 @@ class EffectPreviewWindow(Adw.Window):
                             pass
                     return
                 if error is not None:
-                    self.title_label.set_text(f'Preview launch failed: {error.message}')
+                    self.title_label.set_text(_('Preview launch failed: {error}').format(error=error.message))
                 else:
                     self._pid = pid
 
@@ -213,7 +213,7 @@ class EffectPreviewWindow(Adw.Window):
                 if generation == self._generation:
                     self._pid = None
                     terminal.feed(b"\x1b[?25l")
-                    self.title_label.set_text(f'{effect} · Finished')
+                    self.title_label.set_text(_('{effect} · Finished').format(effect=effect))
 
             terminal.connect('child-exited', exited)
             terminal.spawn_async(
@@ -228,5 +228,5 @@ class EffectPreviewWindow(Adw.Window):
             )
         except (OSError, ValueError, GLib.Error) as exc:
             self._stop()
-            self.title_label.set_text(f'Could not preview {effect}: {exc}')
+            self.title_label.set_text(_('Could not preview {effect}: {error}').format(effect=effect, error=exc))
             self.present()

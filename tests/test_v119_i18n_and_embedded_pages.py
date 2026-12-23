@@ -124,8 +124,9 @@ class CatalogTests(unittest.TestCase):
     def test_preferences_expose_the_language_choice(self):
         controls = read_source('preferences_controls.py')
         self.assertIn('Gtk.DropDown.new_from_strings(language_labels())', controls)
-        pages = read_source('preferences_pages.py')
-        self.assertIn('"Interface language"', pages)
+        # The selector lives on the Home page, not in a playback settings tab.
+        self.assertIn('"Interface language"', read_source('main_view.py'))
+        self.assertNotIn('"Interface language"', read_source('preferences_pages.py'))
 
 
 class LanguagePersistenceTests(unittest.TestCase):

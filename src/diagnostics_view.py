@@ -11,7 +11,7 @@ from window_shortcuts import install_close_shortcuts
 import ctl
 from component_versions import collect_versions
 from diagnostics_model import diagnostic_report, diagnostic_summary
-from i18n import _
+from i18n import _, N_
 
 
 class DiagnosticsWindow(Adw.Window):
@@ -40,7 +40,7 @@ class DiagnosticsWindow(Adw.Window):
         self.refresh_button = Gtk.Button(icon_name="view-refresh-symbolic",
                                          tooltip_text=_("Refresh component status"))
         self.refresh_button.update_property(
-            [Gtk.AccessibleProperty.LABEL], ["Refresh component status"])
+            [Gtk.AccessibleProperty.LABEL], [_("Refresh component status")])
         self.refresh_button.connect("clicked", self._refresh_components)
         header.pack_end(self.refresh_button)
         toolbar.add_top_bar(header)
@@ -80,20 +80,20 @@ class DiagnosticsWindow(Adw.Window):
             description=_("Versions and whether the running watcher matches the installed build."))
         self._version_rows = {}
         for key, title, subtitle in (
-            ("ui", "Application", "Running graphical interface"),
-            ("channel", "Build channel", "Development source build or release package"),
-            ("installed", "Installed release", "Files currently installed on disk"),
-            ("ui_status", "GUI status", "Whether the running interface matches the installed release"),
-            ("renderer", "Animation engine", "Bundled Rust ttfx renderer"),
-            ("watcher", "Idle watcher", "Native background service"),
-            ("backend", "Desktop integration", "Detected watcher backend"),
-            ("running", "Watcher status", "Checks the actual running executable, not just the PID file"),
+            ("ui", N_("Application"), N_("Running graphical interface")),
+            ("channel", N_("Build channel"), N_("Development source build or release package")),
+            ("installed", N_("Installed release"), N_("Files currently installed on disk")),
+            ("ui_status", N_("GUI status"), N_("Whether the running interface matches the installed release")),
+            ("renderer", N_("Animation engine"), N_("Bundled Rust ttfx renderer")),
+            ("watcher", N_("Idle watcher"), N_("Native background service")),
+            ("backend", N_("Desktop integration"), N_("Detected watcher backend")),
+            ("running", N_("Watcher status"), N_("Checks the actual running executable, not just the PID file")),
         ):
-            self._version_rows[key] = self._component_row(components, title, subtitle)
+            self._version_rows[key] = self._component_row(components, _(title), _(subtitle))
         self.body.append(components)
         environment = Adw.PreferencesGroup(title=_("Environment"))
         self._version_rows["session"] = self._component_row(
-            environment, "Desktop session", "Active session reported by the system")
+            environment, _("Desktop session"), _("Active session reported by the system"))
         self.body.append(environment)
 
     def _refresh_components(self, *_args):
@@ -209,7 +209,7 @@ class DiagnosticsWindow(Adw.Window):
             try:
                 ok, message = ctl.resolve_watcher_conflicts()
             except (OSError, subprocess.SubprocessError) as error:
-                ok, message = False, f"Could not resolve installation conflict: {error}"
+                ok, message = False, _("Could not resolve installation conflict: {error}").format(error=error)
             GLib.idle_add(self._repair_finished, ok, message)
 
         threading.Thread(target=worker, daemon=True).start()
@@ -217,6 +217,7 @@ class DiagnosticsWindow(Adw.Window):
     def _repair_finished(self, ok, message):
         if self._closed:
             return GLib.SOURCE_REMOVE
-        self.summary.set_text(("Resolved: " if ok else "Repair failed: ") + message)
+        self.summary.set_text(_("Resolved: {message}").format(message=message) if ok
+                              else _("Repair failed: {message}").format(message=message))
         GLib.timeout_add(1500, lambda: (self._run(), GLib.SOURCE_REMOVE)[1])
         return GLib.SOURCE_REMOVE

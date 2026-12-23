@@ -17,7 +17,7 @@ from artwork_catalog import (ArtworkMetadata, LocalArtwork, filter_artworks, lis
                              save_metadata, _orient, _safe_preview)
 from artwork_history import read_history
 from artwork_library import save_generated_artwork
-from i18n import _
+from i18n import _, N_
 
 
 class ArtworkLibraryWindow(Adw.Window):
@@ -149,12 +149,12 @@ class ArtworkLibraryWindow(Adw.Window):
                 lines = text.splitlines()
                 cols = max((len(line.expandtabs(4)) for line in lines), default=0)
                 self._assets.insert(0, LocalArtwork(
-                    'logo.txt', 'Default artwork', _safe_preview(text), cols,
-                    len(lines), _orient(cols, len(lines)), 'Text artwork', ()))
+                    'logo.txt', N_('Default artwork'), _safe_preview(text), cols,
+                    len(lines), _orient(cols, len(lines)), N_('Text artwork'), ()))
         except (OSError, ValueError) as error:
             self._assets, skipped = [], 0
             self._recent_references = []
-            self.toasts.add_toast(Adw.Toast.new(f'Could not read artwork library: {error}'))
+            self.toasts.add_toast(Adw.Toast.new(_('Could not read artwork library: {error}').format(error=error)))
         self._skipped = skipped
         if select_reference is not None:
             self._selected_reference = select_reference
@@ -180,11 +180,16 @@ class ArtworkLibraryWindow(Adw.Window):
             contents.set_margin_end(12)
             contents.set_margin_top(9)
             contents.set_margin_bottom(9)
-            title = Gtk.Label(label=item.title, xalign=0, ellipsize=Pango.EllipsizeMode.END)
+            title = Gtk.Label(label=_(item.title), xalign=0, ellipsize=Pango.EllipsizeMode.END)
             title.add_css_class('heading')
-            detail = Gtk.Label(label=f'{item.kind} · {item.orientation} · {item.columns}×{item.rows}'
-                               + (f' · {", ".join(item.tags)}' if item.tags else '')
-                               + (f' · {item.author}' if item.author else ''),
+            detail_text = _('{kind} · {orientation} · {columns}×{rows}').format(
+                kind=_(item.kind), orientation=_(item.orientation),
+                columns=item.columns, rows=item.rows)
+            if item.tags:
+                detail_text += _(' · {tags}').format(tags=', '.join(item.tags))
+            if item.author:
+                detail_text += _(' · {author}').format(author=item.author)
+            detail = Gtk.Label(label=detail_text,
                                xalign=0, ellipsize=Pango.EllipsizeMode.END)
             detail.add_css_class('dim-label')
             contents.append(title)
@@ -201,11 +206,12 @@ class ArtworkLibraryWindow(Adw.Window):
             # GTK may request selection synchronously while inserting rows.
             self._rows[row] = item
             self.listbox.append(row)
-        message = f'{len(matches)} of {len(self._assets)} saved artworks'
+        message = _('{shown} of {total} saved artworks').format(
+            shown=len(matches), total=len(self._assets))
         if self._skipped:
-            message += f' · {self._skipped} unreadable or unsafe files skipped'
+            message += _(' · {count} unreadable or unsafe files skipped').format(count=self._skipped)
         if not matches:
-            message += '. No matches. Clear search or change filters.'
+            message += _('. No matches. Clear search or change filters.')
         self.results.set_text(message)
         selected = next((row for row, asset in self._rows.items()
                          if asset.reference == wanted_reference), None)
@@ -232,13 +238,20 @@ class ArtworkLibraryWindow(Adw.Window):
             self.meta.set_text(_('Choose an artwork to see its preview.'))
             self.preview.get_buffer().set_text('')
             return
-        self.meta.set_text(f'{asset.reference}\n{asset.kind} · {asset.orientation} '
-                           f'· {asset.columns} columns × {asset.rows} lines'
-                           + (f'\nTags: {", ".join(asset.tags)}' if asset.tags else '\nNo tags yet')
-                           + (f'\nAuthor: {asset.author}' if asset.author else '')
-                           + (f'\nDescription: {asset.description}' if asset.description else '')
-                           + (f'\nLicense: {asset.license}' if asset.license else '')
-                           + (f'\nSource: {asset.source_url}' if asset.source_url else ''))
+        meta_lines = [asset.reference,
+                      _('{kind} · {orientation} · {columns} columns × {rows} lines').format(
+                          kind=_(asset.kind), orientation=_(asset.orientation),
+                          columns=asset.columns, rows=asset.rows),
+                      _('Tags: {tags}').format(tags=', '.join(asset.tags)) if asset.tags else _('No tags yet')]
+        if asset.author:
+            meta_lines.append(_('Author: {author}').format(author=asset.author))
+        if asset.description:
+            meta_lines.append(_('Description: {description}').format(description=asset.description))
+        if asset.license:
+            meta_lines.append(_('License: {license}').format(license=asset.license))
+        if asset.source_url:
+            meta_lines.append(_('Source: {url}').format(url=asset.source_url))
+        self.meta.set_text('\n'.join(meta_lines))
         self.preview.get_buffer().set_text(asset.preview)
 
     def _open_artwork(self, *_unused):
@@ -259,7 +272,7 @@ class ArtworkLibraryWindow(Adw.Window):
             window = ArtworkEditor(parent, path, config_dir=self.config_dir,
                                    on_finished=lambda _message: self._editor_closed(ref))
         except (OSError, ValueError, UnicodeError) as error:
-            self.toasts.add_toast(Adw.Toast.new(f'Could not open artwork: {error}'))
+            self.toasts.add_toast(Adw.Toast.new(_('Could not open artwork: {error}').format(error=error)))
             self._refresh()
             return
         self._opened_editors[ref] = window
@@ -297,13 +310,13 @@ class ArtworkLibraryWindow(Adw.Window):
         content.set_margin_bottom(16)
         fields = {}
         for name, label, value in (
-            ('tags', 'Tags (comma separated)', ', '.join(selected.tags)),
-            ('author', 'Creator (leave blank if unknown)', selected.author),
-            ('description', 'Description', selected.description),
-            ('license', 'License (only if confirmed)', selected.license),
-            ('source_url', 'Source HTTPS link', selected.source_url),
+            ('tags', N_('Tags (comma separated)'), ', '.join(selected.tags)),
+            ('author', N_('Creator (leave blank if unknown)'), selected.author),
+            ('description', N_('Description'), selected.description),
+            ('license', N_('License (only if confirmed)'), selected.license),
+            ('source_url', N_('Source HTTPS link'), selected.source_url),
         ):
-            content.append(Gtk.Label(label=label, xalign=0, wrap=True))
+            content.append(Gtk.Label(label=_(label), xalign=0, wrap=True))
             entry = Gtk.Entry()
             entry.set_text(value)
             entry.set_hexpand(True)
@@ -326,11 +339,11 @@ class ArtworkLibraryWindow(Adw.Window):
                     tags, fields['author'].get_text(), fields['description'].get_text(),
                     fields['license'].get_text(), fields['source_url'].get_text()))
             except (ValueError, OSError) as error:
-                feedback.set_text(f'Could not save artwork details: {error}')
+                feedback.set_text(_('Could not save artwork details: {error}').format(error=error))
                 return
             dialog.close()
             self._refresh(select_reference=selected.reference)
-            self.toasts.add_toast(Adw.Toast.new('Artwork details saved.'))
+            self.toasts.add_toast(Adw.Toast.new(_('Artwork details saved.')))
 
         save.connect('clicked', commit)
         dialog.present()
@@ -372,8 +385,8 @@ class ArtworkLibraryWindow(Adw.Window):
         try:
             reference = save_generated_artwork(self.config_dir, template.title, template.artwork)
         except (ValueError, OSError) as error:
-            self.toasts.add_toast(Adw.Toast.new(f'Could not save template: {error}'))
+            self.toasts.add_toast(Adw.Toast.new(_('Could not save template: {error}').format(error=error)))
             return
         picker.close()
         self._refresh(select_reference=reference)
-        self.toasts.add_toast(Adw.Toast.new('Template saved as a new artwork.'))
+        self.toasts.add_toast(Adw.Toast.new(_('Template saved as a new artwork.')))

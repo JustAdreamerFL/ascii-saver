@@ -3,14 +3,14 @@
 # This file is distributed under the same license as the ASCII Saver package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#: src/preferences_pages.py:46 src/preferences_pages.py:48
-#: src/preferences_pages.py:49 src/preferences_pages.py:51
+#: src/preferences_pages.py:45 src/preferences_pages.py:46
+#: src/preferences_pages.py:47 src/preferences_pages.py:49
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:05+0100\n"
+"POT-Creation-Date: 2026-12-23 18:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,6 +18,15 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: src/adwaita_ui.py:72
+#, python-brace-format
+msgid "Lock {control} to prevent accidental changes"
+msgstr ""
+
+#: src/adwaita_ui.py:73
+msgid "Lock this control to prevent accidental changes"
+msgstr ""
 
 #: src/app_menu.py:20 src/app_menu.py:36
 msgid "Preferences"
@@ -67,7 +76,7 @@ msgstr ""
 msgid "Getting started"
 msgstr ""
 
-#: src/app_menu.py:149
+#: src/app_menu.py:149 src/main_view.py:54
 msgid "Start Now"
 msgstr ""
 
@@ -79,6 +88,7 @@ msgstr ""
 
 #: src/app_menu.py:150 src/artwork_library_view.py:112
 #: src/artwork_online_view.py:114 src/artwork_templates_view.py:89
+#: src/main_view.py:56 src/main_view.py:93
 msgid "Preview"
 msgstr ""
 
@@ -112,7 +122,7 @@ msgid ""
 "preview an individual effect."
 msgstr ""
 
-#: src/app_menu.py:155 src/preferences_pages.py:201 src/preferences_shell.py:22
+#: src/app_menu.py:155 src/preferences_pages.py:199 src/preferences_shell.py:22
 msgid "Playlist Editor"
 msgstr ""
 
@@ -499,7 +509,7 @@ msgstr ""
 msgid "Use Template"
 msgstr ""
 
-#: src/artwork_editor.py:626
+#: src/artwork_editor.py:626 src/photo_ascii_view.py:544
 #, python-brace-format
 msgid "Could not save artwork: {error}"
 msgstr ""
@@ -590,7 +600,7 @@ msgstr ""
 msgid "All sources"
 msgstr ""
 
-#: src/artwork_library_view.py:81
+#: src/artwork_library_view.py:81 src/artwork_library_view.py:153
 msgid "Text artwork"
 msgstr ""
 
@@ -630,24 +640,140 @@ msgstr ""
 msgid "Show every saved artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:232
+#: src/artwork_library_view.py:152 src/preferences_controls.py:159
+msgid "Default artwork"
+msgstr ""
+
+#: src/artwork_library_view.py:157
+#, python-brace-format
+msgid "Could not read artwork library: {error}"
+msgstr ""
+
+#: src/artwork_library_view.py:185
+#, python-brace-format
+msgid "{kind} · {orientation} · {columns}×{rows}"
+msgstr ""
+
+#: src/artwork_library_view.py:189 src/artwork_online_view.py:239
+#, python-brace-format
+msgid " · {tags}"
+msgstr ""
+
+#: src/artwork_library_view.py:191
+#, python-brace-format
+msgid " · {author}"
+msgstr ""
+
+#: src/artwork_library_view.py:209
+#, python-brace-format
+msgid "{shown} of {total} saved artworks"
+msgstr ""
+
+#: src/artwork_library_view.py:212
+#, python-brace-format
+msgid " · {count} unreadable or unsafe files skipped"
+msgstr ""
+
+#: src/artwork_library_view.py:214
+msgid ". No matches. Clear search or change filters."
+msgstr ""
+
+#: src/artwork_library_view.py:238
 msgid "Choose an artwork to see its preview."
 msgstr ""
 
-#: src/artwork_library_view.py:282
+#: src/artwork_library_view.py:242
+#, python-brace-format
+msgid "{kind} · {orientation} · {columns} columns × {rows} lines"
+msgstr ""
+
+#: src/artwork_library_view.py:245
+#, python-brace-format
+msgid "Tags: {tags}"
+msgstr ""
+
+#: src/artwork_library_view.py:245
+msgid "No tags yet"
+msgstr ""
+
+#: src/artwork_library_view.py:247
+#, python-brace-format
+msgid "Author: {author}"
+msgstr ""
+
+#: src/artwork_library_view.py:249
+#, python-brace-format
+msgid "Description: {description}"
+msgstr ""
+
+#: src/artwork_library_view.py:251
+#, python-brace-format
+msgid "License: {license}"
+msgstr ""
+
+#: src/artwork_library_view.py:253
+#, python-brace-format
+msgid "Source: {url}"
+msgstr ""
+
+#: src/artwork_library_view.py:275
+#, python-brace-format
+msgid "Could not open artwork: {error}"
+msgstr ""
+
+#: src/artwork_library_view.py:295
 msgid "Artwork Details"
 msgstr ""
 
-#: src/artwork_library_view.py:286
+#: src/artwork_library_view.py:299 src/artwork_online_view.py:301
+#: src/photo_ascii_view.py:360
 msgid "Cancel"
 msgstr ""
 
-#: src/artwork_library_view.py:289
+#: src/artwork_library_view.py:302
 msgid "Save Details"
 msgstr ""
 
-#: src/artwork_library_view.py:362
+#: src/artwork_library_view.py:313
+msgid "Tags (comma separated)"
+msgstr ""
+
+#: src/artwork_library_view.py:314
+msgid "Creator (leave blank if unknown)"
+msgstr ""
+
+#: src/artwork_library_view.py:315
+msgid "Description"
+msgstr ""
+
+#: src/artwork_library_view.py:316
+msgid "License (only if confirmed)"
+msgstr ""
+
+#: src/artwork_library_view.py:317
+msgid "Source HTTPS link"
+msgstr ""
+
+#: src/artwork_library_view.py:342
+#, python-brace-format
+msgid "Could not save artwork details: {error}"
+msgstr ""
+
+#: src/artwork_library_view.py:346
+msgid "Artwork details saved."
+msgstr ""
+
+#: src/artwork_library_view.py:375
 msgid "Save a Copy"
+msgstr ""
+
+#: src/artwork_library_view.py:388
+#, python-brace-format
+msgid "Could not save template: {error}"
+msgstr ""
+
+#: src/artwork_library_view.py:392
+msgid "Template saved as a new artwork."
 msgstr ""
 
 #: src/artwork_online.py:66
@@ -702,11 +828,15 @@ msgstr ""
 msgid "Refresh Online"
 msgstr ""
 
+#: src/artwork_online_view.py:49
+msgid "Provider & License"
+msgstr ""
+
 #: src/artwork_online_view.py:50
 msgid "Open ascii-bin on GitHub to read its terms and provenance notice"
 msgstr ""
 
-#: src/artwork_online_view.py:52
+#: src/artwork_online_view.py:52 src/artwork_online_view.py:302
 msgid "Import a Copy"
 msgstr ""
 
@@ -752,8 +882,75 @@ msgstr ""
 msgid "Loading from ascii-bin…"
 msgstr ""
 
-#: src/artwork_online_view.py:279
+#: src/artwork_online_view.py:169
+#, python-brace-format
+msgid "Refresh failed: {error}. Showing last loaded collection."
+msgstr ""
+
+#: src/artwork_online_view.py:170
+#, python-brace-format
+msgid "Could not load online artwork: {error}"
+msgstr ""
+
+#: src/artwork_online_view.py:236
+#, python-brace-format
+msgid "{columns}×{rows} · {orientation}"
+msgstr ""
+
+#: src/artwork_online_view.py:254
+msgid "No online items loaded."
+msgstr ""
+
+#: src/artwork_online_view.py:257
+#, python-brace-format
+msgid "0 matches from {count} artworks · {message} · Clear filters or refresh."
+msgstr ""
+
+#: src/artwork_online_view.py:260
+#, python-brace-format
+msgid "Showing {shown} of {matches} matches ({total} total) · {message}"
+msgstr ""
+
+#: src/artwork_online_view.py:283
 msgid "Choose an artwork to preview its content and source."
+msgstr ""
+
+#: src/artwork_online_view.py:286
+#, python-brace-format
+msgid ""
+"{title}\n"
+"{description}\n"
+"Tags: {tags}\n"
+"Author: unknown · {license}\n"
+"Source: {source}"
+msgstr ""
+
+#: src/artwork_online_view.py:288
+msgid "No description provided"
+msgstr ""
+
+#: src/artwork_online_view.py:289
+msgid "None"
+msgstr ""
+
+#: src/artwork_online_view.py:297
+msgid "Import this community artwork?"
+msgstr ""
+
+#: src/artwork_online_view.py:298
+msgid ""
+"The repository claims CC0, but individual creators and reuse rights are not "
+"verified. Import saves a separate local copy with its source and license "
+"warning. Please review rights before distributing it."
+msgstr ""
+
+#: src/artwork_online_view.py:311
+#, python-brace-format
+msgid "Import failed: {error}"
+msgstr ""
+
+#: src/artwork_online_view.py:314
+msgid "Saved as a new artwork, with source details."
 msgstr ""
 
 #: src/artwork_retouch.py:16
@@ -828,7 +1025,7 @@ msgstr ""
 msgid "Run checks"
 msgstr ""
 
-#: src/diagnostics_view.py:41
+#: src/diagnostics_view.py:41 src/diagnostics_view.py:43
 msgid "Refresh component status"
 msgstr ""
 
@@ -840,8 +1037,80 @@ msgstr ""
 msgid "Versions and whether the running watcher matches the installed build."
 msgstr ""
 
+#: src/diagnostics_view.py:83
+msgid "Application"
+msgstr ""
+
+#: src/diagnostics_view.py:83
+msgid "Running graphical interface"
+msgstr ""
+
+#: src/diagnostics_view.py:84
+msgid "Build channel"
+msgstr ""
+
+#: src/diagnostics_view.py:84
+msgid "Development source build or release package"
+msgstr ""
+
+#: src/diagnostics_view.py:85
+msgid "Installed release"
+msgstr ""
+
+#: src/diagnostics_view.py:85
+msgid "Files currently installed on disk"
+msgstr ""
+
+#: src/diagnostics_view.py:86
+msgid "GUI status"
+msgstr ""
+
+#: src/diagnostics_view.py:86
+msgid "Whether the running interface matches the installed release"
+msgstr ""
+
+#: src/diagnostics_view.py:87
+msgid "Animation engine"
+msgstr ""
+
+#: src/diagnostics_view.py:87
+msgid "Bundled Rust ttfx renderer"
+msgstr ""
+
+#: src/diagnostics_view.py:88 src/main_view.py:41
+msgid "Idle watcher"
+msgstr ""
+
+#: src/diagnostics_view.py:88
+msgid "Native background service"
+msgstr ""
+
+#: src/diagnostics_view.py:89
+msgid "Desktop integration"
+msgstr ""
+
+#: src/diagnostics_view.py:89
+msgid "Detected watcher backend"
+msgstr ""
+
+#: src/diagnostics_view.py:90
+msgid "Watcher status"
+msgstr ""
+
+#: src/diagnostics_view.py:90
+msgid "Checks the actual running executable, not just the PID file"
+msgstr ""
+
 #: src/diagnostics_view.py:94
 msgid "Environment"
+msgstr ""
+
+#: src/diagnostics_view.py:96
+msgid "Desktop session"
+msgstr ""
+
+#: src/diagnostics_view.py:96
+msgid "Active session reported by the system"
 msgstr ""
 
 #: src/diagnostics_view.py:123
@@ -878,12 +1147,27 @@ msgstr ""
 msgid "Conflicting idle watcher"
 msgstr ""
 
-#: src/diagnostics_view.py:196 src/preferences_pages.py:190
+#: src/diagnostics_view.py:196 src/preferences_pages.py:188
 msgid "Resolve"
 msgstr ""
 
 #: src/diagnostics_view.py:206
 msgid "Resolving installation conflict…"
+msgstr ""
+
+#: src/diagnostics_view.py:212 src/preferences_actions.py:215
+#, python-brace-format
+msgid "Could not resolve installation conflict: {error}"
+msgstr ""
+
+#: src/diagnostics_view.py:220
+#, python-brace-format
+msgid "Resolved: {message}"
+msgstr ""
+
+#: src/diagnostics_view.py:221
+#, python-brace-format
+msgid "Repair failed: {message}"
 msgstr ""
 
 #: src/edit_state.py:28
@@ -914,6 +1198,31 @@ msgstr ""
 msgid "Run the same effect again"
 msgstr ""
 
+#: src/effect_preview_window.py:175
+#, python-brace-format
+msgid "Rust renderer unavailable: {path}"
+msgstr ""
+
+#: src/effect_preview_window.py:177
+#, python-brace-format
+msgid "Artwork unavailable: {path}"
+msgstr ""
+
+#: src/effect_preview_window.py:208
+#, python-brace-format
+msgid "Preview launch failed: {error}"
+msgstr ""
+
+#: src/effect_preview_window.py:216
+#, python-brace-format
+msgid "{effect} · Finished"
+msgstr ""
+
+#: src/effect_preview_window.py:231
+#, python-brace-format
+msgid "Could not preview {effect}: {error}"
+msgstr ""
+
 #: src/effect_rotation.py:15
 msgid "No enabled effects"
 msgstr ""
@@ -942,44 +1251,77 @@ msgstr ""
 msgid "Slovenčina"
 msgstr ""
 
-#: src/main_view.py:34
+#: src/main_view.py:35
 msgid "Screensaver status"
 msgstr ""
 
-#: src/main_view.py:38
+#: src/main_view.py:39
 msgid "Renderer"
 msgstr ""
 
-#: src/main_view.py:39
+#: src/main_view.py:40
 msgid "The currently running full-screen animation or preview"
 msgstr ""
 
-#: src/main_view.py:40
-msgid "Idle watcher"
-msgstr ""
-
-#: src/main_view.py:41
+#: src/main_view.py:42
 msgid "Automatic activation service"
 msgstr ""
 
-#: src/main_view.py:45 src/preferences_pages.py:22
+#: src/main_view.py:46 src/preferences_pages.py:22
 msgid "Automatic activation"
 msgstr ""
 
-#: src/main_view.py:45
+#: src/main_view.py:46
 msgid "Configure"
 msgstr ""
 
-#: src/main_view.py:47
+#: src/main_view.py:48
 msgid "Starts on idle when enabled; independent of the manual controls below"
 msgstr ""
 
-#: src/main_view.py:50 src/preferences_shell.py:17
+#: src/main_view.py:51 src/preferences_shell.py:17
 msgid "Playback"
 msgstr ""
 
-#: src/main_view.py:51
+#: src/main_view.py:52
 msgid "Manual controls; automatic activation is configured in Playback."
+msgstr ""
+
+#: src/main_view.py:54
+msgid "Start on displays"
+msgstr ""
+
+#: src/main_view.py:55
+msgid "Launch the fullscreen screensaver"
+msgstr ""
+
+#: src/main_view.py:56
+msgid "Try the effect sequence"
+msgstr ""
+
+#: src/main_view.py:57
+msgid "Opens a resizable preview; click again to close it"
+msgstr ""
+
+#: src/main_view.py:70
+msgid "Interface"
+msgstr ""
+
+#: src/main_view.py:71
+msgid "Interface language"
+msgstr ""
+
+#: src/main_view.py:72
+msgid "Applies after restarting ASCII Saver."
+msgstr ""
+
+#: src/main_view.py:82
+#, python-brace-format
+msgid "{displays}. Launch the fullscreen screensaver."
+msgstr ""
+
+#: src/main_view.py:93
+msgid "Close Preview"
 msgstr ""
 
 #: src/measured_playlists.py:20
@@ -1012,8 +1354,56 @@ msgstr ""
 msgid "Complete an animation to record its duration for each display."
 msgstr ""
 
-#: src/measurements_ui.py:48 src/performance_ui.py:80
+#: src/measurements_ui.py:48 src/performance_ui.py:79
 msgid "Display"
+msgstr ""
+
+#: src/measurements_ui.py:49 src/performance_ui.py:81 src/performance_ui.py:159
+msgid "All displays"
+msgstr ""
+
+#: src/measurements_ui.py:59
+#, python-brace-format
+msgid ""
+"{effects} measured effects · {runs} completed runs · durations exclude the "
+"final artwork hold; short/medium/long is relative to this display"
+msgstr ""
+
+#: src/measurements_ui.py:65
+#, python-brace-format
+msgid ""
+"{runs} run(s) · min {minimum:.2f} s · max {maximum:.2f} s · {relative} "
+"duration"
+msgstr ""
+
+#: src/measurements_ui.py:69
+msgid " · preliminary"
+msgstr ""
+
+#: src/measurements_ui.py:72
+#, python-brace-format
+msgid "Median {seconds:.2f} s"
+msgstr ""
+
+#: src/monitor_labels.py:8
+msgid "Start on this display"
+msgstr ""
+
+#: src/monitor_labels.py:10
+msgid "Start on all displays"
+msgstr ""
+
+#: src/monitor_labels.py:11
+msgid "Start screensaver"
+msgstr ""
+
+#: src/monitor_labels.py:16
+msgid "1 display connected"
+msgstr ""
+
+#: src/monitor_labels.py:17
+#, python-brace-format
+msgid "{count} displays connected"
 msgstr ""
 
 #: src/palette_editor_model.py:16
@@ -1032,24 +1422,49 @@ msgstr ""
 msgid "seconds must be positive"
 msgstr ""
 
+#: src/performance_ui.py:31
+msgid "CPU % (one logical core)"
+msgstr ""
+
+#: src/performance_ui.py:32
+msgid "Resident memory (MiB)"
+msgstr ""
+
+#: src/performance_ui.py:33
+msgid "GPU process-engine busy (%)"
+msgstr ""
+
+#: src/performance_ui.py:34
+msgid "ttfx output FPS (completed effects)"
+msgstr ""
+
 #: src/performance_ui.py:48
 msgid "Screensaver Performance (last 5 minutes)"
 msgstr ""
 
-#: src/performance_ui.py:82 src/performance_ui.py:160
+#: src/performance_ui.py:67
+#, python-brace-format
+msgid "Display {number}: {model} ({connector})"
+msgstr ""
+
+#: src/performance_ui.py:68 src/preferences_controls.py:461
+msgid "Monitor"
+msgstr ""
+
+#: src/performance_ui.py:81 src/performance_ui.py:159
 msgid "all"
 msgstr ""
 
-#: src/performance_ui.py:89
+#: src/performance_ui.py:88
 msgid "Resource usage over time"
 msgstr ""
 
-#: src/performance_ui.py:90
+#: src/performance_ui.py:89
 msgid ""
 "Rolling five-minute window. Each metric has its own labeled vertical scale."
 msgstr ""
 
-#: src/performance_ui.py:104
+#: src/performance_ui.py:103
 msgid ""
 "CPU: 100% equals one fully busy logical core. RAM: process RSS, not a de-"
 "duplicated total. GPU: DRM process-engine busy time (may exceed 100% across "
@@ -1057,32 +1472,89 @@ msgid ""
 "by the compositor."
 msgstr ""
 
-#: src/performance_ui.py:184
+#: src/performance_ui.py:124
+msgid "Shared GTK/VTE"
+msgstr ""
+
+#: src/performance_ui.py:183
 msgid "No samples yet. Start the screensaver to collect data."
 msgstr ""
 
-#: src/performance_ui.py:219
+#: src/performance_ui.py:218
 msgid "Shared GTK/VTE process"
 msgstr ""
 
-#: src/performance_ui.py:220
+#: src/performance_ui.py:219
 msgid "Application rendering overhead is not attributable to any one display."
 msgstr ""
 
-#: src/performance_ui.py:221
+#: src/performance_ui.py:220
 msgid "GTK/VTE renderer"
 msgstr ""
 
-#: src/performance_ui.py:232
+#: src/performance_ui.py:231
 msgid "Per-effect ttfx child process samples (not shared GTK/VTE costs)."
 msgstr ""
 
-#: src/performance_ui.py:245
+#: src/performance_ui.py:244
 msgid "No performance samples yet"
 msgstr ""
 
-#: src/performance_ui.py:246
+#: src/performance_ui.py:245
 msgid "Run the screensaver to collect CPU, memory and renderer FPS readings."
+msgstr ""
+
+#: src/performance_ui.py:253
+#, python-brace-format
+msgid ""
+"SHARED GTK/VTE: average CPU {cpu} · GPU engine {gpu} · {samples} samples"
+msgstr ""
+
+#: src/performance_ui.py:256 src/performance_ui.py:270
+#, python-brace-format
+msgid "Peak RSS: {rss}"
+msgstr ""
+
+#: src/performance_ui.py:260
+#, python-brace-format
+msgid "Average CPU {value}"
+msgstr ""
+
+#: src/performance_ui.py:261
+#, python-brace-format
+msgid "GPU engine {value}"
+msgstr ""
+
+#: src/performance_ui.py:262
+#, python-brace-format
+msgid "Output FPS {value}"
+msgstr ""
+
+#: src/performance_ui.py:264
+#, python-brace-format
+msgid "configured cap {cap:g} FPS"
+msgstr ""
+
+#: src/performance_ui.py:266
+#, python-brace-format
+msgid "duration {seconds:.2f} s ({runs} completed runs, no final hold)"
+msgstr ""
+
+#: src/performance_ui.py:268
+#, python-brace-format
+msgid "{samples} CPU/RAM samples"
+msgstr ""
+
+#: src/performance_ui.py:307
+msgid "No output FPS reports"
+msgstr ""
+
+#: src/performance_ui.py:308
+msgid "DRM counters unavailable"
+msgstr ""
+
+#: src/performance_ui.py:309
+msgid "No samples"
 msgstr ""
 
 #: src/photo_ascii.py:30
@@ -1245,7 +1717,7 @@ msgstr ""
 msgid "Only personal presets can be removed; built-in looks are permanent"
 msgstr ""
 
-#: src/photo_ascii_view.py:130
+#: src/photo_ascii_view.py:130 src/photo_ascii_view.py:361
 msgid "Remove"
 msgstr ""
 
@@ -1267,6 +1739,14 @@ msgstr ""
 
 #: src/photo_ascii_view.py:152
 msgid "Framing"
+msgstr ""
+
+#: src/photo_ascii_view.py:153
+msgid "Fill frame (center crop)"
+msgstr ""
+
+#: src/photo_ascii_view.py:153
+msgid "Keep full photo (pad with spaces)"
 msgstr ""
 
 #: src/photo_ascii_view.py:156
@@ -1410,6 +1890,68 @@ msgstr ""
 msgid "No photo loaded"
 msgstr ""
 
+#: src/photo_ascii_view.py:271
+#, python-brace-format
+msgid "Personal presets unavailable: {error}"
+msgstr ""
+
+#: src/photo_ascii_view.py:278
+#, python-brace-format
+msgid "Skipped {count} invalid preset file(s)."
+msgstr ""
+
+#: src/photo_ascii_view.py:288
+msgid "Choose a creative style"
+msgstr ""
+
+#: src/photo_ascii_view.py:336
+#, python-brace-format
+msgid "Applied {preset}. Fine-tune it below."
+msgstr ""
+
+#: src/photo_ascii_view.py:342
+#, python-brace-format
+msgid "Could not save preset: {error}"
+msgstr ""
+
+#: src/photo_ascii_view.py:346
+#, python-brace-format
+msgid "Saved personal preset: {preset}"
+msgstr ""
+
+#: src/photo_ascii_view.py:352
+msgid "Remove personal preset?"
+msgstr ""
+
+#: src/photo_ascii_view.py:353
+#, python-brace-format
+msgid ""
+"This removes “{preset}” from your presets. Current image settings and saved "
+"artwork are unchanged."
+msgstr ""
+
+#: src/photo_ascii_view.py:376
+#, python-brace-format
+msgid "Could not remove preset: {error}"
+msgstr ""
+
+#: src/photo_ascii_view.py:379
+msgid "Personal preset removed. Current artwork is unchanged."
+msgstr ""
+
+#: src/photo_ascii_view.py:396
+msgid "Images (PNG, JPEG, WebP, BMP)"
+msgstr ""
+
+#: src/photo_ascii_view.py:410 src/photo_ascii_view.py:419
+#, python-brace-format
+msgid "Could not open the image: {error}"
+msgstr ""
+
+#: src/photo_ascii_view.py:413
+msgid "Choose a local image file."
+msgstr ""
+
 #: src/photo_ascii_view.py:427
 msgid "Image must be a local file smaller than 25 MB."
 msgstr ""
@@ -1444,6 +1986,33 @@ msgstr ""
 msgid ""
 "Photo recipe reopened. Adjust the conversion, then Save as New Artwork to "
 "keep the original."
+msgstr ""
+
+#: src/photo_ascii_view.py:464
+#, python-brace-format
+msgid "Could not reopen photo project: {error}"
+msgstr ""
+
+#: src/photo_ascii_view.py:512
+#, python-brace-format
+msgid "Adjust your conversion settings: {error}"
+msgstr ""
+
+#: src/photo_ascii_view.py:518
+#, python-brace-format
+msgid "{columns} columns × {rows} lines · preview updated"
+msgstr ""
+
+#: src/photo_ascii_view.py:546
+#, python-brace-format
+msgid ""
+"Saved {reference} with its editable photo project. Select it in the artwork "
+"picker to use or reopen it."
+msgstr ""
+
+#: src/photo_ascii_view.py:547
+#, python-brace-format
+msgid "Saved as {reference}"
 msgstr ""
 
 #: src/photo_presets.py:74
@@ -1594,6 +2163,22 @@ msgstr ""
 msgid "Playlists run from top to bottom."
 msgstr ""
 
+#: src/playlist_editor.py:65
+msgid "Add playlist"
+msgstr ""
+
+#: src/playlist_editor.py:66
+msgid "Remove playlist"
+msgstr ""
+
+#: src/playlist_editor.py:67
+msgid "Move playlist up"
+msgstr ""
+
+#: src/playlist_editor.py:68
+msgid "Move playlist down"
+msgstr ""
+
 #: src/playlist_editor.py:80
 msgid "Playlists"
 msgstr ""
@@ -1685,6 +2270,18 @@ msgstr ""
 msgid "Replace the unsaved editor sequence"
 msgstr ""
 
+#: src/playlist_editor.py:175
+msgid "Energy pattern"
+msgstr ""
+
+#: src/playlist_editor.py:176
+msgid "Preferred duration"
+msgstr ""
+
+#: src/playlist_editor.py:177
+msgid "Effects per stage"
+msgstr ""
+
 #: src/playlist_editor.py:182
 msgid "Generate"
 msgstr ""
@@ -1733,6 +2330,10 @@ msgstr ""
 msgid "Changes discarded."
 msgstr ""
 
+#: src/playlist_editor.py:329
+msgid "Playlist changes discarded."
+msgstr ""
+
 #: src/playlist_editor.py:342
 msgid "Generated an editable sequence. Save to apply it."
 msgstr ""
@@ -1741,20 +2342,53 @@ msgstr ""
 msgid "Created editable playlists from measured durations. Save to apply."
 msgstr ""
 
-#: src/playlist_editor.py:455 src/preferences_gallery_view.py:77
+#: src/playlist_editor.py:433
+#, python-brace-format
+msgid "Suggested duration: {duration}; intensity: {intensity}. Not measured."
+msgstr ""
+
+#: src/playlist_editor.py:446
+#, python-brace-format
+msgid "Toggle {effect} in this playlist"
+msgstr ""
+
+#: src/playlist_editor.py:456 src/preferences_gallery_view.py:77
 msgid "Preview unavailable"
 msgstr ""
 
-#: src/playlist_editor.py:468 src/preferences_gallery_view.py:95
+#: src/playlist_editor.py:462
+#, python-brace-format
+msgid "Play {effect} with your own artwork in a separate preview window"
+msgstr ""
+
+#: src/playlist_editor.py:463
+#, python-brace-format
+msgid "Play {effect}"
+msgstr ""
+
+#: src/playlist_editor.py:469 src/preferences_gallery_view.py:95
 msgid "Suggested duration and intensity, not measured"
 msgstr ""
 
-#: src/playlist_editor.py:508
+#: src/playlist_editor.py:503
+msgid "New playlist"
+msgstr ""
+
+#: src/playlist_editor.py:509
 msgid "Keep at least one playlist. Disable it if you do not want to use it."
 msgstr ""
 
-#: src/playlist_editor.py:527
+#: src/playlist_editor.py:528
 msgid "Saved. The next screensaver launch uses these playlists."
+msgstr ""
+
+#: src/playlist_editor.py:529
+msgid "Playlists saved."
+msgstr ""
+
+#: src/playlist_editor.py:535
+#, python-brace-format
+msgid "Cannot save: {error}"
 msgstr ""
 
 #: src/playlist_engine.py:44 src/playlist_engine.py:73
@@ -1782,15 +2416,84 @@ msgid "order must be a string"
 msgstr ""
 
 #: src/preferences_actions.py:33
+#, python-brace-format
+msgid "{file} · {lines} lines"
+msgstr ""
+
+#: src/preferences_actions.py:33
 msgid "No artwork file"
 msgstr ""
 
-#: src/preferences_actions.py:45 src/preferences_controls.py:532
+#: src/preferences_actions.py:45 src/preferences_controls.py:534
 msgid "Choose ASCII artwork"
+msgstr ""
+
+#: src/preferences_actions.py:48 src/preferences_controls.py:537
+msgid "Text artwork (*.txt)"
 msgstr ""
 
 #: src/preferences_actions.py:70
 msgid "Artwork must not contain NUL bytes."
+msgstr ""
+
+#: src/preferences_actions.py:73
+#, python-brace-format
+msgid "Cannot change artwork: {error}"
+msgstr ""
+
+#: src/preferences_actions.py:77
+msgid "Default artwork updated."
+msgstr ""
+
+#: src/preferences_actions.py:103
+msgid "Shipped artwork not found."
+msgstr ""
+
+#: src/preferences_actions.py:108
+#, python-brace-format
+msgid "Cannot restore artwork: {error}"
+msgstr ""
+
+#: src/preferences_actions.py:112
+msgid "Shipped artwork restored."
+msgstr ""
+
+#: src/preferences_actions.py:125 src/preferences_controls.py:506
+msgid "Artwork file not found."
+msgstr ""
+
+#: src/preferences_actions.py:140 src/preferences_controls.py:522
+#, python-brace-format
+msgid "Cannot open artwork: {error}"
+msgstr ""
+
+#: src/preferences_actions.py:187
+msgid "Action failed"
+msgstr ""
+
+#: src/preferences_actions.py:187
+msgid "Done"
+msgstr ""
+
+#: src/preferences_actions.py:235
+#, python-brace-format
+msgid "Running {command}…"
+msgstr ""
+
+#: src/preferences_controls.py:25
+msgid "Activation"
+msgstr ""
+
+#: src/preferences_controls.py:26
+msgid "Artwork and colors"
+msgstr ""
+
+#: src/preferences_controls.py:27
+msgid "Monitor layout"
+msgstr ""
+
+#: src/preferences_controls.py:28
+msgid "Animation playback"
 msgstr ""
 
 #: src/preferences_controls.py:35
@@ -1821,10 +2524,19 @@ msgstr ""
 msgid "Interface language. Applies after restarting ASCII Saver."
 msgstr ""
 
+#: src/preferences_controls.py:52
+msgid "Screensaver font"
+msgstr ""
+
 #: src/preferences_controls.py:54
 msgid ""
 "Background color of the terminal; affects all monitors unless independently "
 "configured"
+msgstr ""
+
+#: src/preferences_controls.py:55 src/preferences_pages.py:28
+#: src/preferences_pages.py:105
+msgid "Background color"
 msgstr ""
 
 #: src/preferences_controls.py:60
@@ -1883,15 +2595,15 @@ msgid ""
 "your saved font size."
 msgstr ""
 
-#: src/preferences_controls.py:103 src/preferences_controls.py:381
+#: src/preferences_controls.py:103 src/preferences_controls.py:382
 msgid "Add color"
 msgstr ""
 
-#: src/preferences_controls.py:105 src/preferences_controls.py:383
+#: src/preferences_controls.py:105 src/preferences_controls.py:384
 msgid "Remove last"
 msgstr ""
 
-#: src/preferences_controls.py:108
+#: src/preferences_controls.py:108 src/preferences_controls.py:110
 msgid "Restore default palette"
 msgstr ""
 
@@ -1903,7 +2615,7 @@ msgstr ""
 msgid "Default ASCII artwork for displays without their own file."
 msgstr ""
 
-#: src/preferences_controls.py:139 src/preferences_controls.py:408
+#: src/preferences_controls.py:139 src/preferences_controls.py:409
 msgid "Choose…"
 msgstr ""
 
@@ -1915,7 +2627,7 @@ msgstr ""
 msgid "Browse, create and edit every saved artwork"
 msgstr ""
 
-#: src/preferences_controls.py:145 src/preferences_controls.py:411
+#: src/preferences_controls.py:145 src/preferences_controls.py:412
 msgid "Edit"
 msgstr ""
 
@@ -1927,88 +2639,312 @@ msgstr ""
 msgid "Restore the artwork shipped with ASCII Saver"
 msgstr ""
 
-#: src/preferences_controls.py:159
-msgid "Default artwork"
+#: src/preferences_controls.py:152
+msgid "Restore the shipped artwork"
 msgstr ""
 
 #: src/preferences_controls.py:160
 msgid "Text files in ~/.config/ascii-saver/"
 msgstr ""
 
-#: src/preferences_controls.py:303
+#: src/preferences_controls.py:167
+#, python-brace-format
+msgid "Invalid palette color: {color}"
+msgstr ""
+
+#: src/preferences_controls.py:169
+#, python-brace-format
+msgid "{scope} color {position}"
+msgstr ""
+
+#: src/preferences_controls.py:268
+msgid "Active via the systemd user service."
+msgstr ""
+
+#: src/preferences_controls.py:269
+msgid "Active; starts automatically at login."
+msgstr ""
+
+#: src/preferences_controls.py:271
+msgid "Enabled for the next login; not running now."
+msgstr ""
+
+#: src/preferences_controls.py:273
+msgid "Automatic activation is on, but the idle watcher is not running."
+msgstr ""
+
+#: src/preferences_controls.py:275
+msgid "Idle watcher running; automatic activation is off."
+msgstr ""
+
+#: src/preferences_controls.py:276
+msgid "Disabled; the screensaver will not start automatically."
+msgstr ""
+
+#: src/preferences_controls.py:302
+#, python-brace-format
+msgid "Conflict: {details}"
+msgstr ""
+
+#: src/preferences_controls.py:304
 msgid "No conflicting installation detected; this build is authoritative."
 msgstr ""
 
-#: src/preferences_controls.py:333
-msgid "Separate window"
+#: src/preferences_controls.py:316
+#, python-brace-format
+msgid "Could not save automatic activation: {error}"
+msgstr ""
+
+#: src/preferences_controls.py:322
+msgid "Automatic activation enabled"
+msgstr ""
+
+#: src/preferences_controls.py:322
+msgid "Automatic activation disabled"
 msgstr ""
 
 #: src/preferences_controls.py:334
+msgid "Separate window"
+msgstr ""
+
+#: src/preferences_controls.py:335
 msgid "Pinned in library"
 msgstr ""
 
-#: src/preferences_controls.py:337
+#: src/preferences_controls.py:338
 msgid ""
 "Separate opens a large window that stays open during keyboard/mouse input. "
 "Pinned keeps a compact live terminal below the scrollable effect cards."
 msgstr ""
 
-#: src/preferences_controls.py:341
+#: src/preferences_controls.py:342
 msgid ""
 "Play effects in your ordered playlists instead of choosing randomly. Use "
 "Playlist Editor to arrange them."
 msgstr ""
 
-#: src/preferences_controls.py:343
+#: src/preferences_controls.py:344
 msgid ""
 "Off: same effects and display settings on both screens. On: separate FPS, "
 "palette and artwork per monitor, with optional synchronized effects."
 msgstr ""
 
-#: src/preferences_controls.py:345
+#: src/preferences_controls.py:346
 msgid ""
 "Same effect sequence across screens. Waits for slowest monitor between "
 "effects; exact frames may differ."
 msgstr ""
 
-#: src/preferences_controls.py:346
+#: src/preferences_controls.py:347
 msgid "Per-display frame rates"
 msgstr ""
 
-#: src/preferences_controls.py:347
+#: src/preferences_controls.py:348
 msgid "Per-display palettes"
 msgstr ""
 
-#: src/preferences_controls.py:348
+#: src/preferences_controls.py:349
 msgid "Per-display artwork"
 msgstr ""
 
-#: src/preferences_controls.py:367
+#: src/preferences_controls.py:368
 msgid "Output FPS cap"
 msgstr ""
 
-#: src/preferences_controls.py:386
+#: src/preferences_controls.py:387 src/preferences_controls.py:389
 msgid "Use shared palette colors"
 msgstr ""
 
-#: src/preferences_controls.py:409
+#: src/preferences_controls.py:395 src/preferences_controls.py:487
+#, python-brace-format
+msgid "{display} · Palette"
+msgstr ""
+
+#: src/preferences_controls.py:404
+#, python-brace-format
+msgid "{display} artwork file"
+msgstr ""
+
+#: src/preferences_controls.py:410
 msgid "Add or choose a text artwork file"
 msgstr ""
 
-#: src/preferences_controls.py:412
+#: src/preferences_controls.py:413
 msgid "Open this monitor's artwork in your text editor"
 msgstr ""
 
-#: src/preferences_controls.py:416
+#: src/preferences_controls.py:417 src/preferences_controls.py:418
 msgid "Use default artwork"
 msgstr ""
 
-#: src/preferences_controls.py:438
+#: src/preferences_controls.py:423
+msgid "Default"
+msgstr ""
+
+#: src/preferences_controls.py:438 src/preferences_controls.py:488
+#, python-brace-format
+msgid "{display} · Artwork"
+msgstr ""
+
+#: src/preferences_controls.py:439
 msgid "Text files in ~/.config/ascii-saver/artworks/"
 msgstr ""
 
-#: src/preferences_gallery.py:173
+#: src/preferences_controls.py:459
+#, python-brace-format
+msgid "Display {number}"
+msgstr ""
+
+#: src/preferences_controls.py:460
+#, python-brace-format
+msgid "Display {number}: {model}"
+msgstr ""
+
+#: src/preferences_controls.py:554
+#, python-brace-format
+msgid "Cannot select artwork: {error}"
+msgstr ""
+
+#: src/preferences_controls.py:556
+#, python-brace-format
+msgid "Cannot import artwork: {error}"
+msgstr ""
+
+#: src/preferences_defaults.py:38
+#, python-brace-format
+msgid "Restore default: {value}"
+msgstr ""
+
+#: src/preferences_defaults.py:39
+#, python-brace-format
+msgid "Reset to {value}"
+msgstr ""
+
+#: src/preferences_displays.py:60
+msgid "artwork unavailable"
+msgstr ""
+
+#: src/preferences_displays.py:63
+msgid "no fitting; may clip"
+msgstr ""
+
+#: src/preferences_displays.py:63
+msgid "no fitting needed"
+msgstr ""
+
+#: src/preferences_displays.py:65
+#, python-brace-format
+msgid "fit to about {size:g} pt"
+msgstr ""
+
+#: src/preferences_displays.py:67
+msgid "fits at configured font size"
+msgstr ""
+
+#: src/preferences_displays.py:68
+#, python-brace-format
+msgid "{display}: {detail}"
+msgstr ""
+
+#: src/preferences_displays.py:69
+msgid "per display"
+msgstr ""
+
+#: src/preferences_displays.py:69
+msgid "shared (smallest display)"
+msgstr ""
+
+#: src/preferences_displays.py:70
+#, python-brace-format
+msgid "Artwork fit: {mode}. {details}"
+msgstr ""
+
+#: src/preferences_displays.py:73
+#, python-brace-format
+msgid "Fit estimate unavailable: {error}"
+msgstr ""
+
+#: src/preferences_gallery.py:42
+#, python-brace-format
+msgid "Could not save library: {error}"
+msgstr ""
+
+#: src/preferences_gallery.py:50
+msgid "Library changes saved."
+msgstr ""
+
+#: src/preferences_gallery.py:63
+msgid "Library changes discarded."
+msgstr ""
+
+#: src/preferences_gallery.py:132
+#, python-brace-format
+msgid ""
+"Showing {shown} of {total} effects. Filters do not change saved selections."
+msgstr ""
+
+#: src/preferences_gallery.py:174
 msgid "Preview stopped"
+msgstr ""
+
+#: src/preferences_gallery.py:248
+#, python-brace-format
+msgid "Missing Rust ttfx: {path}"
+msgstr ""
+
+#: src/preferences_gallery.py:250
+#, python-brace-format
+msgid "Missing artwork: {path}"
+msgstr ""
+
+#: src/preferences_gallery.py:268
+#, python-brace-format
+msgid "Previewing {effect} with your artwork"
+msgstr ""
+
+#: src/preferences_gallery.py:280
+#, python-brace-format
+msgid "Finished: {effect}. Choose another effect to preview."
+msgstr ""
+
+#: src/preferences_gallery.py:295
+#, python-brace-format
+msgid "Could not launch {effect}: {error}"
+msgstr ""
+
+#: src/preferences_gallery.py:319
+#, python-brace-format
+msgid "Preview failed for {effect}: {error}"
+msgstr ""
+
+#: src/preferences_gallery_view.py:58
+#, python-brace-format
+msgid "Include {effect} in random animations"
+msgstr ""
+
+#: src/preferences_gallery_view.py:62
+#, python-brace-format
+msgid "Toggle {effect} in the enabled effects"
+msgstr ""
+
+#: src/preferences_gallery_view.py:71
+#, python-brace-format
+msgid "Animated {effect} example, tinted with the first selected palette color"
+msgstr ""
+
+#: src/preferences_gallery_view.py:75
+#, python-brace-format
+msgid "Preview error: {error}"
+msgstr ""
+
+#: src/preferences_gallery_view.py:85
+#, python-brace-format
+msgid "Preview {effect} with your own artwork"
+msgstr ""
+
+#: src/preferences_gallery_view.py:87
+#, python-brace-format
+msgid "Preview {effect}"
 msgstr ""
 
 #: src/preferences_gallery_view.py:131
@@ -2083,6 +3019,11 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr ""
 
+#: src/preferences_model.py:42
+#, python-brace-format
+msgid "Playlist format invalid: {error}"
+msgstr ""
+
 #: src/preferences_model.py:44
 msgid "Enable at least one playlist before turning on playlist mode."
 msgstr ""
@@ -2097,6 +3038,13 @@ msgstr ""
 
 #: src/preferences_model.py:52
 msgid "Excluded effect names cannot be empty or start with '-'."
+msgstr ""
+
+#: src/preferences_model.py:60
+#, python-brace-format
+msgid ""
+"Artwork for {display}: choose a .txt from the artwork library or enter a "
+"filename in the configuration folder."
 msgstr ""
 
 #: src/preferences_pages.py:23
@@ -2116,207 +3064,257 @@ msgid "Idle delay (seconds)"
 msgstr ""
 
 #: src/preferences_pages.py:27
-msgid "Interface language"
-msgstr ""
-
-#: src/preferences_pages.py:28
 msgid "Terminal font"
 msgstr ""
 
 #: src/preferences_pages.py:29
-msgid "Background color"
-msgstr ""
-
-#: src/preferences_pages.py:30
 msgid "Override effect RGB colors"
 msgstr ""
 
-#: src/preferences_pages.py:31
+#: src/preferences_pages.py:30
 msgid "Cycle through palette colors"
 msgstr ""
 
-#: src/preferences_pages.py:32
+#: src/preferences_pages.py:31
 msgid "Reverse palette at the ends"
 msgstr ""
 
-#: src/preferences_pages.py:33
+#: src/preferences_pages.py:32
 msgid "Effects per color transition"
 msgstr ""
 
-#: src/preferences_pages.py:34
+#: src/preferences_pages.py:33
 msgid "Shared palette"
 msgstr ""
 
-#: src/preferences_pages.py:35
+#: src/preferences_pages.py:34
 msgid "Different palettes on each display"
 msgstr ""
 
-#: src/preferences_pages.py:36
+#: src/preferences_pages.py:35
 msgid "Target output FPS"
 msgstr ""
 
-#: src/preferences_pages.py:37
+#: src/preferences_pages.py:36
 msgid "Keep final rendered frame (seconds)"
 msgstr ""
 
-#: src/preferences_pages.py:38
+#: src/preferences_pages.py:37
 msgid "Use ordered playlists"
 msgstr ""
 
-#: src/preferences_pages.py:39
+#: src/preferences_pages.py:38
 msgid "Independent monitor settings"
 msgstr ""
 
-#: src/preferences_pages.py:42
+#: src/preferences_pages.py:41
 msgid ""
 "Start the idle watcher at login and show the screensaver when the desktop is "
 "idle."
 msgstr ""
 
-#: src/preferences_pages.py:43
+#: src/preferences_pages.py:42
 msgid "Do not interrupt videos, games and presentations."
 msgstr ""
 
-#: src/preferences_pages.py:44
+#: src/preferences_pages.py:43
 msgid ""
 "Keep the animation instead of handing off to the lock screen. A manual lock "
 "still ends it."
 msgstr ""
 
-#: src/preferences_pages.py:45
+#: src/preferences_pages.py:44
 msgid "Avoid launching over fullscreen windows (requires the KWin helper)."
 msgstr ""
 
-#: src/preferences_pages.py:47
-msgid "Applies after restarting ASCII Saver."
-msgstr ""
-
-#: src/preferences_pages.py:50
+#: src/preferences_pages.py:48
 msgid "Turn off to preserve the original colors generated by each animation."
 msgstr ""
 
-#: src/preferences_pages.py:52
+#: src/preferences_pages.py:50
 msgid ""
 "1 = next color each effect; higher values blend gradually between effects."
 msgstr ""
 
-#: src/preferences_pages.py:53
+#: src/preferences_pages.py:51
 msgid ""
 "Frame-rate limit for shared monitors; not the compositor's presented FPS."
 msgstr ""
 
-#: src/preferences_pages.py:54
+#: src/preferences_pages.py:52
 msgid "Preserve the exact terminal frame and its ANSI colors."
 msgstr ""
 
-#: src/preferences_pages.py:55
+#: src/preferences_pages.py:53
 msgid "Use Playlist Editor to determine effect order."
 msgstr ""
 
-#: src/preferences_pages.py:56
+#: src/preferences_pages.py:54
 msgid "Configure individual FPS, artwork and effect synchronization."
 msgstr ""
 
-#: src/preferences_pages.py:57
+#: src/preferences_pages.py:55
 msgid "Override shared colors for selected displays."
 msgstr ""
 
-#: src/preferences_pages.py:62
+#: src/preferences_pages.py:60
 msgid "Color transitions"
 msgstr ""
 
-#: src/preferences_pages.py:62
+#: src/preferences_pages.py:60
 msgid "Direction and blending between effects"
 msgstr ""
 
-#: src/preferences_pages.py:98
+#: src/preferences_pages.py:96 src/preferences_pages.py:98
 msgid "Restore default background color"
 msgstr ""
 
-#: src/preferences_pages.py:116
+#: src/preferences_pages.py:114
 msgid "Palette colors change between effects, never mid-animation."
 msgstr ""
 
-#: src/preferences_pages.py:125
+#: src/preferences_pages.py:123
 msgid "Advanced"
 msgstr ""
 
-#: src/preferences_pages.py:126
+#: src/preferences_pages.py:124
 msgid "Animation timing"
 msgstr ""
 
-#: src/preferences_pages.py:127
+#: src/preferences_pages.py:125
 msgid "Separate playback pacing from animation simulation; expand for details"
 msgstr ""
 
-#: src/preferences_pages.py:149
+#: src/preferences_pages.py:127
+msgid "Output pacing multiplier"
+msgstr ""
+
+#: src/preferences_pages.py:127
+msgid "Adjust how fast output frames are paced."
+msgstr ""
+
+#: src/preferences_pages.py:128
+msgid "Frame dwell factor"
+msgstr ""
+
+#: src/preferences_pages.py:128
+msgid "Longer delays; reduces actual FPS."
+msgstr ""
+
+#: src/preferences_pages.py:129
+msgid "Elapsed-time simulation speed"
+msgstr ""
+
+#: src/preferences_pages.py:129
+msgid "Only affects clock-driven effects."
+msgstr ""
+
+#: src/preferences_pages.py:130
+msgid "Frame-driven simulation hold"
+msgstr ""
+
+#: src/preferences_pages.py:130
+msgid "Repeat simulation frames at a fixed output cadence."
+msgstr ""
+
+#: src/preferences_pages.py:147
 msgid "Auto-fit artwork"
 msgstr ""
 
-#: src/preferences_pages.py:151
+#: src/preferences_pages.py:149
 msgid ""
 "Independent: fit each display separately. Shared: use the smallest font "
 "needed to fit every display. Off: always use configured font."
 msgstr ""
 
-#: src/preferences_pages.py:161
+#: src/preferences_pages.py:159
 msgid "Independent display behavior"
 msgstr ""
 
-#: src/preferences_pages.py:162
+#: src/preferences_pages.py:160
 msgid "Synchronize effect order"
 msgstr ""
 
-#: src/preferences_pages.py:163
+#: src/preferences_pages.py:161
 msgid ""
 "Wait for every monitor to finish its effect and artwork hold before moving "
 "on."
 msgstr ""
 
-#: src/preferences_pages.py:173 src/preferences_shell.py:23
+#: src/preferences_pages.py:171 src/preferences_shell.py:23
 msgid "Tools"
 msgstr ""
 
-#: src/preferences_pages.py:185
+#: src/preferences_pages.py:173
+msgid "Edit Artwork"
+msgstr ""
+
+#: src/preferences_pages.py:173 src/preferences_pages.py:175
+#: src/preferences_pages.py:176
+msgid "Open"
+msgstr ""
+
+#: src/preferences_pages.py:174
+msgid "Performance History"
+msgstr ""
+
+#: src/preferences_pages.py:174
+msgid "Graphs"
+msgstr ""
+
+#: src/preferences_pages.py:175
+msgid "Measured Durations"
+msgstr ""
+
+#: src/preferences_pages.py:176
+msgid "Diagnostics"
+msgstr ""
+
+#: src/preferences_pages.py:183
 msgid "Development"
 msgstr ""
 
-#: src/preferences_pages.py:186
+#: src/preferences_pages.py:184
 msgid ""
 "Source installation; it cannot share one idle-watcher lock with a release "
 "package."
 msgstr ""
 
-#: src/preferences_pages.py:189
+#: src/preferences_pages.py:187
 msgid "Installation conflicts"
 msgstr ""
 
-#: src/preferences_pages.py:192
+#: src/preferences_pages.py:190
 msgid "Stop another installation's watcher and make this build authoritative."
 msgstr ""
 
-#: src/preferences_pages.py:209
+#: src/preferences_pages.py:207
 msgid "Advanced playlist editing"
 msgstr ""
 
-#: src/preferences_pages.py:210
+#: src/preferences_pages.py:208
 msgid "Raw playlist JSON"
 msgstr ""
 
-#: src/preferences_pages.py:210
+#: src/preferences_pages.py:208
 msgid "Open Editor"
 msgstr ""
 
-#: src/preferences_pages.py:212
+#: src/preferences_pages.py:210
 msgid "For advanced users; normal playlist editing uses Playlist Editor."
 msgstr ""
 
-#: src/preferences_pages.py:221
+#: src/preferences_pages.py:219
 msgid "Playlist JSON"
 msgstr ""
 
-#: src/preferences_pages.py:226
+#: src/preferences_pages.py:224
 msgid "Apply to Preferences"
+msgstr ""
+
+#: src/preferences_pages.py:241
+#, python-brace-format
+msgid "Invalid playlist JSON: {error}"
 msgstr ""
 
 #: src/preferences_shell.py:18
@@ -2333,6 +3331,25 @@ msgstr ""
 
 #: src/preferences_shell.py:92
 msgid "Choose preferences section"
+msgstr ""
+
+#: src/preferences_state.py:139
+msgid "Unsaved changes discarded."
+msgstr ""
+
+#: src/preferences_state.py:219
+msgid ""
+"Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
+"are still here; saving Preferences would overwrite those playlist changes."
+msgstr ""
+
+#: src/preferences_state.py:301
+#, python-brace-format
+msgid "Could not save preferences: {error}"
+msgstr ""
+
+#: src/preferences_state.py:304
+msgid "Saved."
 msgstr ""
 
 #: src/preview_asset.py:26
@@ -2353,6 +3370,11 @@ msgstr ""
 
 #: src/preview_tint.py:24
 msgid "RGBA frame size is not a multiple of four"
+msgstr ""
+
+#: src/settings.py:76
+#, python-brace-format
+msgid "{displays}. Configure each display independently if needed."
 msgstr ""
 
 #: src/spawn_events.py:13
@@ -2399,7 +3421,12 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: src/updates_ui.py:32
+#: src/updates_ui.py:32 src/updates_ui.py:137 src/updates_ui.py:149
+#, python-brace-format
+msgid "Version {version}"
+msgstr ""
+
+#: src/updates_ui.py:32 src/updates_ui.py:174
 msgid "Not checked yet"
 msgstr ""
 
@@ -2427,10 +3454,69 @@ msgstr ""
 msgid "This build does not update itself"
 msgstr ""
 
+#: src/updates_ui.py:77
+#, python-brace-format
+msgid "Could not save update preference: {error}"
+msgstr ""
+
+#: src/updates_ui.py:88
+msgid ""
+"Updates are managed by Flatpak. Use your software center or flatpak update."
+msgstr ""
+
+#: src/updates_ui.py:91
+msgid ""
+"This copy was installed by your package manager. Update it there, or run "
+"install-online.sh."
+msgstr ""
+
+#: src/updates_ui.py:96
+msgid ""
+"Development builds do not update themselves. Update the source and rebuild "
+"with install-dev.sh."
+msgstr ""
+
+#: src/updates_ui.py:100
+msgid ""
+"This build is not a user-local installation, so it cannot update itself. "
+"Install with install-online.sh to enable updates."
+msgstr ""
+
 #: src/updates_ui.py:119
 msgid "Checking for updates..."
 msgstr ""
 
+#: src/updates_ui.py:127
+#, python-brace-format
+msgid "update check failed: {error}"
+msgstr ""
+
+#: src/updates_ui.py:157 src/updates_ui.py:168
+#, python-brace-format
+msgid "Version {version} is available"
+msgstr ""
+
 #: src/updates_ui.py:158
 msgid "Install update"
+msgstr ""
+
+#: src/updates_ui.py:165
+msgid "Current version"
+msgstr ""
+
+#: src/updates_ui.py:170
+msgid "An update is available"
+msgstr ""
+
+#: src/updates_ui.py:172
+msgid "The last check failed"
+msgstr ""
+
+#: src/updates_ui.py:182
+msgid "Save or discard your Preferences changes before installing the update."
+msgstr ""
+
+#: src/updates_ui.py:189
+#, python-brace-format
+msgid "Could not start the update: {error}"
 msgstr ""

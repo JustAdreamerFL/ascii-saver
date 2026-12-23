@@ -49,7 +49,7 @@ class PreviewFinalFrameTests(unittest.TestCase):
         source = source_for("preferences_gallery.py")
         self.assertLess(source.index('terminal.feed(b"\\x1b[?25l")'),
                         source.index('self.preview_area.set_child(host)'))
-        self.assertIn('terminal.feed(b"\\x1b[?25l")\n                    self.preview_title.set_text(f"Finished:', source)
+        self.assertIn('terminal.feed(b"\\x1b[?25l")\n                    self.preview_title.set_text("Finished:', source)
 
     def test_no_post_exit_screen_clear_or_redraw_in_live_previews(self):
         source = source_for("effect_preview_window.py")

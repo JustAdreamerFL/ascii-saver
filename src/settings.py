@@ -14,6 +14,7 @@ from monitor_labels import connected_displays
 from application_actions import ApplicationActionsMixin
 from app_identity import APP_ID as APP_ID, settings_application_id
 from build_channel import development_build
+from i18n import _
 
 from preferences_state import PreferenceStateMixin
 from preferences_gallery import GalleryControllerMixin
@@ -71,7 +72,9 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
         if self._closed:
             return
         n = self._monitor_model.get_n_items() if self._monitor_model else 0
-        self.section_groups["displays"].set_description(connected_displays(n) + ". Configure each display independently if needed.")
+        self.section_groups["displays"].set_description(
+            _("{displays}. Configure each display independently if needed.").format(
+                displays=connected_displays(n)))
         self._update_playback_row(n)
         self._sync_monitor_widgets()
         self._refresh_fit_warnings()

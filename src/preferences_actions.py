@@ -30,7 +30,7 @@ class PreferenceActionsMixin:
         lines = text.splitlines()
         self.artwork_preview.set_text("\n".join(lines[:6]))
         self.artwork_name.set_text(
-            f"{path.name} · {len(lines)} lines" if lines else _("No artwork file"))
+            _("{file} · {lines} lines").format(file=path.name, lines=len(lines)) if lines else _("No artwork file"))
 
     def _write_default_artwork(self, text: str) -> None:
         target = self._default_artwork_path()
@@ -45,7 +45,7 @@ class PreferenceActionsMixin:
         dialog.set_title(_("Choose ASCII artwork"))
         dialog.set_initial_folder(Gio.File.new_for_path(str(library)))
         file_filter = Gtk.FileFilter()
-        file_filter.set_name("Text artwork (*.txt)")
+        file_filter.set_name(_("Text artwork (*.txt)"))
         file_filter.add_pattern("*.txt")
         filters = Gio.ListStore.new(Gtk.FileFilter)
         filters.append(file_filter)
@@ -70,11 +70,11 @@ class PreferenceActionsMixin:
                 raise ValueError(_("Artwork must not contain NUL bytes."))
             self._write_default_artwork(text)
         except (OSError, UnicodeError, ValueError) as error:
-            self._set_notice(f"Cannot change artwork: {error}", error=True)
+            self._set_notice(_("Cannot change artwork: {error}").format(error=error), error=True)
             return
         self._refresh_artwork_preview()
         self._refresh_fit_warnings()
-        self._set_notice("Default artwork updated.")
+        self._set_notice(_("Default artwork updated."))
 
     def _open_artwork_library(self, _button=None) -> None:
         from artwork_library_view import ArtworkLibraryWindow
@@ -100,16 +100,16 @@ class PreferenceActionsMixin:
         candidates.append(Path(__file__).resolve().parent.parent / "config" / "logo.txt")
         source = next((candidate for candidate in candidates if candidate.is_file()), None)
         if source is None:
-            self._set_notice("Shipped artwork not found.", error=True)
+            self._set_notice(_("Shipped artwork not found."), error=True)
             return
         try:
             self._write_default_artwork(source.read_text(encoding="utf-8"))
         except (OSError, UnicodeError) as error:
-            self._set_notice(f"Cannot restore artwork: {error}", error=True)
+            self._set_notice(_("Cannot restore artwork: {error}").format(error=error), error=True)
             return
         self._refresh_artwork_preview()
         self._refresh_fit_warnings()
-        self._set_notice("Shipped artwork restored.")
+        self._set_notice(_("Shipped artwork restored."))
 
     def _edit_default_artwork(self, _button=None) -> None:
         """Open a real Adwaita text editor, never a terminal editor in a pipe.
@@ -122,7 +122,7 @@ class PreferenceActionsMixin:
 
         path = ctl.config_dir / "logo.txt"
         if not path.is_file():
-            self._set_notice("Artwork file not found.", error=True)
+            self._set_notice(_("Artwork file not found."), error=True)
             return
         existing = getattr(self, "_default_artwork_editor", None)
         if existing is not None:
@@ -137,7 +137,7 @@ class PreferenceActionsMixin:
         try:
             editor = ArtworkEditor(self, path, on_finished=finished, config_dir=ctl.config_dir)
         except (OSError, UnicodeError) as error:
-            self._set_notice(f"Cannot open artwork: {error}", error=True)
+            self._set_notice(_("Cannot open artwork: {error}").format(error=error), error=True)
             return
         self._default_artwork_editor = editor
         editor.present()
@@ -184,7 +184,7 @@ class PreferenceActionsMixin:
     def _set_notice(self, message: str, error: bool = False) -> None:
         # Avoid permanent success/error rows that fill Preferences with state.
         # Keep longer failures accessible instead of silently dropping them.
-        text = message.strip() or ("Action failed" if error else "Done")
+        text = message.strip() or (_("Action failed") if error else _("Done"))
         toast = Adw.Toast.new(text[:350])
         self.toast_overlay.add_toast(toast)
 
@@ -212,7 +212,7 @@ class PreferenceActionsMixin:
             try:
                 ok, message = ctl.resolve_watcher_conflicts()
             except (OSError, subprocess.SubprocessError) as error:
-                ok, message = False, f"Could not resolve installation conflict: {error}"
+                ok, message = False, _("Could not resolve installation conflict: {error}").format(error=error)
 
             def finished():
                 if button is not None:
@@ -232,7 +232,7 @@ class PreferenceActionsMixin:
         if command == "doctor":
             self._open_diagnostics(_button)
             return
-        self._set_notice(f"Running {command}…")
+        self._set_notice(_("Running {command}…").format(command=command))
 
         def worker() -> None:
             try:

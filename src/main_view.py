@@ -17,12 +17,13 @@ from monitor_labels import playback_title, connected_displays
 from adwaita_ui import (
     make_group,
     action_row,
+    adaptive_action_row,
     append_action,
     compact_status_labels,
     set_status_labels,
 )
 from app_menu import new_main_menu_button
-from i18n import _
+from i18n import _, N_
 
 
 class MainViewMixin:
@@ -50,15 +51,15 @@ class MainViewMixin:
             _("Playback"),
             _("Manual controls; automatic activation is configured in Playback."))
         for title, label, command, subtitle in (
-            ("Start on displays", "Start Now", "start",
-             "Launch the fullscreen screensaver"),
-            ("Try the effect sequence", "Preview", "preview-toggle",
-             "Opens a resizable preview; click again to close it"),
+            (N_("Start on displays"), N_("Start Now"), "start",
+             N_("Launch the fullscreen screensaver")),
+            (N_("Try the effect sequence"), N_("Preview"), "preview-toggle",
+             N_("Opens a resizable preview; click again to close it")),
         ):
             row, button = append_action(
-                playback, title, label,
+                playback, _(title), _(label),
                 lambda _button, c=command: self._run_command(_button, c),
-                subtitle)
+                _(subtitle))
             if command == "start":
                 self.start_row = row
                 self.start_button = button
@@ -66,6 +67,10 @@ class MainViewMixin:
             if command == "preview-toggle":
                 self.preview_button = button
         page.append(playback)
+        interface = make_group(_("Interface"))
+        adaptive_action_row(interface, _("Interface language"), self.language,
+                            _("Applies after restarting ASCII Saver."))
+        page.append(interface)
         self._refresh_status()
         self._status_timer = GLib.timeout_add_seconds(2, self._refresh_status)
 
@@ -74,7 +79,8 @@ class MainViewMixin:
             return
         self.start_row.set_title(playback_title(count))
         self.start_row.set_subtitle(
-            connected_displays(count) + ". Launch the fullscreen screensaver.")
+            _("{displays}. Launch the fullscreen screensaver.").format(
+                displays=connected_displays(count)))
 
     def _refresh_status(self) -> bool:
         if self._closed:
@@ -84,7 +90,7 @@ class MainViewMixin:
                           (status["renderer"], status["watcher"]))
         self.automatic_row.set_subtitle(status["automatic"])
         self.preview_button.set_label(
-            "Close Preview" if status["preview"] else "Preview")
+            _("Close Preview") if status["preview"] else _("Preview"))
         self.preview_button.set_sensitive(
             not self._playback_busy
             and (not status["saver_running"] or status["preview"]))

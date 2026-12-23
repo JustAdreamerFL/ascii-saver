@@ -17,7 +17,7 @@ from window_shortcuts import install_close_shortcuts
 
 from performance_series import make_series, metric_range
 from performance_summary import summarize_performance
-from i18n import _
+from i18n import _, N_
 
 
 # Distinct line colors for simultaneous displays. Shared GTK/VTE uses a dashed
@@ -28,10 +28,10 @@ LINE_COLORS = (
 )
 SHARED_COLOR = (0.65, 0.67, 0.73)
 CHARTS = (
-    ('CPU (% of one logical core)', 'cpu_percent'),
-    ('Resident memory (MiB)', 'rss_mib'),
-    ('GPU process-engine busy (%)', 'gpu_percent'),
-    ('ttfx output FPS (completed effects)', 'active_output_fps'),
+    (N_('CPU % (one logical core)'), 'cpu_percent'),
+    (N_('Resident memory (MiB)'), 'rss_mib'),
+    (N_('GPU process-engine busy (%)'), 'gpu_percent'),
+    (N_('ttfx output FPS (completed effects)'), 'active_output_fps'),
 )
 
 
@@ -64,9 +64,8 @@ class PerformanceWindow(Adw.Window):
                 monitor = monitors.get_item(index)
                 connector = monitor.get_connector() or monitor.get_model()
                 if connector:
-                    self._monitor_names[connector] = (
-                        f'Display {index + 1}: {monitor.get_model() or "Monitor"} ({connector})'
-                    )
+                    self._monitor_names[connector] = _('Display {number}: {model} ({connector})').format(
+                        number=index + 1, model=monitor.get_model() or _('Monitor'), connector=connector)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
         for margin in ('set_margin_top', 'set_margin_bottom', 'set_margin_start', 'set_margin_end'):
@@ -79,7 +78,7 @@ class PerformanceWindow(Adw.Window):
         selector_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         selector_row.append(Gtk.Label(label=_('Display'), xalign=0))
         self.monitor_selector = Gtk.ComboBoxText()
-        self.monitor_selector.append(_('all'), 'All displays')
+        self.monitor_selector.append(_('all'), _('All displays'))
         self.monitor_selector.set_active_id('all')
         self.monitor_selector.set_hexpand(True)
         self.monitor_selector.connect('changed', self._change_monitor)
@@ -122,7 +121,7 @@ class PerformanceWindow(Adw.Window):
 
     def _display_name(self, monitor):
         if monitor == '__shared__':
-            return 'Shared GTK/VTE'
+            return _('Shared GTK/VTE')
         if monitor == 'preview':
             return 'Preview'
         return self._monitor_names.get(monitor, monitor)
@@ -157,7 +156,7 @@ class PerformanceWindow(Adw.Window):
         if monitors != self._last_monitor_ids:
             selected = self.monitor_selector.get_active_id() or 'all'
             self.monitor_selector.remove_all()
-            self.monitor_selector.append(_('all'), 'All displays')
+            self.monitor_selector.append(_('all'), _('All displays'))
             for monitor in monitors:
                 self.monitor_selector.append(monitor, self._display_name(monitor))
             self.monitor_selector.set_active_id(selected if selected in monitors else 'all')
@@ -251,24 +250,24 @@ class PerformanceWindow(Adw.Window):
         if self._shared_row and shared is not None:
             row, suffix = self._shared_row
             # Keep this explicit label: shared CPU is distinct from ttfx child CPU.
-            row.set_subtitle('SHARED GTK/VTE: average CPU '
-                + _label(shared['cpu'], '%') + ' · GPU engine ' + _label(shared['gpu'], '%')
-                + f" · {shared['samples']} samples")
-            suffix.set_text('Peak RSS: ' + _label(shared['rss'], 'MiB'))
+            row.set_subtitle(_('SHARED GTK/VTE: average CPU {cpu} · GPU engine {gpu} · {samples} samples').format(
+                cpu=_label(shared['cpu'], '%'), gpu=_label(shared['gpu'], '%'),
+                samples=shared['samples']))
+            suffix.set_text(_('Peak RSS: {rss}').format(rss=_label(shared['rss'], 'MiB')))
         for monitor, results in grouped.items():
             for value in results:
                 row, suffix = self._summary_rows[(monitor, value['effect'])]
-                details = [f"Average CPU {_label(value['cpu'], '%')}",
-                           f"GPU engine {_label(value['gpu'], '%')}",
-                           f"Output FPS {_label(value['fps'], 'FPS')}"]
+                details = [_('Average CPU {value}').format(value=_label(value['cpu'], '%')),
+                           _('GPU engine {value}').format(value=_label(value['gpu'], '%')),
+                           _('Output FPS {value}').format(value=_label(value['fps'], 'FPS'))]
                 if value['cap'] is not None:
-                    details.append(f"configured cap {value['cap']:g} FPS")
+                    details.append(_('configured cap {cap:g} FPS').format(cap=value['cap']))
                 if value['duration'] is not None:
-                    details.append(f"duration {value['duration']:.2f} s "
-                                   f"({value['duration_runs']} completed runs, no final hold)")
-                details.append(f"{value['samples']} CPU/RAM samples")
+                    details.append(_('duration {seconds:.2f} s ({runs} completed runs, no final hold)').format(
+                        seconds=value['duration'], runs=value['duration_runs']))
+                details.append(_('{samples} CPU/RAM samples').format(samples=value['samples']))
                 row.set_subtitle(' · '.join(details))
-                suffix.set_text('Peak RSS: ' + _label(value['rss'], 'MiB'))
+                suffix.set_text(_('Peak RSS: {rss}').format(rss=_label(value['rss'], 'MiB')))
 
     def draw(self, _widget, cr, width, height):
         dark = Adw.StyleManager.get_default().get_dark()
@@ -288,7 +287,7 @@ class PerformanceWindow(Adw.Window):
             y_top, y_bottom = panel_top + 30, (index + 1) * plots_height - 25
             cr.set_source_rgb(*foreground)
             cr.move_to(12, panel_top + 17)
-            cr.show_text(label)
+            cr.show_text(_(label))
             series_by_monitor = make_series(records, metric, now,
                 monitor=self.monitor_selector.get_active_id())
             maximum = metric_range(series_by_monitor)
@@ -305,9 +304,9 @@ class PerformanceWindow(Adw.Window):
             if not series_by_monitor:
                 cr.set_source_rgb(*foreground)
                 cr.move_to(left + 12, y_top + 22)
-                cr.show_text('No output FPS reports' if metric == 'active_output_fps'
-                             else ('DRM counters unavailable' if metric == 'gpu_percent'
-                                   else 'No samples'))
+                cr.show_text(_('No output FPS reports') if metric == 'active_output_fps'
+                             else (_('DRM counters unavailable') if metric == 'gpu_percent'
+                                   else _('No samples')))
             for monitor, points in series_by_monitor.items():
                 cr.set_source_rgb(*self._line_color(monitor))
                 cr.set_line_width(1.8)

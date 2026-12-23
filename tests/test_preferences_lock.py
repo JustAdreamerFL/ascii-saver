@@ -42,7 +42,7 @@ class PreferencesLockTests(unittest.TestCase):
     def test_tooltip_names_the_locked_control(self):
         ui = source("adwaita_ui.py")
         self.assertIn('title = row.get_title() if hasattr(row, "get_title") else ""', ui)
-        self.assertIn('f"Lock {title} to prevent accidental changes"', ui)
+        self.assertIn('"Lock {control} to prevent accidental changes"', ui)
         self.assertIn("lock.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])", ui)
 
     def test_repeated_row_insertion_does_not_duplicate_padlocks(self):

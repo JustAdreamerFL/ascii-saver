@@ -39,7 +39,7 @@ def validate_form(
     try:
         playlists = validate_playlists(json.loads(playlist_json))
     except (ValueError, TypeError) as error:
-        raise ValueError(f"Playlist format invalid: {error}") from error
+        raise ValueError(_("Playlist format invalid: {error}").format(error=error)) from error
     if playlist_enabled and not any(p["enabled"] for p in playlists):
         raise ValueError(_("Enable at least one playlist before turning on playlist mode."))
     font = font.strip()
@@ -56,9 +56,8 @@ def validate_form(
         if not name:
             continue
         if not valid_artwork_reference(name):
-            raise ValueError(
-                f"Artwork for {monitor}: choose a .txt from the artwork library "
-                "or enter a filename in the configuration folder."
-            )
+            raise ValueError(_(
+                "Artwork for {display}: choose a .txt from the artwork library "
+                "or enter a filename in the configuration folder.").format(display=monitor))
         artwork[monitor] = name
     return ValidatedForm(playlists, font, background, excluded, artwork)

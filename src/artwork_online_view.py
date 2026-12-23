@@ -46,7 +46,7 @@ class OnlineArtworkWindow(Adw.Window):
         self.refresh_button = Gtk.Button(label=_('Refresh Online'))
         self.refresh_button.connect('clicked', self._refresh)
         header.pack_start(self.refresh_button)
-        source = Gtk.LinkButton.new_with_label(PROVIDER_HOME, 'Provider & License')
+        source = Gtk.LinkButton.new_with_label(PROVIDER_HOME, _('Provider & License'))
         source.set_tooltip_text(_('Open ascii-bin on GitHub to read its terms and provenance notice'))
         header.pack_start(source)
         self.import_button = Gtk.Button(label=_('Import a Copy'))
@@ -166,8 +166,8 @@ class OnlineArtworkWindow(Adw.Window):
             # A refresh error must not destroy a collection already being
             # browsed. Loading without either memory or disk cache gives an
             # empty state with an actionable Refresh button.
-            self._message = (f'Refresh failed: {error}. Showing last loaded collection.'
-                             if self._assets else f'Could not load online artwork: {error}')
+            self._message = (_('Refresh failed: {error}. Showing last loaded collection.').format(error=error)
+                             if self._assets else _('Could not load online artwork: {error}').format(error=error))
             self._apply_filter()
             return GLib.SOURCE_REMOVE
         self._assets, self._message = result
@@ -233,9 +233,11 @@ class OnlineArtworkWindow(Adw.Window):
                 getattr(contents, 'set_margin_' + margin)(10)
             title = Gtk.Label(label=item.title, xalign=0, ellipsize=Pango.EllipsizeMode.END)
             title.add_css_class('heading')
-            detail = Gtk.Label(label=f'{item.columns}×{item.rows} · {item.orientation}' +
-                               (f' · {", ".join(item.tags[:3])}' if item.tags else ''),
-                               xalign=0, ellipsize=Pango.EllipsizeMode.END)
+            detail_text = _('{columns}×{rows} · {orientation}').format(
+                columns=item.columns, rows=item.rows, orientation=_(item.orientation))
+            if item.tags:
+                detail_text += _(' · {tags}').format(tags=', '.join(item.tags[:3]))
+            detail = Gtk.Label(label=detail_text, xalign=0, ellipsize=Pango.EllipsizeMode.END)
             detail.add_css_class('dim-label')
             contents.append(title)
             contents.append(detail)
@@ -249,13 +251,15 @@ class OnlineArtworkWindow(Adw.Window):
 
     def _update_status(self):
         self.show_more.set_visible(self._visible_count < len(self._matches))
-        message = getattr(self, '_message', 'No online items loaded.')
+        message = getattr(self, '_message', _('No online items loaded.'))
         if not self._matches:
-            self.status.set_text(f'0 matches from {len(self._assets)} artworks · {message}' +
-                                 ' · Clear filters or refresh.' if self._assets else message)
+            self.status.set_text(
+                _('0 matches from {count} artworks · {message} · Clear filters or refresh.').format(
+                    count=len(self._assets), message=message) if self._assets else message)
         else:
-            self.status.set_text(f'Showing {self._visible_count} of {len(self._matches)} matches '
-                                 f'({len(self._assets)} total) · {message}')
+            self.status.set_text(_('Showing {shown} of {matches} matches ({total} total) · {message}').format(
+                shown=self._visible_count, matches=len(self._matches),
+                total=len(self._assets), message=message))
 
     def _load_more(self, *_unused):
         if self._visible_count >= len(self._matches):
@@ -279,21 +283,23 @@ class OnlineArtworkWindow(Adw.Window):
             self.details.set_text(_('Choose an artwork to preview its content and source.'))
             self.preview.get_buffer().set_text('')
             return
-        self.details.set_text(f'{item.title}\n{item.description or "No description provided"}\n'
-                              f'Tags: {", ".join(item.tags) if item.tags else "None"}\n'
-                              f'Author: unknown · {LICENSE_NOTE}\nSource: {SOURCE_URL}')
+        self.details.set_text(_('{title}\n{description}\nTags: {tags}\nAuthor: unknown · {license}\nSource: {source}').format(
+            title=item.title,
+            description=item.description or _('No description provided'),
+            tags=', '.join(item.tags) if item.tags else _('None'),
+            license=LICENSE_NOTE, source=SOURCE_URL))
         self.preview.get_buffer().set_text(item.artwork)
 
     def _confirm_import(self, *_unused):
         item = self._selected
         if item is None or self._loading:
             return
-        dialog = Adw.AlertDialog.new('Import this community artwork?',
-            'The repository claims CC0, but individual creators and reuse rights are not verified. '
-            'Import saves a separate local copy with its source and license warning. '
-            'Please review rights before distributing it.')
-        dialog.add_response('cancel', 'Cancel')
-        dialog.add_response('import', 'Import a Copy')
+        dialog = Adw.AlertDialog.new(_('Import this community artwork?'),
+            _('The repository claims CC0, but individual creators and reuse rights are not verified. '
+              'Import saves a separate local copy with its source and license warning. '
+              'Please review rights before distributing it.'))
+        dialog.add_response('cancel', _('Cancel'))
+        dialog.add_response('import', _('Import a Copy'))
         dialog.set_response_appearance('import', Adw.ResponseAppearance.SUGGESTED)
         dialog.connect('response', lambda _d, response: self._import(item) if response == 'import' else None)
         dialog.present(self)
@@ -302,7 +308,7 @@ class OnlineArtworkWindow(Adw.Window):
         try:
             ref = import_remote(self.config_dir, item)
         except (OSError, ValueError) as error:
-            self.toasts.add_toast(Adw.Toast.new(f'Import failed: {error}'))
+            self.toasts.add_toast(Adw.Toast.new(_('Import failed: {error}').format(error=error)))
             return
         self._on_import(ref)
-        self.toasts.add_toast(Adw.Toast.new('Saved as a new artwork, with source details.'))
+        self.toasts.add_toast(Adw.Toast.new(_('Saved as a new artwork, with source details.')))

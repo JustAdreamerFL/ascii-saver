@@ -55,11 +55,11 @@ class GalleryViewMixin:
             # Play remains separate and must never change inclusion.
             check = Gtk.CheckButton(label=name)
             check.set_hexpand(True)
-            check.set_tooltip_text(f"Include {name} in random animations")
+            check.set_tooltip_text(_("Include {effect} in random animations").format(effect=name))
             thumbnail_button = Gtk.Button()
             thumbnail_button.add_css_class("flat")
             thumbnail_button.set_hexpand(True)
-            thumbnail_button.set_tooltip_text(f"Toggle {name} in the enabled effects")
+            thumbnail_button.set_tooltip_text(_("Toggle {effect} in the enabled effects").format(effect=name))
             thumbnail_button.connect("clicked", self._toggle_gallery_thumbnail, check)
             animation_path = animations / f"{name}.aspr"
             if animation_path.is_file():
@@ -68,11 +68,11 @@ class GalleryViewMixin:
                         animation_path, foreground=thumbnail_color,
                         background=thumbnail_background)
                     image.set_tooltip_text(
-                        f"Animated {name} example, tinted with the first selected palette color")
+                        _("Animated {effect} example, tinted with the first selected palette color").format(effect=name))
                     thumbnail_button.set_child(image)
                     self.effect_previews[name] = image
                 except (GLib.Error, OSError, ValueError) as error:
-                    thumbnail_button.set_child(Gtk.Label(label=f"Preview error: {error}", wrap=True))
+                    thumbnail_button.set_child(Gtk.Label(label=_("Preview error: {error}").format(error=error), wrap=True))
             else:
                 fallback = Gtk.Label(label=_("Preview unavailable"))
                 fallback.add_css_class("dim-label")
@@ -82,9 +82,9 @@ class GalleryViewMixin:
             actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
             actions.append(check)
             button = Gtk.Button.new_from_icon_name("media-playback-start-symbolic")
-            button.set_tooltip_text(f"Preview {name} with your own artwork")
+            button.set_tooltip_text(_("Preview {effect} with your own artwork").format(effect=name))
             button.update_property(
-                [Gtk.AccessibleProperty.LABEL], [f"Preview {name}"])
+                [Gtk.AccessibleProperty.LABEL], [_("Preview {effect}").format(effect=name)])
             button.connect("clicked", self._preview_effect, name)
             actions.append(button)
             card.append(actions)

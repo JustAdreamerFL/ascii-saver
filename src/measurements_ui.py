@@ -46,7 +46,7 @@ def build_window(parent, records, names=None):
         picker_row.set_margin_start(24)
         picker_row.set_margin_end(24)
         picker_label = Gtk.Label(label=_('Display'), xalign=0)
-        picker = Gtk.DropDown.new_from_strings(['All displays'] + [display_name(k, names) for k in groups])
+        picker = Gtk.DropDown.new_from_strings([_('All displays')] + [display_name(k, names) for k in groups])
         picker.set_hexpand(True)
         picker_row.append(picker_label)
         picker_row.append(picker)
@@ -56,19 +56,20 @@ def build_window(parent, records, names=None):
         for monitor, results in groups.items():
             group = Adw.PreferencesGroup(title=display_name(monitor, names))
             group.set_description(
-                f'{len(results)} measured effects · {sum(int(r["runs"]) for r in results)} completed runs · '
-                'durations exclude the final artwork hold; short/medium/long is relative to this display'
+                _('{effects} measured effects · {runs} completed runs · '
+                  'durations exclude the final artwork hold; short/medium/long is relative to this display').format(
+                    effects=len(results), runs=sum(int(r["runs"]) for r in results))
             )
             for result in sorted(results, key=lambda x: x['effect']):
                 runs = result['runs']
-                subtitle = (f'{runs} run(s) · min {result["minimum_seconds"]:.2f} s · '
-                            f'max {result["maximum_seconds"]:.2f} s · '
-                            f'{result["relative_duration"]} duration')
+                subtitle = _('{runs} run(s) · min {minimum:.2f} s · max {maximum:.2f} s · {relative} duration').format(
+                    runs=runs, minimum=result["minimum_seconds"], maximum=result["maximum_seconds"],
+                    relative=_(str(result["relative_duration"])))
                 if runs < 3:
-                    subtitle += ' · preliminary'
+                    subtitle += _(' · preliminary')
                 row = Adw.ActionRow(title=result['effect'].replace('_',' ').title(), subtitle=subtitle)
                 row.set_subtitle_lines(0)
-                number = Gtk.Label(label=f'Median {result["median_seconds"]:.2f} s')
+                number = Gtk.Label(label=_('Median {seconds:.2f} s').format(seconds=result["median_seconds"]))
                 number.add_css_class('numeric')
                 number.set_valign(Gtk.Align.CENTER)
                 row.add_suffix(number)

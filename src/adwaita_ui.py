@@ -10,6 +10,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Pango
+from i18n import _
 
 
 class SettingsPage(Adw.PreferencesPage):
@@ -68,8 +69,8 @@ class LockablePreferencesGroup(Adw.PreferencesGroup):
         if control in self.control_locks:
             return
         title = row.get_title() if hasattr(row, "get_title") else ""
-        tooltip = (f"Lock {title} to prevent accidental changes" if title
-                   else "Lock this control to prevent accidental changes")
+        tooltip = (_("Lock {control} to prevent accidental changes").format(control=title) if title
+                   else _("Lock this control to prevent accidental changes"))
         lock = Gtk.ToggleButton()
         lock.add_css_class("flat")
         lock.set_valign(Gtk.Align.CENTER)

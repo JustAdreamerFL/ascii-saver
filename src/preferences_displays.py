@@ -5,6 +5,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gdk, Pango
 import ctl
+from i18n import _
 
 class DisplayControllerMixin:
     def _refresh_fit_warnings(self, *_args):
@@ -56,19 +57,20 @@ class DisplayControllerMixin:
                 new_size = proposed.get(key, base_size)
                 cols, rows = capacities[key]
                 if not all(artwork_cells_current):
-                    detail = "artwork unavailable"
+                    detail = _("artwork unavailable")
                 elif not fit_on:
                     clipped = artwork_cells_current[0] > cols or artwork_cells_current[1] > rows
-                    detail = "no fitting; may clip" if clipped else "no fitting needed"
+                    detail = _("no fitting; may clip") if clipped else _("no fitting needed")
                 elif new_size < base_size:
-                    detail = f"fit to about {new_size:g} pt"
+                    detail = _("fit to about {size:g} pt").format(size=new_size)
                 else:
-                    detail = "fits at configured font size"
-                statuses.append(f"{mon.get_model() or key}: {detail}")
-            mode = "per display" if independent else "shared (smallest display)"
-            self.fit_notice.set_text(f"Artwork fit: {mode}. " + "  |  ".join(statuses))
+                    detail = _("fits at configured font size")
+                statuses.append(_("{display}: {detail}").format(display=mon.get_model() or key, detail=detail))
+            mode = _("per display") if independent else _("shared (smallest display)")
+            self.fit_notice.set_text(_("Artwork fit: {mode}. {details}").format(
+                mode=mode, details="  |  ".join(statuses)))
         except (OSError, UnicodeError, AttributeError, ValueError) as error:
-            self.fit_notice.set_text(f"Fit estimate unavailable: {error}")
+            self.fit_notice.set_text(_("Fit estimate unavailable: {error}").format(error=error))
 
     def _update_monitor_controls(self, *_args):
         independent = self.per_monitor.get_active()
