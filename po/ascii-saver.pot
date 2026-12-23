@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:31+0100\n"
+"POT-Creation-Date: 2026-12-23 18:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1011,6 +1011,51 @@ msgstr ""
 
 #: src/dashboard_playback.py:23
 msgid "unexpected dashboard playback action"
+msgstr ""
+
+#: src/dashboard_playback.py:30
+#, python-brace-format
+msgid "{command} timed out; check the current status before retrying"
+msgstr ""
+
+#: src/dashboard_playback.py:32
+#, python-brace-format
+msgid "{command} failed: {error}"
+msgstr ""
+
+#: src/dashboard_playback.py:34
+#, python-brace-format
+msgid "{command} failed"
+msgstr ""
+
+#: src/dashboard_playback.py:35
+msgid "Screensaver started"
+msgstr ""
+
+#: src/dashboard_playback.py:35
+msgid "Preview opened"
+msgstr ""
+
+#: src/dashboard_playback.py:36
+msgid "Preview closed"
+msgstr ""
+
+#: src/diagnostics_model.py:11
+msgid "No diagnostic checks returned."
+msgstr ""
+
+#: src/diagnostics_model.py:13
+#, python-brace-format
+msgid "All {count} checks passed."
+msgstr ""
+
+#: src/diagnostics_model.py:14
+#, python-brace-format
+msgid "{passed} of {count} checks passed."
+msgstr ""
+
+#: src/diagnostics_model.py:18
+msgid "ASCII Saver diagnostics"
 msgstr ""
 
 #: src/diagnostics_view.py:30

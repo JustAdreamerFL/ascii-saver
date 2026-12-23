@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:31+0100\n"
+"POT-Creation-Date: 2026-12-23 18:37+0100\n"
 "PO-Revision-Date: 2026-12-23 15:00+0100\n"
 "Last-Translator: Slavo <slavouli@gmail.com>\n"
 "Language-Team: Slovak\n"
@@ -946,12 +946,7 @@ msgid ""
 "Tags: {tags}\n"
 "Author: unknown · {license}\n"
 "Source: {source}"
-msgstr ""
-"{title}\n"
-"{description}\n"
-"Štítky: {tags}\n"
-"Autor: neznámy · {license}\n"
-"Zdroj: {source}"
+msgstr "{title}\n{description}\nŠtítky: {tags}\nAutor: neznámy · {license}\nZdroj: {source}"
 
 #: src/artwork_online_view.py:288
 msgid "No description provided"
@@ -970,10 +965,7 @@ msgid ""
 "The repository claims CC0, but individual creators and reuse rights are not "
 "verified. Import saves a separate local copy with its source and license "
 "warning. Please review rights before distributing it."
-msgstr ""
-"Repozitár uvádza CC0, ale práva jednotlivých autorov a opätovného použitia "
-"nie sú overené. Import uloží samostatnú lokálnu kópiu s údajmi o zdroji a "
-"upozornením na licenciu. Pred ďalším šírením si overte práva."
+msgstr "Repozitár uvádza CC0, ale práva jednotlivých autorov a opätovného použitia nie sú overené. Import uloží samostatnú lokálnu kópiu s údajmi o zdroji a upozornením na licenciu. Pred ďalším šírením si overte práva."
 
 #: src/artwork_online_view.py:311
 #, python-brace-format
@@ -1043,6 +1035,51 @@ msgstr "Počet efektov v etape musí byť 1-20"
 #: src/dashboard_playback.py:23
 msgid "unexpected dashboard playback action"
 msgstr "neočakávaná akcia prehrávania na paneli"
+
+#: src/dashboard_playback.py:30
+#, python-brace-format
+msgid "{command} timed out; check the current status before retrying"
+msgstr "{command} vypršal čas; pred ďalším pokusom skontrolujte aktuálny stav"
+
+#: src/dashboard_playback.py:32
+#, python-brace-format
+msgid "{command} failed: {error}"
+msgstr "{command} zlyhal: {error}"
+
+#: src/dashboard_playback.py:34
+#, python-brace-format
+msgid "{command} failed"
+msgstr "{command} zlyhal"
+
+#: src/dashboard_playback.py:35
+msgid "Screensaver started"
+msgstr "Šetrič spustený"
+
+#: src/dashboard_playback.py:35
+msgid "Preview opened"
+msgstr "Ukážka otvorená"
+
+#: src/dashboard_playback.py:36
+msgid "Preview closed"
+msgstr "Ukážka zavretá"
+
+#: src/diagnostics_model.py:11
+msgid "No diagnostic checks returned."
+msgstr "Diagnostika nevrátila žiadne kontroly."
+
+#: src/diagnostics_model.py:13
+#, python-brace-format
+msgid "All {count} checks passed."
+msgstr "Všetky kontroly prešli ({count})."
+
+#: src/diagnostics_model.py:14
+#, python-brace-format
+msgid "{passed} of {count} checks passed."
+msgstr "Prešlo {passed} z {count} kontrol."
+
+#: src/diagnostics_model.py:18
+msgid "ASCII Saver diagnostics"
+msgstr "Diagnostika ASCII Saver"
 
 #: src/diagnostics_view.py:30
 msgid "Clear"
@@ -1338,8 +1375,7 @@ msgstr "Vyskúšať postupnosť efektov"
 
 #: src/main_view.py:57
 msgid "Opens a resizable preview; click again to close it"
-msgstr ""
-"Otvorí ukážku, ktorej možno zmeniť veľkosť; ďalším kliknutím ju zavriete"
+msgstr "Otvorí ukážku, ktorej možno zmeniť veľkosť; ďalším kliknutím ju zavriete"
 
 #: src/main_view.py:70
 msgid "Interface"
@@ -1407,19 +1443,14 @@ msgstr "Všetky displeje"
 msgid ""
 "{effects} measured effects · {runs} completed runs · durations exclude the "
 "final artwork hold; short/medium/long is relative to this display"
-msgstr ""
-"{effects} nameraných efektov · {runs} dokončených behov · trvania nezahŕňajú "
-"záverečné podržanie grafiky; krátke/stredné/dlhé je relatívne k tomuto "
-"displeju"
+msgstr "{effects} nameraných efektov · {runs} dokončených behov · trvania nezahŕňajú záverečné podržanie grafiky; krátke/stredné/dlhé je relatívne k tomuto displeju"
 
 #: src/measurements_ui.py:65
 #, python-brace-format
 msgid ""
 "{runs} run(s) · min {minimum:.2f} s · max {maximum:.2f} s · {relative} "
 "duration"
-msgstr ""
-"{runs} beh(ov) · min {minimum:.2f} s · max {maximum:.2f} s · trvanie "
-"{relative}"
+msgstr "{runs} beh(ov) · min {minimum:.2f} s · max {maximum:.2f} s · trvanie {relative}"
 
 #: src/measurements_ui.py:69
 msgid " · preliminary"
@@ -1592,8 +1623,7 @@ msgstr "nastavený limit {cap:g} FPS"
 #: src/performance_ui.py:266
 #, python-brace-format
 msgid "duration {seconds:.2f} s ({runs} completed runs, no final hold)"
-msgstr ""
-"trvanie {seconds:.2f} s ({runs} dokončených behov, bez záverečného podržania)"
+msgstr "trvanie {seconds:.2f} s ({runs} dokončených behov, bez záverečného podržania)"
 
 #: src/performance_ui.py:268
 #, python-brace-format
@@ -2000,9 +2030,7 @@ msgstr "Odstrániť osobnú predvoľbu?"
 msgid ""
 "This removes “{preset}” from your presets. Current image settings and saved "
 "artwork are unchanged."
-msgstr ""
-"Odstráni „{preset}“ z vašich predvolieb. Aktuálne nastavenia obrázka ani "
-"uložená grafika sa nezmenia."
+msgstr "Odstráni „{preset}“ z vašich predvolieb. Aktuálne nastavenia obrázka ani uložená grafika sa nezmenia."
 
 #: src/photo_ascii_view.py:376
 #, python-brace-format
@@ -2086,9 +2114,7 @@ msgstr "{columns} stĺpcov × {rows} riadkov · ukážka aktualizovaná"
 msgid ""
 "Saved {reference} with its editable photo project. Select it in the artwork "
 "picker to use or reopen it."
-msgstr ""
-"Uložené {reference} s upraviteľným fotografickým projektom. Vyberte ho vo "
-"výbere grafiky, ak ho chcete použiť alebo znovu otvoriť."
+msgstr "Uložené {reference} s upraviteľným fotografickým projektom. Vyberte ho vo výbere grafiky, ak ho chcete použiť alebo znovu otvoriť."
 
 #: src/photo_ascii_view.py:547
 #, python-brace-format
@@ -3171,9 +3197,7 @@ msgstr "Názvy vylúčených efektov nesmú byť prázdne ani začínať na '-'.
 msgid ""
 "Artwork for {display}: choose a .txt from the artwork library or enter a "
 "filename in the configuration folder."
-msgstr ""
-"Grafika pre {display}: vyberte .txt z knižnice grafiky alebo zadajte názov "
-"súboru v konfiguračnom priečinku."
+msgstr "Grafika pre {display}: vyberte .txt z knižnice grafiky alebo zadajte názov súboru v konfiguračnom priečinku."
 
 #: src/preferences_pages.py:23
 msgid "Respect application inhibitors"
@@ -3487,9 +3511,7 @@ msgstr "Neuložené zmeny zahodené."
 msgid ""
 "Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
 "are still here; saving Preferences would overwrite those playlist changes."
-msgstr ""
-"Playlisty sa zmenili v editore playlistov. Vaše neuložené úpravy surového "
-"playlistu sú stále tu; uloženie nastavení by tie zmeny playlistov prepísalo."
+msgstr "Playlisty sa zmenili v editore playlistov. Vaše neuložené úpravy surového playlistu sú stále tu; uloženie nastavení by tie zmeny playlistov prepísalo."
 
 #: src/preferences_state.py:301
 #, python-brace-format
@@ -3610,34 +3632,25 @@ msgstr "Nastavenie aktualizácií nešlo uložiť: {error}"
 #: src/updates_ui.py:88
 msgid ""
 "Updates are managed by Flatpak. Use your software center or flatpak update."
-msgstr ""
-"Aktualizácie spravuje Flatpak. Použite softvérové centrum alebo flatpak "
-"update."
+msgstr "Aktualizácie spravuje Flatpak. Použite softvérové centrum alebo flatpak update."
 
 #: src/updates_ui.py:91
 msgid ""
 "This copy was installed by your package manager. Update it there, or run "
 "install-online.sh."
-msgstr ""
-"Túto kópiu nainštaloval správca balíkov. Aktualizujte ju tam alebo spustite "
-"install-online.sh."
+msgstr "Túto kópiu nainštaloval správca balíkov. Aktualizujte ju tam alebo spustite install-online.sh."
 
 #: src/updates_ui.py:96
 msgid ""
 "Development builds do not update themselves. Update the source and rebuild "
 "with install-dev.sh."
-msgstr ""
-"Vývojové zostavy sa neaktualizujú samy. Aktualizujte zdroj a znovu zostavte "
-"pomocou install-dev.sh."
+msgstr "Vývojové zostavy sa neaktualizujú samy. Aktualizujte zdroj a znovu zostavte pomocou install-dev.sh."
 
 #: src/updates_ui.py:100
 msgid ""
 "This build is not a user-local installation, so it cannot update itself. "
 "Install with install-online.sh to enable updates."
-msgstr ""
-"Táto zostava nie je lokálna inštalácia používateľa, takže sa nevie "
-"aktualizovať sama. Nainštalujte ju cez install-online.sh, aby boli "
-"aktualizácie dostupné."
+msgstr "Táto zostava nie je lokálna inštalácia používateľa, takže sa nevie aktualizovať sama. Nainštalujte ju cez install-online.sh, aby boli aktualizácie dostupné."
 
 #: src/updates_ui.py:119
 msgid "Checking for updates..."
@@ -3671,8 +3684,7 @@ msgstr "Posledná kontrola zlyhala"
 
 #: src/updates_ui.py:182
 msgid "Save or discard your Preferences changes before installing the update."
-msgstr ""
-"Pred inštaláciou aktualizácie uložte alebo zahoďte zmeny v nastaveniach."
+msgstr "Pred inštaláciou aktualizácie uložte alebo zahoďte zmeny v nastaveniach."
 
 #: src/updates_ui.py:189
 #, python-brace-format

@@ -27,10 +27,10 @@ def run_dashboard_command(
         completed = execute([interpreter, str(cli), command],
                             text=True, capture_output=True, check=False, timeout=10)
     except subprocess.TimeoutExpired:
-        return f"{command} timed out; check the current status before retrying"
+        return _("{command} timed out; check the current status before retrying").format(command=command)
     except OSError as error:
-        return f"{command} failed: {error}"
+        return _("{command} failed: {error}").format(command=command, error=error)
     if completed.returncode:
-        return (completed.stderr or completed.stdout).strip() or f"{command} failed"
-    return {"start": "Screensaver started", "preview": "Preview opened",
-            "stop": "Preview closed"}[command]
+        return (completed.stderr or completed.stdout).strip() or _("{command} failed").format(command=command)
+    return {"start": _("Screensaver started"), "preview": _("Preview opened"),
+            "stop": _("Preview closed")}[command]
