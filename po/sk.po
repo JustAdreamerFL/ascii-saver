@@ -661,8 +661,8 @@ msgstr "Pri nečinnosti sa spustí, ak je zapnutá, nezávisle od ručných ovl�
 msgid "Playback"
 msgstr "Prehrávanie"
 
-msgid "Manual controls; automatic activation is configured in General."
-msgstr "Ručné ovládače, automatická aktivácia sa nastavuje vo Všeobecné."
+msgid "Manual controls; automatic activation is configured in Playback."
+msgstr "Ručné ovládače, automatická aktivácia sa nastavuje v Prehrávaní."
 
 msgid "Unknown duration category"
 msgstr "Neznáma kategória trvania"
@@ -1258,6 +1258,9 @@ msgstr "Teraz spustí alebo zastaví sledovač nečinnosti. Zapnutím sa povolí
 msgid "Don't interrupt video, presentations, games or apps that inhibit idle/power management."
 msgstr "Neprerušovať video, prezentácie, hry ani aplikácie, ktoré blokujú režim nečinnosti alebo správy napájania."
 
+msgid "Keep the screen unlocked while the screensaver is showing. The lock screen still appears if you lock manually."
+msgstr "Ponechá obrazovku odomknutú, kým beží šetrič. Pri ručnom uzamknutí sa uzamknutá obrazovka zobrazí."
+
 msgid "Don't start automatically when the foreground window is fullscreen. Requires optional KWin helper on Wayland."
 msgstr "Nespúšťať automaticky, keď je okno v popredí na celú obrazovku. Na Waylande vyžaduje voliteľný pomocník KWin."
 
@@ -1450,6 +1453,9 @@ msgstr "Názvy vylúčených efektov nesmú byť prázdne ani začínať na '-'.
 msgid "Respect application inhibitors"
 msgstr "Rešpektovať blokovanie aplikáciami"
 
+msgid "Inhibit screen lock while running"
+msgstr "Zablokovať uzamknutie obrazovky počas behu"
+
 msgid "Protect fullscreen apps"
 msgstr "Nezobrazovať cez celoobrazovkové aplikácie"
 
@@ -1500,6 +1506,9 @@ msgstr "Spustí sledovač nečinnosti pri prihlásení a pri nečinnosti zobraz�
 
 msgid "Do not interrupt videos, games and presentations."
 msgstr "Neprerušovať videá, hry a prezentácie."
+
+msgid "Keep the animation instead of handing off to the lock screen. A manual lock still ends it."
+msgstr "Ponechá animáciu namiesto prechodu na uzamknutú obrazovku. Ručné uzamknutie ju ukončí."
 
 msgid "Avoid launching over fullscreen windows (requires the KWin helper)."
 msgstr "Nespúšťať cez okná na celú obrazovku (vyžaduje pomocník KWin)."
