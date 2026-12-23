@@ -17,15 +17,18 @@ def present_open_artwork(path):
     """All entry points must share one undo history for a given file."""
     target = path.resolve()
     for window in Gtk.Window.list_toplevels():
-        if isinstance(window, ArtworkEditor) and window.get_visible() and window.path.resolve() == target:
+        if isinstance(window, ArtworkEditor) and window.get_visible() and window.path and window.path.resolve() == target:
             window.present()
             return True
     return False
 
 
 class ArtworkEditor(Adw.Window):
-    def __init__(self, parent, path: Path, on_finished=None, config_dir=None):
-        super().__init__(transient_for=parent, title=f"{_('Edit Artwork')} · {path.name}")
+    def __init__(self, parent, path: Path | None, on_finished=None, config_dir=None, *, on_created=None):
+        name = path.name if path else _("Untitled")
+        super().__init__(transient_for=parent, title=f"{_('Edit Artwork')} · {name}")
+        self._on_created = on_created
+        self.compact_title = Adw.WindowTitle(title=name)
         self.close_keys = install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(850, 650)
         self.path = path
@@ -33,7 +36,7 @@ class ArtworkEditor(Adw.Window):
         # Legacy callers infer it from the current artwork location.
         self.config_dir = Path(config_dir) if config_dir is not None else (
             path.parent.parent if path.parent.name == "artworks" else path.parent)
-        self.original_text = read_artwork(path)
+        self.original_text = read_artwork(path) if path else ""
         if parent is not None:
             self.set_application(parent.get_application())
         self._on_finished = on_finished
@@ -81,8 +84,8 @@ class ArtworkEditor(Adw.Window):
         switcher = Adw.ViewSwitcher(stack=self.editor_pages)
         switcher.set_policy(Adw.ViewSwitcherPolicy.WIDE)
         header.set_title_widget(switcher)
-        compact.add_setter(header, "title-widget", Adw.WindowTitle(title=self.path.name))
-        self._saved_photo_reference = reference_for_artwork(self.config_dir, self.path)
+        compact.add_setter(header, "title-widget", self.compact_title)
+        self._saved_photo_reference = reference_for_artwork(self.config_dir, self.path) if self.path else None
         # Secondary actions live in one primary menu instead of crowding the
         # header with label-only buttons.
         menu = Gio.Menu()
@@ -122,7 +125,9 @@ class ArtworkEditor(Adw.Window):
         toolbar.add_top_bar(tools)
         primary = Gtk.Box(spacing=6)
         tools.append(primary)
-        primary.append(Gtk.Label(label=_("Brush")))
+        brush_title = Gtk.Label(label=_("Brush"))
+        primary.append(brush_title)
+        compact.add_setter(brush_title, "visible", False)
         brush = Gtk.Box(css_classes=["linked"])
         self.canvas_ink = Gtk.Entry(text="@", max_length=1, width_chars=2, max_width_chars=2,
                                     xalign=0.5, overwrite_mode=True)
@@ -144,6 +149,11 @@ class ArtworkEditor(Adw.Window):
         self.canvas_erase.connect("clicked", lambda *_: self._restore_editing_focus())
         self.canvas_ink.connect("changed", self._ink_changed)
         primary.append(self.canvas_erase)
+        self.canvas_select = Gtk.ToggleButton(label=_("Select & Move"))
+        self.canvas_select.set_tooltip_text(_("Drag to select, then drag inside the selection to move it."))
+        self.canvas_select.connect("toggled", self._select_mode)
+        self.canvas_erase.connect("toggled", self._erase_mode)
+        primary.append(self.canvas_select)
         self.paint = Gtk.Button(label=_("Paint"))
         self.paint.connect("clicked", self._paint_ink)
         primary.append(self.paint)
@@ -182,11 +192,23 @@ class ArtworkEditor(Adw.Window):
         status = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6,
                          css_classes=["caption", "dim-label"])
         self.filename = Gtk.Label(ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=26,
-                                  tooltip_text=str(self.path))
+                                  tooltip_text=str(self.path) if self.path else None)
         status.append(self.filename)
+        compact.add_setter(self.filename, "visible", False)
         self.canvas_hint = Gtk.Label(xalign=1, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
+        self.canvas_hint.set_wrap(True)
+        self.canvas_hint.set_lines(2)
         status.append(self.canvas_hint)
         toolbar.add_bottom_bar(status)
+
+    def _select_mode(self, button):
+        if button.get_active():
+            self.canvas_erase.set_active(False)
+        self.canvas_view.set_selecting(button.get_active())
+
+    def _erase_mode(self, button):
+        if button.get_active():
+            self.canvas_select.set_active(False)
 
     def _brush_palette(self):
         popover = Gtk.Popover()
@@ -202,6 +224,7 @@ class ArtworkEditor(Adw.Window):
         return popover
 
     def _choose_ink(self, button, popover):
+        self.canvas_select.set_active(False)
         self.canvas_ink.set_text(button.get_label())
         self.canvas_erase.set_active(False)
         popover.popdown()
@@ -227,6 +250,7 @@ class ArtworkEditor(Adw.Window):
         else:
             entry.remove_css_class("error")
             self.canvas_erase.set_active(False)
+            self.canvas_select.set_active(False)
             self.paint.set_sensitive(True)
 
     def _workspace_popover(self):
@@ -295,6 +319,13 @@ class ArtworkEditor(Adw.Window):
         self.flip.set_sensitive(selected)
 
     def _canvas_position_changed(self, cell):
+        if self.canvas_select.get_active():
+            rect = self.canvas_view.selection
+            hint = (_("{w} × {h} · Drag or use arrows to move · Esc cancels").format(w=rect[2], h=rect[3])
+                    if rect else _("Drag or use Shift + arrows to select"))
+            self.canvas_hint.set_text(hint)
+            self.canvas_hint.set_tooltip_text(hint)
+            return
         help_text = _("Arrows move · Space paints · Delete erases")
         if cell is None:
             self.canvas_hint.set_text(help_text)
@@ -343,6 +374,7 @@ class ArtworkEditor(Adw.Window):
         if drawing and not self.canvas_view.refresh():
             self.editor_pages.set_visible_child_name("text")
             return
+        self.canvas_select.set_visible(drawing)
         self.canvas_erase.set_visible(drawing)
         self.paint.set_visible(not drawing)
         self.erase.set_visible(not drawing)
@@ -354,6 +386,7 @@ class ArtworkEditor(Adw.Window):
             self._canvas_position_changed(None)
             self.canvas_view.canvas.grab_focus()
         else:
+            self.canvas_select.set_active(False)
             self.canvas_view.cancel_stroke()
             self._canvas_position_changed(None)
             self.editor.grab_focus()
@@ -412,12 +445,16 @@ class ArtworkEditor(Adw.Window):
     def _undo_edit(self, *_unused):
         buf = self.editor.get_buffer()
         if buf.get_can_undo():
+            self.canvas_view.cancel_stroke()
+            self.canvas_view.clear_selection()
             buf.undo()
         self._restore_editing_focus()
 
     def _redo_edit(self, *_unused):
         buf = self.editor.get_buffer()
         if buf.get_can_redo():
+            self.canvas_view.cancel_stroke()
+            self.canvas_view.clear_selection()
             buf.redo()
         self._restore_editing_focus()
 
@@ -506,8 +543,8 @@ class ArtworkEditor(Adw.Window):
         from artwork_library_view import ArtworkLibraryWindow
         parent = self.get_transient_for()
         if hasattr(parent, "_open_artwork_library"):
-            reference = self.path.resolve().relative_to(self.config_dir.resolve()).as_posix()
-            library = getattr(parent, "_artwork_library_window", None)
+            reference = self.path.resolve().relative_to(self.config_dir.resolve()).as_posix() if self.path else None
+            library = getattr(parent, "artwork_page", None)
             target = library._target if library and library._selected_reference == reference else None
             parent._open_artwork_library(target=target, reference=reference)
             return
@@ -552,14 +589,14 @@ class ArtworkEditor(Adw.Window):
         # Save Copy creates a separate project, never a new version of this buffer.
         parent = self.get_transient_for()
         if hasattr(parent, "_open_artwork_library"):
-            library = getattr(parent, "_artwork_library_window", None)
+            library = getattr(parent, "artwork_page", None)
             target = library._target if library else None
             parent._open_artwork_library(target=target, reference=reference)
-            parent._artwork_library_window.toasts.add_toast(
+            parent.artwork_page.toasts.add_toast(
                 Adw.Toast.new(_("Saved in My Artwork. Choose a display and press Apply.")))
         else:
             self._open_library()
-            self._library_window._show_added(reference)
+            self._library_window.page._show_added(reference)
 
     def _photo_closed(self, *_unused):
         self._photo_window = None
@@ -607,6 +644,8 @@ class ArtworkEditor(Adw.Window):
         self._replace_with_template(template, picker)
 
     def _replace_with_template(self, template, picker):
+        self.canvas_view.cancel_stroke()
+        self.canvas_view.clear_selection()
         self._commit_canvas_stroke(template.artwork)
         picker.close()
         self._restore_editing_focus()
@@ -627,23 +666,63 @@ class ArtworkEditor(Adw.Window):
     def _changed(self, *_unused):
         dirty = self._text() != self.original_text
         self.save_button.set_sensitive(dirty)
-        self.filename.set_text(("● " if dirty else "") + self.path.name)
+        self.filename.set_text(("● " if dirty else "") + self.compact_title.get_title())
 
     def cancel_active_stroke(self):
-        return self.canvas_view.cancel_stroke()
+        return self.canvas_view.escape()
 
     def _save_shortcut(self):
         if self.get_visible_dialog() is None and self.save_button.get_sensitive():
             self._save()
 
+    def _save_new(self, dialog, response):
+        if response != "save":
+            return
+        from artwork_library import save_generated_artwork
+        content = self._text()
+        try:
+            ref = save_generated_artwork(self.config_dir, self.new_name.get_text().strip(), content)
+        except (ValueError, OSError) as error:
+            self.toasts.add_toast(Adw.Toast.new(_("Could not save artwork: {error}").format(error=error)))
+            return
+        self.path = self.config_dir / ref
+        self.compact_title.set_title(self.path.name)
+        self.set_title(f"{_('Edit Artwork')} · {self.path.name}")
+        self.filename.set_tooltip_text(str(self.path))
+        if self._on_created:
+            self._on_created(ref)
+            self._on_created = None
+        self._saved(content)
+
     def _save(self, *_unused):
         content = self._text()
+        if self.path is None:
+            if not content.strip():
+                self.toasts.add_toast(Adw.Toast.new(_("Draw or type something before saving.")))
+                return
+            dialog = Adw.AlertDialog.new(_("Save Artwork"), _("Save a new file in My Artwork."))
+            self.new_name = Gtk.Entry(placeholder_text=_("Artwork name"), activates_default=True)
+            dialog.set_extra_child(self.new_name)
+            dialog.add_response("cancel", _("Cancel"))
+            dialog.add_response("save", _("Save"))
+            dialog.set_close_response("cancel")
+            dialog.set_default_response("save")
+            dialog.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
+            dialog.set_response_enabled("save", False)
+            self.new_name.connect("changed", lambda e: dialog.set_response_enabled("save", bool(e.get_text().strip())))
+            dialog.connect("response", self._save_new)
+            dialog.present(self)
+            self.new_name.grab_focus()
+            return
         try:
             save_artwork(self.path, content)
         except OSError as error:
             self.toasts.add_toast(Adw.Toast.new(
                 _("Could not save artwork: {error}").format(error=error)))
             return
+        self._saved(content)
+
+    def _saved(self, content):
         self.original_text = content
         self._saved_count += 1
         self._changed()

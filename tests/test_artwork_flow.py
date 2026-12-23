@@ -44,13 +44,50 @@ class ArtworkFlowTests(unittest.TestCase):
         h._monitor_connected = set(h.monitor_labels)
         h.monitor_artwork_entries = {k: Gtk.Entry() for k in h.monitor_labels}
         h.per_monitor = Adw.SwitchRow()
-        h.section_groups = {"appearance": Adw.PreferencesPage()}
-        h._make_artwork_changer()
+        h.sections = Adw.ViewStack()
+        h.sections.add_named(Gtk.Box(), "home")
+        h.set_content(h.sections)
+        h.set_default_size(700, 640)
+        h._make_artwork_page()
         h._open_artwork_library()
-        self.lib = h._artwork_library_window
+        self.lib = h.artwork_page
         self.addCleanup(h.destroy)
-        self.addCleanup(self.lib.destroy)
         settle()
+
+    def test_artwork_is_a_main_page_with_direct_actions(self):
+        self.assertIsInstance(self.lib, Adw.BreakpointBin)
+        self.assertIs(self.host.sections.get_visible_child(), self.lib)
+        self.assertIs(self.lib.get_root(), self.host)
+        for width in (960, 700, 360):
+            self.host.set_default_size(width, 630)
+            settle()
+            for b in (*self.lib.create_buttons, self.lib.apply_button, self.lib.open_button):
+                self.assertTrue(b.get_mapped())
+                ok, rect = b.compute_bounds(self.host)
+                self.assertTrue(ok)
+                self.assertLessEqual(rect.get_x() + rect.get_width(), width + 1)
+        self.host.sections.set_visible_child_name("home")
+        self.host._choose_monitor_artwork(None, "DP-1")
+        self.assertEqual(self.host.sections.get_visible_child_name(), "artwork")
+        self.assertEqual(self.lib._target, "DP-1")
+
+    def test_new_canvas_creates_nothing_until_save(self):
+        self.lib.new_button.emit("clicked")
+        draft = self.lib.draft
+        self.addCleanup(draft.destroy)
+        self.assertEqual(draft._text(), "")
+        self.assertEqual(list(self.art.parent.iterdir()), [self.art])
+        draft._commit_canvas_stroke("first")
+        draft._save_shortcut()
+        settle()
+        self.assertIsNotNone(draft.get_visible_dialog())
+        draft.new_name.set_text("waves")
+        self.click_response(draft.get_visible_dialog(), "save")
+        settle()
+        self.assertEqual(draft.path.read_text(), "first")
+        self.assertEqual(self.art.read_text(), "~~~")
+        self.assertEqual(self.lib._selected_reference, "artworks/waves-2.txt")
+        self.assertEqual(self.host._default_artwork_path(), self.logo)
 
     def select(self, ref):
         self.lib.listbox.select_row(next(row for row, item in self.lib._rows.items() if item.reference == ref))
@@ -64,7 +101,7 @@ class ArtworkFlowTests(unittest.TestCase):
         config = ctl.load_config()
         self.assertEqual(resolve_artwork_path(config, "DP-1", self.root, self.logo), self.art)
         self.assertEqual(resolve_preview_artwork(config, self.root, self.logo), self.art)
-        self.assertEqual(self.host.artwork_preview.get_text(), "~~~")
+        self.assertEqual(self.lib.preview.get_buffer().props.text, "~~~")
         self.assertEqual(self.logo.read_text(), "original")
         self.assertEqual(ctl.load_raw_config()["future"], 42)
         self.assertFalse(self.lib.apply_button.get_sensitive())
@@ -75,7 +112,7 @@ class ArtworkFlowTests(unittest.TestCase):
 
     def test_display_pick_confirm_and_return_to_default(self):
         self.host._choose_monitor_artwork(None, "DP-2")
-        self.assertIs(self.host._artwork_library_window, self.lib)
+        self.assertIs(self.host.artwork_page, self.lib)
         self.select(self.ref)
         self.lib.apply_button.emit("clicked")
         self.assertFalse(ctl.load_config()["per_monitor"])
@@ -114,20 +151,23 @@ class ArtworkFlowTests(unittest.TestCase):
         self.assertEqual(self.file.read_text(), "{}")
 
     def confirm(self):
-        dialog = self.lib.get_visible_dialog()
+        dialog = self.host.get_visible_dialog()
         self.assertIsNotNone(dialog)
         settle()
+        self.click_response(dialog, "apply")
+        for _step in range(6):
+            settle()
+            if self.host.get_visible_dialog() is None:
+                break
+        self.assertIsNone(self.host.get_visible_dialog())
+
+    def click_response(self, dialog, response):
         def buttons(widget):
             if isinstance(widget, Gtk.Button):
                 yield widget
             for child in widget:
                 yield from buttons(child)
-        next(b for b in buttons(dialog) if b.get_label() == dialog.get_response_label("apply")).emit("clicked")
-        for _step in range(6):
-            settle()
-            if self.lib.get_visible_dialog() is None:
-                break
-        self.assertIsNone(self.lib.get_visible_dialog())
+        next(b for b in buttons(dialog) if b.get_label() == dialog.get_response_label(response)).emit("clicked")
 
     def test_apply_all_clears_only_connected_choices(self):
         ctl.update_config_values({"per_monitor": True,
@@ -160,7 +200,7 @@ class ArtworkFlowTests(unittest.TestCase):
     def test_selection_revealed_after_adding_offscreen_file(self):
         for i in range(25):
             (self.art.parent / f"item-{i}.txt").write_text("item")
-        self.lib.set_default_size(390, 535)
+        self.host.set_default_size(390, 535)
         self.lib._show_added(self.ref)
         settle()
         settle()

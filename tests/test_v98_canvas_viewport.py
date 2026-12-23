@@ -88,7 +88,7 @@ class CanvasViewBehaviorTests(unittest.TestCase):
         host = SimpleNamespace(zoom=100, cell_width=10, cell_height=20,
                                _zoom_serial=0, PAD=16, _stroke={(2, 3)},
                                _stroke_origin=(22, 60), _previous_cell=(2, 3),
-                               _painting=True,
+                               _painting=True, _drag_selection=None,
                                canvas=SimpleNamespace(queue_draw=lambda: draws.append(True)),
                                get_hadjustment=lambda: h, get_vadjustment=lambda: v)
         host.cancel_stroke = lambda: namespace['cancel_stroke'](host)
@@ -134,7 +134,7 @@ class CanvasViewBehaviorTests(unittest.TestCase):
                                            ModifierType=SimpleNamespace(CONTROL_MASK=1, SHIFT_MASK=2),
                                            keyval_name=lambda key: key)})
         actions = []
-        host = SimpleNamespace(on_undo=lambda: actions.append('undo'),
+        host = SimpleNamespace(selecting=False, on_undo=lambda: actions.append('undo'),
                                on_redo=lambda: actions.append('redo'), shape=None)
         callback = namespace['_key_pressed']
         self.assertTrue(callback(host, None, 'z', None, 1))

@@ -8,7 +8,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, Pango, PangoCairo, Gdk, GLib
-from artwork_canvas import (CanvasShape, canvas_shape, validate_workspace,
+from artwork_canvas import (CanvasShape, canvas_shape, validate_workspace, move_block,
                             visible_cell_range, line_cells, paint_stroke, canvas_cell_at,
                             zoom_scroll_offset, ZOOM_LEVELS, move_canvas_cursor,
                             canvas_reveal_offset, KEYBOARD_DIRECTIONS)
@@ -42,6 +42,9 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         self.hover = None
         self.keyboard_cell = (0, 0)
         self.keyboard_active = False
+        self.selecting = False
+        self.selection = self._selection_anchor = self._drag_selection = None
+        self._preview_text = self._move_source = None
         self._stroke = set()
         self._stroke_origin = None
         self._previous_cell = None
@@ -79,9 +82,103 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         return self.buffer.get_text(self.buffer.get_start_iter(),
                                     self.buffer.get_end_iter(), False)
 
+    def set_selecting(self, active):
+        self.cancel_stroke()
+        self.selecting = active
+        self.clear_selection()
+        self.canvas.grab_focus()
+
+    def clear_selection(self):
+        self.selection = None
+        self._selection_anchor = None
+        self._move_source = None
+        self._drag_selection = None
+        self._preview_text = None
+        self.canvas.set_cursor_from_name("crosshair")
+        self._notify_cell(None)
+        self.canvas.queue_draw()
+
+    def escape(self):
+        if self.cancel_stroke():
+            return True
+        if self.selection:
+            self.clear_selection()
+            return True
+        return False
+
+    def _inside(self, cell):
+        if not cell or not self.selection:
+            return False
+        x, y, w, h = self.selection
+        return x <= cell[0] < x + w and y <= cell[1] < y + h
+
+    def _select_to(self, cell):
+        x, y = self._selection_anchor
+        col, row = cell
+        self.selection = (min(x, col), min(y, row), abs(col - x) + 1, abs(row - y) + 1)
+        self.keyboard_cell = cell
+        self._move_source = None
+        self._notify_cell(cell)
+        self.canvas.queue_draw()
+
+    def _move_to(self, rect, dx, dy, *, preview=False):
+        x, y, w, h = rect
+        dest = (min(max(x + dx, 0), self.shape.cols - w),
+                min(max(y + dy, 0), self.shape.rows - h))
+        # Repeated arrow nudges must not erase everything crossed on the way.
+        if self._move_source is None:
+            self._move_source = self._read_text(), rect
+        text, original = self._move_source
+        updated = move_block(text, original, dest, self.shape)
+        self.selection = (*dest, w, h)
+        if preview:
+            self._preview_text = updated
+        else:
+            self._preview_text = None
+            self._selection_anchor = dest
+            self.keyboard_cell = dest
+            if updated != self._read_text():
+                self.on_commit(updated)
+        self._notify_cell(dest)
+        self.canvas.queue_draw()
+
+    def _select_key(self, key, shift):
+        if key in KEYBOARD_DIRECTIONS:
+            if self.selection and not shift:
+                self._move_to(self.selection, *KEYBOARD_DIRECTIONS[key])
+                x, y, w, h = self.selection
+                self.keyboard_cell = (x + (w - 1 if key == 'right' else 0),
+                                      y + (h - 1 if key == 'down' else 0))
+            else:
+                if shift and not self.selection:
+                    self._selection_anchor = self.keyboard_cell
+                self.keyboard_cell = move_canvas_cursor(self.keyboard_cell, key, self.shape)
+                if shift:
+                    self._select_to(self.keyboard_cell)
+            self.keyboard_active = True
+            self._reveal_keyboard_cell()
+            self._notify_cell(self.keyboard_cell)
+            self.canvas.queue_draw()
+            return True
+        if key in ('backspace', 'delete', 'kp_delete') and self.selection:
+            x, y, w, h = self.selection
+            cells = ((i, j) for j in range(y, y + h) for i in range(x, x + w))
+            self.on_commit(paint_stroke(self._read_text(), cells, ' ', erase=True, workspace=self.shape))
+            self.clear_selection()
+            return True
+        if key == 'space':
+            self._selection_anchor = self.keyboard_cell
+            self._select_to(self.keyboard_cell)
+            return True
+        return False
+
     def cancel_stroke(self):
         """Never commit an unfinished stroke when leaving Canvas mode."""
-        active = self._painting or self._click_pending
+        active = self._painting or self._click_pending or self._drag_selection is not None
+        if self._drag_selection is not None:
+            self.selection, self._selection_anchor, self._move_source, self.keyboard_cell = self._drag_selection
+            self._drag_selection = self._preview_text = None
+            self._notify_cell(self.keyboard_cell)
         self._click_pending = False
         self._stroke.clear()
         self._stroke_origin = None
@@ -95,6 +192,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         requested = validate_workspace(CanvasShape(cols, rows))
         current = canvas_shape(self._read_text(), requested)
         self.cancel_stroke()
+        self.clear_selection()
         self.workspace = requested
         self.refresh()
         return current
@@ -151,6 +249,13 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         if key == 'kp_space':
             key = 'space'
         if state & Gdk.ModifierType.CONTROL_MASK:
+            if self.selecting and key == 'a' and self.shape:
+                lines = self._read_text().splitlines()
+                if lines and any(lines):
+                    self.cancel_stroke()
+                    self._selection_anchor = (0, 0)
+                    self._select_to((max(map(len, lines)) - 1, len(lines) - 1))
+                return True
             if key == 'z':
                 if state & Gdk.ModifierType.SHIFT_MASK:
                     self.on_redo()
@@ -165,6 +270,12 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         alt_mask = getattr(Gdk.ModifierType, 'ALT_MASK',
                            getattr(Gdk.ModifierType, 'MOD1_MASK', 0))
         super_mask = getattr(Gdk.ModifierType, 'SUPER_MASK', 0)
+        if self.selecting and self.shape and not state & (alt_mask | super_mask):
+            if key == 'escape':
+                return self.escape()
+            if self._drag_selection is not None:
+                return True
+            return self._select_key(key, bool(state & Gdk.ModifierType.SHIFT_MASK))
         if state & (alt_mask | super_mask | Gdk.ModifierType.SHIFT_MASK):
             return False
         if self.shape is None:
@@ -255,6 +366,8 @@ class AsciiCanvas(Gtk.ScrolledWindow):
 
     def _motion(self, _controller, x, y):
         cell = self._cell_at(x, y)
+        if self.selecting:
+            self.canvas.set_cursor_from_name("move" if self._inside(cell) else "crosshair")
         if cell != self.hover or self.keyboard_active:
             self.keyboard_active = False
             self.hover = cell
@@ -268,7 +381,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         self.canvas.queue_draw()
 
     def _click_pressed(self, _gesture, presses, x, y):
-        self._click_pending = presses == 1 and self._cell_at(x, y) is not None
+        self._click_pending = not self.selecting and presses == 1 and self._cell_at(x, y) is not None
 
     def _click_released(self, _gesture, presses, x, y):
         if not self._click_pending or self._painting:
@@ -299,6 +412,15 @@ class AsciiCanvas(Gtk.ScrolledWindow):
             self._notify_cell(cell)
         self._stroke_origin = (x, y)
         self._previous_cell = cell
+        if self.selecting:
+            if cell is not None:
+                self._drag_selection = (self.selection, self._selection_anchor,
+                                        self._move_source, self.keyboard_cell)
+                self._moving = self._inside(cell)
+                if not self._moving:
+                    self._selection_anchor = cell
+                    self._select_to(cell)
+            return
         self._stroke = {cell} if cell is not None else set()
         self._painting = cell is not None
         if not self._painting:
@@ -313,6 +435,19 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         self.canvas.queue_draw()
 
     def _drag_update(self, _gesture, dx, dy):
+        if self._drag_selection is not None:
+            x, y = self._stroke_origin
+            col = int((x + dx - self.PAD) // self.cell_width)
+            row = int((y + dy - self.PAD) // self.cell_height)
+            self.keyboard_cell = (min(max(0, col), self.shape.cols - 1),
+                                  min(max(0, row), self.shape.rows - 1))
+            if self._moving:
+                ox, oy = self._previous_cell
+                self._move_to(self._drag_selection[0], col - ox, row - oy, preview=True)
+            else:
+                self._select_to(self.keyboard_cell)
+            self._reveal_keyboard_cell()
+            return
         if not self._painting or self._stroke_origin is None:
             return
         x0, y0 = self._stroke_origin
@@ -328,6 +463,10 @@ class AsciiCanvas(Gtk.ScrolledWindow):
 
     def _drag_end(self, gesture, dx, dy):
         self._drag_update(gesture, dx, dy)
+        if self._drag_selection is not None:
+            self._drag_selection = None
+            if self._moving:
+                self._move_to(self.selection, 0, 0)
         if self._painting and self._stroke:
             try:
                 updated = paint_stroke(self._read_text(), self._stroke,
@@ -380,7 +519,18 @@ class AsciiCanvas(Gtk.ScrolledWindow):
             cr.stroke()
         # Layout only visible text. The character advances are fixed-width and
         # the substring is placed at its original column, preserving alignment.
-        lines = self._read_text().split('\n')
+        if self.selection:
+            x, y, w, h = self.selection
+            cr.rectangle(self.PAD + x * self.cell_width + 0.5,
+                         self.PAD + y * self.cell_height + 0.5,
+                         w * self.cell_width - 1, h * self.cell_height - 1)
+            cr.set_source_rgba(*highlight, 0.78)
+            cr.fill_preserve()
+            cr.set_source_rgb(0.24, 0.55, 0.92)
+            cr.set_line_width(1.5)
+            cr.stroke()
+        text = self._preview_text if self._preview_text is not None else self._read_text()
+        lines = text.split('\n')
         layout = area.create_pango_layout('')
         layout.set_font_description(self._font_description)
         cr.set_source_rgb(*ink)

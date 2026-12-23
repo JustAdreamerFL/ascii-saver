@@ -70,6 +70,7 @@ class TemplateMilestoneTests(unittest.TestCase):
             picker = types.SimpleNamespace(closed=0)
             picker.close = lambda: setattr(picker, 'closed', picker.closed + 1)
             host = types.SimpleNamespace(
+                canvas_view=types.SimpleNamespace(cancel_stroke=lambda: None, clear_selection=lambda: None),
                 _commit_canvas_stroke=lambda value: setattr(buffer, 'text', value),
                 _restore_editing_focus=lambda: None)
             method('_replace_with_template')(host, TEMPLATES[0], picker)

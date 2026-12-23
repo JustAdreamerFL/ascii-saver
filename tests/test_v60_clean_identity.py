@@ -11,7 +11,7 @@ class CleanIdentityTests(unittest.TestCase):
         actions = (SRC / "preferences_actions.py").read_text()
         menu = (SRC / "app_menu.py").read_text()
         app_actions = (SRC / "application_actions.py").read_text()
-        self.assertIn('("My Artwork", "Open", self._open_artwork_library)', (SRC / 'preferences_pages.py').read_text())
+        self.assertIn('self._make_artwork_page()', (SRC / 'preferences_pages.py').read_text())
         self.assertNotIn("'Edit Artwork', 'app.edit-artwork'", menu)
         self.assertIn('self.window._edit_default_artwork()', app_actions)
         self.assertIn('editor = ArtworkEditor(self, path, on_finished=finished, config_dir=ctl.config_dir)', actions)

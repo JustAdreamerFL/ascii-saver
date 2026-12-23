@@ -49,7 +49,7 @@ class EmbeddedPagesTests(unittest.TestCase):
                      if isinstance(node, ast.Assign)
                      and any(getattr(t, 'id', '') == 'PAGES' for t in node.targets))
         names = [element.elts[0].value for element in pages.value.elts]
-        self.assertEqual(names, ['home', 'general', 'appearance', 'displays',
+        self.assertEqual(names, ['home', 'general', 'appearance', 'artwork', 'displays',
                                  'animations', 'library', 'playlist', 'tools'])
         self.assertNotIn('preview', names)
         self.assertLess(names.index('library'), names.index('playlist'))
@@ -64,16 +64,16 @@ class EmbeddedPagesTests(unittest.TestCase):
         self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', editor)
         self.assertNotIn('Adw.ApplicationWindow', editor)
 
-    def test_appearance_page_builds_the_artwork_changer(self):
+    def test_dedicated_artwork_page_replaces_old_chooser(self):
         controls = read_source('preferences_controls.py')
         pages = read_source('preferences_pages.py')
-        self.assertIn('def _make_artwork_changer', controls)
-        self.assertIn('self._make_artwork_changer()', pages)
-        for action in ('_open_artwork_library', '_edit_default_artwork', '_reset_default_artwork'):
-            self.assertIn(action, controls)
+        self.assertIn('self._make_artwork_page()', pages)
+        self.assertIn('self.sections.add_titled(self.artwork_page, "artwork", "Artwork")', controls)
+        self.assertNotIn('_make_artwork_changer', controls)
+        self.assertNotIn('self._open_artwork_library', pages)
         actions = read_source('preferences_actions.py')
-        for method in ('_open_artwork_library', '_edit_default_artwork', '_reset_default_artwork',
-                       '_refresh_artwork_preview'):
+        self.assertIn('self.sections.set_visible_child_name("artwork")', actions)
+        for method in ('_open_artwork_library', '_edit_default_artwork', '_reset_default_artwork'):
             self.assertIn(f'def {method}', actions)
 
 

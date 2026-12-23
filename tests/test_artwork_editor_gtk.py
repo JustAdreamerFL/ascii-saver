@@ -33,6 +33,48 @@ class ArtworkEditorTests(unittest.TestCase):
         self.win.present()
         settle()
 
+    def test_select_move_overlap_preview_cancel_and_undo(self):
+        c = self.canvas
+        self.win.canvas_select.set_active(True)
+        cw, ch = c.cell_width, c.cell_height
+        c._drag_begin(None, 17 + cw, 17 + ch)
+        c._drag_end(None, -cw, -ch)
+        self.assertEqual(c.selection, (0, 0, 2, 2))
+        self.assertFalse(self.buf.get_can_undo())
+        c._drag_begin(None, 17, 17)
+        c._drag_update(None, cw, ch)
+        self.assertEqual(self.win._text(), self.original)
+        self.assertTrue(self.win.close_keys.emit("key-pressed", Gdk.KEY_Escape, 0, 0))
+        c._drag_end(None, cw, ch)
+        self.assertEqual(self.win._text(), self.original)
+        c._drag_begin(None, 17, 17)
+        c._drag_end(None, cw, ch)
+        self.assertEqual(self.win._text(), "  \n ab\n cd\n")
+        self.assertEqual(c.selection, (1, 1, 2, 2))
+        self.assertEqual(self.path.read_text(), self.original)
+        self.win._undo_edit()
+        self.assertEqual(self.win._text(), self.original)
+        self.assertIsNone(c.selection)
+        self.win._redo_edit()
+        self.assertEqual(self.win._text(), "  \n ab\n cd\n")
+
+    def test_keyboard_selection_and_bounded_move(self):
+        c = self.canvas
+        self.win.canvas_select.set_active(True)
+        c._key_pressed(None, Gdk.KEY_Down, 0, Gdk.ModifierType.SHIFT_MASK)
+        self.assertEqual(c.selection, (0, 0, 1, 2))
+        c._key_pressed(None, Gdk.KEY_Left, 0, 0)
+        self.assertFalse(self.buf.get_can_undo())
+        c._key_pressed(None, Gdk.KEY_Right, 0, 0)
+        self.assertEqual(self.win._text(), " a\n c\n")
+        self.assertEqual(c.selection, (1, 0, 1, 2))
+        self.assertTrue(self.win.close_keys.emit("key-pressed", Gdk.KEY_Escape, 0, 0))
+        self.assertIsNone(c.selection)
+        self.win.canvas_erase.set_active(True)
+        self.assertFalse(self.win.canvas_select.get_active())
+        self.win._undo_edit()
+        self.assertEqual(self.win._text(), self.original)
+
     def test_text_selection_actions_keep_selection_and_undo(self):
         self.win.editor_pages.set_visible_child_name("text")
         self.buf.select_range(*self.buf.get_bounds())
@@ -113,7 +155,7 @@ class ArtworkEditorTests(unittest.TestCase):
         settle()
         self.assertLess(self.win.get_width(), 460)
         for control in (self.win.canvas_ink, self.win.canvas_zoom, self.win.canvas_workspace,
-                        self.win.canvas_erase, self.win.canvas_grid, self.win.save_button):
+                        self.win.canvas_erase, self.win.canvas_select, self.win.canvas_grid, self.win.save_button):
             ok, rect = control.compute_bounds(self.win)
             self.assertTrue(ok and control.get_mapped())
             self.assertGreaterEqual(rect.get_x(), 0)
@@ -150,7 +192,7 @@ class ArtworkEditorTests(unittest.TestCase):
         self.win._open_library()
         library = self.win._library_window
         self.addCleanup(library.destroy)
-        library._open_artwork()
+        library.page._open_artwork()
         opened = [w for w in Gtk.Window.list_toplevels()
                   if isinstance(w, ArtworkEditor) and w.path == self.path]
         for extra in opened:
@@ -158,7 +200,7 @@ class ArtworkEditorTests(unittest.TestCase):
                 self.addCleanup(extra.destroy)
         self.assertEqual(opened, [self.win])
         self.win._save_shortcut()
-        preview = library.preview.get_buffer()
+        preview = library.page.preview.get_buffer()
         self.assertEqual(preview.get_text(*preview.get_bounds(), False), "draft")
 
     def test_library_preview_reachable_in_small_window(self):
@@ -167,18 +209,20 @@ class ArtworkEditorTests(unittest.TestCase):
         self.addCleanup(library.destroy)
         library.set_default_size(420, 540)
         settle()
-        item = library.preview
-        while item and not (isinstance(item, Gtk.ScrolledWindow) and item.get_child() != library.preview):
+        library.page.actual.set_active(True)
+        settle()
+        item = library.page.preview
+        while item and not (isinstance(item, Gtk.ScrolledWindow) and item.get_child() != library.page.preview):
             item = item.get_parent()
         if item:
             adj = item.get_vadjustment()
             adj.set_value(adj.get_upper() - adj.get_page_size())
             settle()
-        bounds = library.preview.compute_bounds(library)[1]
+        bounds = library.page.preview.compute_bounds(library)[1]
         self.assertLess(bounds.get_y(), library.get_height() - 70)
         self.assertLessEqual(bounds.get_y() + bounds.get_height(), library.get_height() + 1)
 
-    def test_appearance_tracks_saved_file_and_protects_open_draft(self):
+    def test_artwork_page_tracks_saved_file_and_protects_open_draft(self):
         from unittest.mock import patch
         import ctl
         from preferences_actions import PreferenceActionsMixin
@@ -194,16 +238,15 @@ class ArtworkEditorTests(unittest.TestCase):
         with patch.object(ctl, "config_dir", self.path.parent), patch.object(ctl, "data_dir", self.path.parent):
             parent = Settings()
             self.addCleanup(parent.destroy)
-            group = Adw.PreferencesGroup()
-            parent.section_groups = {"appearance": group}
-            parent.set_content(group)
-            parent._make_artwork_changer()
+            parent.sections = Adw.ViewStack()
+            parent.set_content(parent.sections)
+            parent._make_artwork_page()
             parent.set_default_size(580, 400)
             parent.present()
             settle()
             self.win._commit_canvas_stroke("first save")
             self.win._save_shortcut()
-            self.assertEqual(parent.artwork_preview.get_text(), "first save")
+            self.assertEqual(parent.artwork_page.preview.get_buffer().props.text, "first save")
             self.win._commit_canvas_stroke("unsaved draft")
             with self.assertRaises(OSError):
                 parent._write_default_artwork("replacement")

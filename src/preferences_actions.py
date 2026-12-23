@@ -19,26 +19,8 @@ class PreferenceActionsMixin:
         from artwork_selection import default_artwork_path
         return default_artwork_path(ctl.load_config(), ctl.config_dir, ctl.config_dir / "logo.txt")
 
-    def _refresh_artwork_preview(self) -> None:
-        """Show the file the renderer will actually read, not a cached copy."""
-        if not hasattr(self, "artwork_preview"):
-            return
-        path = self._default_artwork_path()
-        try:
-            text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
-            text = ""
-        lines = text.splitlines()
-        self.artwork_preview.set_text("\n".join(lines[:6]))
-        if hasattr(self, "artwork_reset"):
-            self.artwork_reset.set_tooltip_text(
-                _("Use logo.txt again") if path != ctl.config_dir / "logo.txt" else _("Restore the shipped artwork"))
-        self.artwork_name.set_text(
-            _("{file} · {lines} lines").format(file=path.name, lines=len(lines)) if lines else _("No artwork file"))
-
     def artwork_saved(self, path):
-        if path.resolve() == self._default_artwork_path().resolve():
-            self._refresh_artwork_preview()
+        self.artwork_page.artwork_saved(path)
         self._refresh_fit_warnings()
 
     def _write_default_artwork(self, text: str) -> None:
@@ -51,15 +33,9 @@ class PreferenceActionsMixin:
         os.replace(temporary, target)
 
     def _open_artwork_library(self, _button=None, *, target=None, reference=None) -> None:
-        from artwork_library_view import ArtworkLibraryWindow
-        window = getattr(self, "_artwork_library_window", None)
-        if window is None:
-            window = ArtworkLibraryWindow(self, ctl.config_dir, target=target, reference=reference)
-            self._artwork_library_window = window
-            window.connect("close-request", self._artwork_library_closed)
-        else:
-            window.focus_target(target, reference)
-        window.present()
+        self.artwork_page.focus_target(target, reference)
+        self.sections.set_visible_child_name("artwork")
+        self.present()
 
     def _artwork_applied(self, connectors, enabled):
         """Synchronize only committed assignments, leaving other form edits dirty."""
@@ -86,14 +62,7 @@ class PreferenceActionsMixin:
             baseline[-3] = tuple(sorted(art.items()))
             self._saved_snapshot = tuple(baseline)
             self._mark_dirty()
-        self._refresh_artwork_preview()
         self._refresh_fit_warnings()
-
-    def _artwork_library_closed(self, *_args):
-        self._artwork_library_window = None
-        # The library can edit the default artwork in place.
-        self._refresh_artwork_preview()
-        return False
 
     def _reset_default_artwork(self, _button=None) -> None:
         if self._default_artwork_path() != ctl.config_dir / "logo.txt" and (ctl.config_dir / "logo.txt").is_file():
@@ -103,8 +72,8 @@ class PreferenceActionsMixin:
                 self._set_notice(_("Cannot change artwork: {error}").format(error=error), error=True)
                 return
             self._artwork_applied(set(), False)
-            if getattr(self, "_artwork_library_window", None):
-                self._artwork_library_window._refresh(select_reference="logo.txt")
+            if getattr(self, "artwork_page", None):
+                self.artwork_page._refresh(select_reference="logo.txt")
             return
         dialog = Adw.AlertDialog.new(_("Restore default artwork?"),
                                      _("This replaces the current artwork with the original file."))
@@ -134,10 +103,9 @@ class PreferenceActionsMixin:
         except (OSError, UnicodeError, SystemExit) as error:
             self._set_notice(_("Cannot restore artwork: {error}").format(error=error), error=True)
             return
-        self._refresh_artwork_preview()
         self._refresh_fit_warnings()
-        if getattr(self, "_artwork_library_window", None):
-            self._artwork_library_window._refresh(select_reference="logo.txt")
+        if getattr(self, "artwork_page", None):
+            self.artwork_page._refresh(select_reference="logo.txt")
         self._set_notice(_("Shipped artwork restored."))
 
     def _edit_default_artwork(self, _button=None) -> None:
@@ -163,7 +131,7 @@ class PreferenceActionsMixin:
             # Report completion only when the editor actually closes.
             if self._default_artwork_editor is editor:
                 self._default_artwork_editor = None
-            self._refresh_artwork_preview()
+            self.artwork_page._refresh()
             self._set_notice(message)
 
         try:

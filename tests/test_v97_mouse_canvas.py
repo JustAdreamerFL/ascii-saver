@@ -185,6 +185,7 @@ class CanvasDirectGestureTests(unittest.TestCase):
         host = SimpleNamespace(
             text=source, shape=CanvasShape(48, 18), _stroke=set(), _stroke_origin=None,
             _previous_cell=None, _painting=False, keyboard_active=False,
+            selecting=False, _drag_selection=None,
             keyboard_cell=(0, 0),
             _notify_cell=lambda cell: None,
             _cell_at=lambda x, y: (int(x), int(y)) if 0 <= x < 48 and 0 <= y < 18 else None,

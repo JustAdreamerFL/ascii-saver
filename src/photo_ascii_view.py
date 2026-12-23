@@ -11,8 +11,8 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 gi.require_version('GdkPixbuf', '2.0')
-gi.require_version('PangoCairo', '1.0')
-from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GdkPixbuf, Pango, PangoCairo
+from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GdkPixbuf, Pango
+from adwaita_ui import draw_fitted_artwork
 from window_shortcuts import install_close_shortcuts
 
 from photo_ascii import (AVAILABLE_RAMPS, CUSTOM_RAMP_NAME, DEFAULT_CUSTOM_RAMP,
@@ -278,19 +278,7 @@ class PhotoAsciiWindow(Adw.Window):
         self.views.set_visible_child_name("photo" if source else "actual" if self.zoom.get_active() else "fit")
 
     def _draw_preview(self, area, cr, width, height):
-        if not self._artwork or width <= 12 or height <= 12:
-            return
-        # Scale the complete shaped grid, not the image or individual lines.
-        layout = area.create_pango_layout(self._artwork.rstrip("\n"))
-        layout.set_font_description(Pango.FontDescription.from_string("Monospace 14"))
-        w, h = layout.get_pixel_size()
-        scale = min((width - 12) / max(w, 1), (height - 12) / max(h, 1))
-        cr.save()
-        cr.translate((width - w * scale) / 2, (height - h * scale) / 2)
-        cr.scale(scale, scale)
-        Gdk.cairo_set_source_rgba(cr, area.get_color())
-        PangoCairo.show_layout(cr, layout)
-        cr.restore()
+        draw_fitted_artwork(area, cr, width, height, self._artwork)
 
     def _update_export(self, *_unused):
         valid = bool(self._artwork.strip())

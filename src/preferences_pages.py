@@ -89,7 +89,7 @@ class PageBuilderMixin:
                 self.shared_palette_label = row
                 self.shared_palette_widget = widget
         self.section_groups["appearance"].add(self.palette_advanced)
-        self._make_artwork_changer()
+        self._make_artwork_page()
         # The shared palette remains the fallback, including when overrides are on.
         background_reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         background_reset.add_css_class("flat")
@@ -170,7 +170,6 @@ class PageBuilderMixin:
         tools = self._page_boxes["tools"]
         tools_group = make_group(_("Tools"))
         for label, action, callback in (
-            (N_("My Artwork"), N_("Open"), self._open_artwork_library),
             (N_("Performance History"), N_("Graphs"), self._open_performance),
             (N_("Measured Durations"), N_("Open"), self._open_duration_profiles),
             (N_("Diagnostics"), N_("Open"), self._open_diagnostics),

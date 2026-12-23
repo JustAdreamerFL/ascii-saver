@@ -23,8 +23,9 @@ MAX_ASSET_BYTES = 2_000_000
 MAX_META_BYTES = 8192
 MAX_TAGS = 12
 MAX_TAG_LENGTH = 24
-PREVIEW_LINES = 32
-PREVIEW_COLUMNS = 112
+# Fit the complete editable canvas, including tall photo conversions.
+PREVIEW_LINES = 100
+PREVIEW_COLUMNS = 200
 
 
 @dataclass(frozen=True)

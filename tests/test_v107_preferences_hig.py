@@ -70,7 +70,7 @@ class PreferencesHIGTests(unittest.TestCase):
         menu=source('app_menu.py')
         app=source('application_actions.py')
         page=source('preferences_pages.py')
-        for method in ('self._open_artwork_library', 'self._open_performance',
+        for method in ('self._make_artwork_page', 'self._open_performance',
                        'self._open_duration_profiles', 'self._open_diagnostics'):
             self.assertIn(method, page)
         self.assertIn('tools.append(tools_group)', page)

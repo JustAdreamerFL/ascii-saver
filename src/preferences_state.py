@@ -301,9 +301,8 @@ class PreferenceStateMixin:
             self._set_notice(_("Could not save preferences: {error}").format(error=error), error=True)
             return
         self._mark_saved()
-        self._refresh_artwork_preview()
-        if getattr(self, "_artwork_library_window", None):
-            self._artwork_library_window._refresh()
+        if getattr(self, "artwork_page", None):
+            self.artwork_page._refresh()
         self._set_notice(_("Saved."))
         # The status and playback controls live in this same window. Refresh
         # them immediately rather than waiting for the two-second poll.

@@ -170,7 +170,7 @@ class UIAndPackageContracts(unittest.TestCase):
         for text in ('self._browse_online', 'OnlineArtworkWindow(',
                      "Gtk.Button(label='Save Details')", 'save_metadata(',
                      'self._refresh(select_reference=reference)',
-                     "narrow.add_setter(self.apply_row, 'orientation', Gtk.Orientation.VERTICAL)"):
+                     "bp.add_setter(self.apply_row, 'orientation', Gtk.Orientation.VERTICAL)"):
             self.assertIn(text, gallery)
         for text in ('Thread(target=worker', 'GLib.idle_add(', 'load_collection(',
                      'filter_collection(', 'import_remote(', 'Adw.AlertDialog.new(',

@@ -16,6 +16,7 @@ PAGES = (
     ("home", N_("Home"), "go-home-symbolic"),
     ("general", N_("Playback"), "preferences-system-symbolic"),
     ("appearance", N_("Appearance"), "applications-graphics-symbolic"),
+    ("artwork", N_("Artwork"), "image-x-generic-symbolic"),
     ("displays", N_("Displays"), "video-display-symbolic"),
     ("animations", N_("Animations"), "media-playlist-shuffle-symbolic"),
     ("library", N_("Effect Library"), "view-grid-symbolic"),
@@ -24,11 +25,11 @@ PAGES = (
 )
 # Pages built by the shell itself; the library and playlist pages fill their
 # own content from their editors.
-SHELL_PAGES = tuple(name for name, _title, _icon in PAGES if name not in ("library", "playlist"))
+SHELL_PAGES = tuple(name for name, _title, _icon in PAGES if name not in ("library", "playlist", "artwork"))
 
 class ShellBuilderMixin:
     def _make_shell(self):
-        self.set_default_size(700, 680)
+        self.set_default_size(1050, 700)
         self.set_size_request(360, 320)
         self._loading_preferences = True
         self._pending_changes = False
@@ -37,6 +38,7 @@ class ShellBuilderMixin:
         # Native libadwaita pages with a single compact selector.
         # Avoid forcing a minimum width on narrow/tiled desktops.
         self.sections = Adw.ViewStack()
+        self.sections.set_hhomogeneous(False)
         self._page_boxes = {}
         for name, title, icon in PAGES:
             if name not in SHELL_PAGES:
@@ -136,7 +138,9 @@ class ShellBuilderMixin:
         self.navigation_list.connect("row-selected", lambda _list, row: (
             self.sections.set_visible_child_name(names[row.get_index()])
             if row is not None and not self._categories_sync else None))
-        self.wide_sidebar.append(self.navigation_list)
+        nav_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        nav_scroll.set_child(self.navigation_list)
+        self.wide_sidebar.append(nav_scroll)
         self.nav_layout = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.nav_layout.append(self.wide_sidebar_revealer)
         self.nav_layout.append(self.sections)
@@ -215,4 +219,3 @@ class ShellBuilderMixin:
         # The fixed minimum is small enough for a tiled desktop, and does not
         # include a hidden wide tab widget in the size requisition.
         self.connect("close-request", self._preferences_closing)
-

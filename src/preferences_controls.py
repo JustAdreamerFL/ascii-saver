@@ -23,7 +23,7 @@ class PreferenceControlsMixin:
         section_groups = {}
         for name, title, description in (
             ("general", N_("Activation"), None),
-            ("appearance", N_("Artwork and colors"), None),
+            ("appearance", N_("Font and colors"), None),
             ("displays", N_("Monitor layout"), None),
             ("animations", N_("Animation playback"), None),
         ):
@@ -115,49 +115,11 @@ class PreferenceControlsMixin:
         self._replace_shared_palette(DEFAULT_CONFIG["palette"])
 
         self.section_groups = section_groups
-    def _make_artwork_changer(self):
-        """Change the active default artwork from Appearance, not only in Tools.
-
-        The row mirrors the per-display artwork picker: the current file is
-        named in place, and changing, editing, browsing or restoring artwork
-        all act on the same file the renderer reads at launch.
-        """
-        group = make_group(
-            _("Artwork"), _("Default ASCII artwork for displays without their own file."))
-        self.artwork_preview = Gtk.Label(xalign=0, css_classes=["monospace", "dim-label"])
-        self.artwork_preview.set_lines(6)
-        self.artwork_preview.set_ellipsize(Pango.EllipsizeMode.END)
-        self.artwork_preview.set_max_width_chars(48)
-        self.artwork_name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE)
-        self.artwork_name.set_max_width_chars(32)
-        controls = Gtk.Box(spacing=6)
-        library = Gtk.Button(label=_("My Artwork"))
-        library.set_tooltip_text(_("Choose, import or assign artwork to displays"))
-        library.connect("clicked", self._open_artwork_library)
-        edit = Gtk.Button(label=_("Edit"))
-        edit.set_tooltip_text(_("Open the default artwork in the editor"))
-        edit.connect("clicked", self._edit_default_artwork)
-        reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
-        reset.add_css_class("flat")
-        reset.set_tooltip_text(_("Restore the artwork shipped with ASCII Saver"))
-        reset.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_("Restore the shipped artwork")])
-        reset.connect("clicked", self._reset_default_artwork)
-        self.artwork_reset = reset
-        library.add_css_class("suggested-action")
-        controls.append(library)
-        controls.append(edit)
-        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
-        file_row = Gtk.Box(spacing=6)
-        self.artwork_name.set_hexpand(True)
-        file_row.append(self.artwork_name)
-        file_row.append(reset)
-        layout.append(file_row)
-        layout.append(self.artwork_preview)
-        layout.append(controls)
-        group.add(layout)
-        self.section_groups["appearance"].add(group)
-        self._refresh_artwork_preview()
+    def _make_artwork_page(self):
+        from artwork_library_view import ArtworkPage
+        self.artwork_page = ArtworkPage(self, ctl.config_dir)
+        info = self.sections.add_titled(self.artwork_page, "artwork", _("Artwork"))
+        info.set_icon_name("image-x-generic-symbolic")
 
     def _color_button(self, color, position, scope):
         rgba = Gdk.RGBA()
@@ -492,8 +454,8 @@ class PreferenceControlsMixin:
                 self._saved_snapshot, self._preference_snapshot(), new)
         if hasattr(self, "_saved_snapshot") and not self._loading_preferences:
             self._mark_dirty()
-        if getattr(self, "_artwork_library_window", None):
-            self._artwork_library_window._refresh()
+        if getattr(self, "artwork_page", None):
+            self.artwork_page._refresh()
         return new, old
 
     def _edit_monitor_artwork(self, _button, connector):

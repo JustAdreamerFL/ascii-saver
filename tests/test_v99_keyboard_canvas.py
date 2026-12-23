@@ -82,7 +82,7 @@ class CanvasKeyboardWiringTests(unittest.TestCase):
         commits, notices, positions, redraws = [], [], [], []
         h, v = _Adjustment(), _Adjustment()
         host = SimpleNamespace(shape=CanvasShape(48, 18), keyboard_cell=(0, 0),
-                               keyboard_active=False, _painting=False, _zoom_serial=1, PAD=16,
+                               keyboard_active=False, _painting=False, selecting=False, _zoom_serial=1, PAD=16,
                                cell_width=10, cell_height=20, text='abc\n',
                                get_ink=lambda: '#', is_erasing=lambda: False, on_error=notices.append,
                                on_position=positions.append,
@@ -158,7 +158,8 @@ class CanvasKeyboardWiringTests(unittest.TestCase):
                                  get_text=lambda: status.text,
                                  set_tooltip_text=lambda v: setattr(status, 'tooltip', v))
         refreshes = []
-        host = SimpleNamespace(canvas_hint=status, _canvas_commit_in_progress=True,
+        host = SimpleNamespace(canvas_select=SimpleNamespace(get_active=lambda: False),
+                               canvas_hint=status, _canvas_commit_in_progress=True,
                                editor_pages=SimpleNamespace(get_visible_child_name=lambda: 'canvas'),
                                canvas_view=SimpleNamespace(refresh=lambda: refreshes.append(1) or True),
                                _sync_canvas_dimensions=lambda: None)

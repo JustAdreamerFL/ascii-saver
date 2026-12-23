@@ -128,9 +128,10 @@ class PhotoDialogTests(unittest.TestCase):
                 self.assertLessEqual(box.get_x() + box.get_width(), w.get_width() + 1)
 
     def test_library_photo_save_reopen_and_variant_preserve_original(self):
-        lib = ArtworkLibraryWindow(self.host, self.root)
-        self.addCleanup(lib.destroy)
-        lib.present()
+        window = ArtworkLibraryWindow(self.host, self.root)
+        self.addCleanup(window.destroy)
+        window.present()
+        lib = window.page
         lib._add_photo()
         w = lib._photo_window
         self.addCleanup(w.destroy)

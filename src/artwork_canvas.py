@@ -61,6 +61,40 @@ def canvas_shape(text: str, workspace: CanvasShape | None = None) -> CanvasShape
                        max(requested.rows, len(lines)))
 
 
+def move_block(text, rect, dest, workspace):
+    """Move a rectangle from a snapshot so overlapping moves never smear.
+
+    Spaces inside the rectangle move too. Do not materialize empty workspace
+    rows or pad beyond the last glyph when a selection extends past the art.
+    """
+    lines, trailing = _lines(text)
+    x, y, width, height = rect
+    left, top = dest
+    if (width < 1 or height < 1 or min(x, y, left, top) < 0
+            or max(x, left) + width > workspace.cols or max(y, top) + height > workspace.rows):
+        raise ValueError(_('Stroke outside the canvas.'))
+    if (x, y) == dest:
+        return text
+    block = [line[x:x + width] for line in lines[y:y + height]]
+    if not any(row.strip(' ') for row in block):
+        return text
+    for i in range(y, min(len(lines), y + height)):
+        line = lines[i]
+        if x < len(line):
+            lines[i] = line[:x] + ' ' * min(width, len(line) - x) + line[x + width:]
+    for i in range(height):
+        row = block[i] if i < len(block) else ''
+        end = left + len(row.rstrip(' ')) if row.rstrip(' ') else 0
+        if not end and top + i >= len(lines):
+            continue
+        while top + i >= len(lines):
+            lines.append('')
+        line = lines[top + i].ljust(end)
+        n = min(width, max(0, len(line) - left))
+        lines[top + i] = line[:left] + row.ljust(n)[:n] + line[left + width:]
+    return '\n'.join(lines) + ('\n' if trailing else '')
+
+
 def line_cells(x0: int, y0: int, x1: int, y1: int) -> tuple[tuple[int, int], ...]:
     """Inclusive Bresenham raster, so quick mouse movement has no gaps."""
     if any(not isinstance(v, int) or abs(v) > MAX_TEXT for v in (x0, y0, x1, y1)):

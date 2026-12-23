@@ -106,8 +106,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(_orient(90, 20), 'Landscape')
         self.assertEqual(_orient(10, 35), 'Portrait')
         self.assertEqual(_orient(50, 30), 'Square')
-        preview = _safe_preview('\n'.join(['long\x1b[31m' + 'x'*200]*45))
-        self.assertLessEqual(len(preview.splitlines()), 33)
+        preview = _safe_preview('\n'.join(['long\x1b[31m' + 'x'*220]*105))
+        self.assertLessEqual(len(preview.splitlines()), 101)
+        editable = '\n'.join(['#' * 200] * 100)
+        self.assertEqual(_safe_preview(editable), editable)
         self.assertNotIn('\x1b', preview)
         self.assertTrue(preview.endswith('…'))
 
@@ -134,7 +136,7 @@ class CatalogUIContracts(unittest.TestCase):
             self.assertIn(text, editor)
         for text in ('Gtk.SearchEntry(', 'self.kind = Gtk.DropDown',
                      'self.orientation = Gtk.DropDown', 'self.preview = Gtk.TextView(editable=False',
-                     "max-width: 730sp", 'save_metadata(self.config_dir, selected.reference, ArtworkMetadata(',
+                     "max-width: 610sp", 'save_metadata(self.config_dir, selected.reference, ArtworkMetadata(',
                      'save_generated_artwork(self.config_dir, template.title, template.artwork)',
                      'ArtworkEditor(parent, path, config_dir=self.config_dir,',
                      'self._opened_editors.get(ref)', 'self.open_button.set_sensitive(asset is not None)'):

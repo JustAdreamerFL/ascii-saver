@@ -103,7 +103,7 @@ class WorkspaceUIContracts(unittest.TestCase):
         source = 'abc\n' + 'x' * 110
         events = []
         host = SimpleNamespace(workspace=CanvasShape(48, 18), text=source,
-                               cancel_stroke=lambda: events.append('cancel'),
+                               cancel_stroke=lambda: events.append('cancel'), clear_selection=lambda: None,
                                refresh=lambda: events.append('refresh'),
                                _read_text=lambda: source)
         host.set_workspace = lambda w, h: scope['set_workspace'](host, w, h)
@@ -138,7 +138,7 @@ class WorkspaceUIContracts(unittest.TestCase):
         text = '\n'.join(('x' * 180) for _ in range(100))
         host = SimpleNamespace(shape=CanvasShape(180, 100), PAD=16, cell_width=10,
                                cell_height=20, show_grid=True,
-                               _font_description=object(), _painting=False,
+                               _font_description=object(), _painting=False, selection=None, _preview_text=None,
                                _stroke=set(), hover=None, keyboard_active=False,
                                get_hadjustment=lambda: SimpleNamespace(get_value=lambda: 16 + 70 * 10,
                                                                        get_page_size=lambda: 100),

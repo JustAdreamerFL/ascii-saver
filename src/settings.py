@@ -94,6 +94,14 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
             if getattr(self, "_default_artwork_editor", None) is not None:
                 artwork_editor.present()
                 return True
+        from artwork_editor import ArtworkEditor
+        for editor in Gtk.Window.list_toplevels():
+            if isinstance(editor, ArtworkEditor) and editor.get_transient_for() == self and editor.get_visible():
+                editor.close()
+                if editor.get_visible():
+                    editor.present()
+                    return True
+        self.artwork_page._closing()
         self._closed = True
         if getattr(self, "_status_timer", None) is not None:
             GLib.source_remove(self._status_timer)
@@ -106,8 +114,7 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
             self._playlist_json_window = None
         # Read-only tool windows are transient to this window. Close them
         # explicitly instead of leaving orphans over a destroyed parent.
-        for attribute in ("_diagnostics_window", "duration_window", "_performance_window",
-                          "_artwork_library_window"):
+        for attribute in ("_diagnostics_window", "duration_window", "_performance_window"):
             tool_window = getattr(self, attribute, None)
             if tool_window is not None:
                 tool_window.close()

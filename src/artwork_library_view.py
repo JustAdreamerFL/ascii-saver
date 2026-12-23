@@ -10,8 +10,9 @@ from pathlib import Path
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Gtk, Adw, Pango, Gdk, Gio, GLib
+from gi.repository import Gtk, Adw, Pango, Gdk, Gio, GLib, GObject
 import ctl
+from adwaita_ui import draw_fitted_artwork
 from helpers import load_config
 from artwork_selection import default_artwork_path, resolve_artwork_path
 from window_shortcuts import install_close_shortcuts
@@ -24,12 +25,29 @@ from i18n import _, N_
 
 
 class ArtworkLibraryWindow(Adw.Window):
-    def __init__(self, parent, config_dir: Path, *, target=None, reference=None):
-        super().__init__(transient_for=parent, title=_('My Artwork'))
+    """Standalone editor host. Settings embeds the very same page directly."""
+    def __init__(self, parent, config_dir: Path):
+        super().__init__(transient_for=parent, title=_("My Artwork"))
         install_close_shortcuts(self, Gtk, Gdk)
-        self.set_size_request(360, 420)
-        self.config_dir = Path(config_dir)
         self.set_default_size(930, 650)
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self.page = ArtworkPage(self, config_dir)
+        toolbar.set_content(self.page)
+        self.set_content(toolbar)
+        self.connect("close-request", self.page._closing)
+
+    def artwork_saved(self, path):
+        self.page.artwork_saved(path)
+
+
+class ArtworkPage(Adw.BreakpointBin):
+    def __init__(self, host, config_dir: Path):
+        super().__init__(hexpand=True, vexpand=True)
+        self.set_size_request(320, 260)
+        self.host = host
+        self.config_dir = Path(config_dir)
+        self.draft = None
         self._assets = []
         self._rows = {}
         self._opened_editors = {}
@@ -44,28 +62,42 @@ class ArtworkLibraryWindow(Adw.Window):
         self._targets = []
         self._config = {}
         self._displays = {}
-        self.connect("close-request", self._closing)
-
         toolbar = Adw.ToolbarView()
-        header = Adw.HeaderBar()
-        toolbar.add_top_bar(header)
-        add = Gtk.MenuButton(label=_("Add"))
-        popover = Gtk.Popover()
+        creation = Gtk.Box(spacing=6, margin_start=16, margin_end=16, margin_top=12, margin_bottom=4)
+        primary, sources = Gtk.Box(spacing=6), Gtk.Box(spacing=6)
+        creation.append(primary)
+        creation.append(sources)
+        self.create_buttons = []
+        for box, label, tip, callback in (
+                (primary, _("New"), _("Start with a blank canvas"), self._new_artwork),
+                (primary, _("Photo to ASCII"), _("Choose Photo…"), self._add_photo),
+                (sources, _("Templates"), _("From Template"), self._from_template),
+                (sources, _("Import"), _("Import Text File…"), self._import_file),
+                (sources, _("Online"), _("Browse Online"), self._browse_online)):
+            button = Gtk.Button(label=label, tooltip_text=tip)
+            button.connect("clicked", callback)
+            self.create_buttons.append(button)
+            box.append(button)
+        self.new_button = self.create_buttons[0]
+        more = Gtk.Popover()
         options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        for label, callback in ((_("Photo to ASCII"), self._add_photo),
-                                (_("Import Text File…"), self._import_file),
-                                (_("From Template"), self._from_template),
-                                (_("Browse Online"), self._browse_online)):
-            item = Gtk.Button(label=label, css_classes=["flat"])
-            item.connect("clicked", lambda *_: popover.popdown())
-            item.connect("clicked", callback)
-            options.append(item)
-        popover.set_child(options)
-        add.set_popover(popover)
-        header.pack_start(add)
-        refresh = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=_("Refresh"))
-        refresh.connect("clicked", self._refresh)
-        header.pack_end(refresh)
+        more.set_child(options)
+        menu = Gtk.MenuButton(icon_name="view-more-symbolic", popover=more, tooltip_text=_("Artwork options"))
+        for label, callback in ((_("Refresh"), self._refresh),
+                                (_("Restore default artwork…"), getattr(host, "_reset_default_artwork", None))):
+            if callback:
+                item = Gtk.Button(label=label, css_classes=["flat"])
+                item.connect("clicked", lambda *_: more.popdown())
+                item.connect("clicked", callback)
+                options.append(item)
+        if hasattr(host, "auto_fit_artwork"):
+            fit = Gtk.CheckButton(label=_("Auto-fit artwork"))
+            host.auto_fit_artwork.bind_property("active", fit, "active",
+                                                GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+            options.append(fit)
+        toolbar.add_top_bar(creation)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 600sp"))
+        compact.add_setter(creation, "orientation", Gtk.Orientation.VERTICAL)
         self.open_button = Gtk.Button(label=_("Edit"))
         self.open_button.connect("clicked", self._open_artwork)
         self.tags_button = Gtk.Button(icon_name="document-properties-symbolic", tooltip_text=_("Details"))
@@ -83,6 +115,7 @@ class ArtworkLibraryWindow(Adw.Window):
         search_row.append(self.search)
         search_row.append(Gtk.MenuButton(icon_name='view-filter-symbolic', popover=filters,
                                          tooltip_text=_('Filters')))
+        search_row.append(menu)
         self.history_filter = Gtk.DropDown.new_from_strings([_('All artwork'), _('Recently used')])
         self.history_filter.connect('notify::selected', self._apply_filter)
         controls.append(self.history_filter)
@@ -101,7 +134,7 @@ class ArtworkLibraryWindow(Adw.Window):
 
         panels = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, hexpand=True, vexpand=True)
         frame.append(panels)
-        listing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True, vexpand=True)
+        listing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, width_request=246, hexpand=False, vexpand=True)
         self.results = Gtk.Label(xalign=0, wrap=True)
         self.results.add_css_class('dim-label')
         listing.append(search_row)
@@ -109,7 +142,7 @@ class ArtworkLibraryWindow(Adw.Window):
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         self.listbox.add_css_class('boxed-list')
         self.listbox.connect('row-selected', self._selection_changed)
-        scroll = Gtk.ScrolledWindow(hexpand=True, vexpand=True)
+        scroll = Gtk.ScrolledWindow(hexpand=False, vexpand=True)
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroll.set_min_content_height(125)
         scroll.set_child(self.listbox)
@@ -123,6 +156,8 @@ class ArtworkLibraryWindow(Adw.Window):
         self.title_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END,
                                      css_classes=["title-3"])
         heading.append(self.title_label)
+        self.actual = Gtk.ToggleButton(label="1:1", tooltip_text=_("Actual size"))
+        heading.append(self.actual)
         heading.append(self.tags_button)
         heading.append(self.open_button)
         info.append(heading)
@@ -143,21 +178,30 @@ class ArtworkLibraryWindow(Adw.Window):
         preview_scroll.set_min_content_height(155)
         preview_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         preview_scroll.set_child(self.preview)
-        info.append(preview_scroll)
+        self.fitted = Gtk.DrawingArea(hexpand=True, vexpand=True, css_classes=["view"])
+        self.fitted.set_draw_func(self._draw_fitted)
+        self.preview_stack = Gtk.Stack(hexpand=True, vexpand=True)
+        self.preview_stack.add_named(self.fitted, "fit")
+        self.preview_stack.add_named(preview_scroll, "actual")
+        self.actual.connect("toggled", lambda b: self.preview_stack.set_visible_child_name(
+            "actual" if b.get_active() else "fit"))
+        info.append(Gtk.Frame(child=self.preview_stack))
         self.details = Gtk.Expander(label=_("File details"), child=self.meta)
         info.append(self.details)
         panels.append(info)
         self._build_apply_bar(toolbar)
 
         # No clipped preview or inaccessible filters at narrow widths.
-        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 730sp'))
-        narrow.add_setter(panels, 'orientation', Gtk.Orientation.VERTICAL)
-        narrow.add_setter(self.apply_row, 'orientation', Gtk.Orientation.VERTICAL)
-        narrow.add_setter(self.actions, 'halign', Gtk.Align.END)
-        narrow.add_setter(scroll, 'max-content-height', 168)
-        narrow.add_setter(scroll, 'vexpand', False)
-        narrow.add_setter(listing, 'vexpand', False)
-        self.add_breakpoint(narrow)
+        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 610sp'))
+        for bp in (narrow, compact):
+            bp.add_setter(panels, 'orientation', Gtk.Orientation.VERTICAL)
+            bp.add_setter(self.apply_row, 'orientation', Gtk.Orientation.VERTICAL)
+            bp.add_setter(self.actions, 'halign', Gtk.Align.END)
+            bp.add_setter(scroll, 'max-content-height', 168)
+            bp.add_setter(scroll, 'vexpand', False)
+            bp.add_setter(listing, 'vexpand', False)
+            bp.add_setter(listing, 'width-request', -1)
+            self.add_breakpoint(bp)
 
         viewport = Gtk.ScrolledWindow(hexpand=True, vexpand=True)
         viewport.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -165,8 +209,27 @@ class ArtworkLibraryWindow(Adw.Window):
         toolbar.set_content(viewport)
         self.toasts = Adw.ToastOverlay()
         self.toasts.set_child(toolbar)
-        self.set_content(self.toasts)
-        self.focus_target(target, reference)
+        self.set_child(self.toasts)
+        self.focus_target(None)
+
+    def _draw_fitted(self, area, cr, width, height):
+        draw_fitted_artwork(area, cr, width, height, self.preview.get_buffer().props.text)
+
+    def _new_artwork(self, *_unused):
+        from artwork_editor import ArtworkEditor
+        if self.draft is None:
+            self.draft = ArtworkEditor(self.host, None, config_dir=self.config_dir,
+                                       on_created=self._draft_saved, on_finished=self._draft_closed)
+        self.draft.present()
+
+    def _draft_saved(self, reference):
+        editor, self.draft = self.draft, None
+        self._opened_editors[reference] = editor
+        editor._on_finished = lambda _message: self._editor_closed(reference)
+        self._show_added(reference)
+
+    def _draft_closed(self, _message):
+        self.draft = None
 
     def _build_apply_bar(self, toolbar):
         self.apply_row = Gtk.Box(spacing=10, margin_start=16, margin_end=16,
@@ -198,7 +261,7 @@ class ArtworkLibraryWindow(Adw.Window):
 
     def _read_assignments(self):
         self._config = load_config(self.config_dir / "config.json")
-        parent = self.get_transient_for()
+        parent = self.host
         labels = getattr(parent, "monitor_labels", {})
         connected = getattr(parent, "_monitor_connected", set(labels))
         self._displays = {key: label for key, label in labels.items() if key in connected}
@@ -266,7 +329,7 @@ class ArtworkLibraryWindow(Adw.Window):
     def _request_apply(self, *, inherit=False):
         target = self._target
         ref = self._default if inherit else self._selected_reference
-        if not ref or self.get_visible_dialog() is not None:
+        if not ref or self.host.get_visible_dialog() is not None:
             return
         enable = bool(target and not self._config.get("per_monitor"))
         if enable or target == "":
@@ -303,7 +366,7 @@ class ArtworkLibraryWindow(Adw.Window):
                 raise ValueError(_("Choose a nonempty UTF-8 text file up to 2 MB."))
             for editor in Gtk.Window.list_toplevels():
                 if (isinstance(editor, ArtworkEditor) and editor.get_visible() and
-                        editor.path.resolve() == file and editor._text() != editor.original_text):
+                        editor.path and editor.path.resolve() == file and editor._text() != editor.original_text):
                     editor.present()
                     editor.toasts.add_toast(Adw.Toast.new(_("Save your edits before applying this artwork.")))
                     return
@@ -327,7 +390,7 @@ class ArtworkLibraryWindow(Adw.Window):
         except (ValueError, TypeError, OSError, SystemExit) as error:
             self.toasts.add_toast(Adw.Toast.new(_("Could not apply artwork: {error}").format(error=error)))
             return
-        parent = self.get_transient_for()
+        parent = self.host
         if hasattr(parent, "_artwork_applied"):
             parent._artwork_applied(affected, enable)
         if inherit:
@@ -344,7 +407,7 @@ class ArtworkLibraryWindow(Adw.Window):
         text_filter.add_suffix("txt")
         filters.append(text_filter)
         dialog.set_filters(filters)
-        dialog.open(self, None, self._import_chosen)
+        dialog.open(self.host, None, self._import_chosen)
 
     def _import_chosen(self, chooser, result):
         try:
@@ -487,6 +550,8 @@ class ArtworkLibraryWindow(Adw.Window):
     def _selection_changed(self, _listbox, row):
         asset = self._rows.get(row)
         self.open_button.set_sensitive(asset is not None)
+        self.actual.set_sensitive(asset is not None)
+        self.fitted.queue_draw()
         self.tags_button.set_sensitive(asset is not None and asset.reference != 'logo.txt')
         self._selected_reference = asset.reference if asset else None
         self.title_label.set_text(self._title(asset) if asset else _("No results"))
@@ -534,7 +599,7 @@ class ArtworkLibraryWindow(Adw.Window):
                 return
             # Parent the actual editor to the original editor window, not this
             # chooser, so closing the chooser never discards an open document.
-            parent = self.get_transient_for()
+            parent = self.host
             window = ArtworkEditor(parent, path, config_dir=self.config_dir,
                                    on_finished=lambda _message: self._editor_closed(ref))
         except (OSError, ValueError, UnicodeError) as error:
@@ -565,7 +630,7 @@ class ArtworkLibraryWindow(Adw.Window):
         if self._photo_window is not None:
             self._photo_window.present()
             return
-        self._photo_window = PhotoAsciiWindow(self, self.config_dir, saved_reference=reference,
+        self._photo_window = PhotoAsciiWindow(self.host, self.config_dir, saved_reference=reference,
                                               on_saved=self._photo_saved)
         self._photo_window.connect("close-request", self._photo_closed)
         self._photo_window.present()
@@ -578,13 +643,14 @@ class ArtworkLibraryWindow(Adw.Window):
         if self._closed:
             return
         self._show_added(reference)
-        self.present()
+        self.host.present()
         self.toasts.add_toast(Adw.Toast.new(_("Saved in My Artwork. Choose a display and press Apply.")))
 
     def _closing(self, *_unused):
-        if self._photo_window is not None:
-            self._photo_window.close()
         self._closed = True
+        for child in (self._photo_window, self._template_picker, self._online_picker):
+            if child is not None:
+                child.close()
         return False
 
     def _edit_tags(self, *_unused):
@@ -592,7 +658,7 @@ class ArtworkLibraryWindow(Adw.Window):
         selected = next((a for a in self._assets if a.reference == self._selected_reference), None)
         if selected is None:
             return
-        dialog = Adw.Window(transient_for=self, modal=True, title=_('Artwork Details'))
+        dialog = Adw.Window(transient_for=self.host, modal=True, destroy_with_parent=True, title=_('Artwork Details'))
         dialog.set_default_size(490, 460)
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
@@ -653,7 +719,7 @@ class ArtworkLibraryWindow(Adw.Window):
             self._online_picker.present()
             return
         from artwork_online_view import OnlineArtworkWindow
-        picker = OnlineArtworkWindow(self, self.config_dir, self._online_imported)
+        picker = OnlineArtworkWindow(self.host, self.config_dir, self._online_imported)
         self._online_picker = picker
         picker.connect('close-request', self._online_closed)
         picker.present()
@@ -671,7 +737,7 @@ class ArtworkLibraryWindow(Adw.Window):
         if self._template_picker is not None:
             self._template_picker.present()
             return
-        picker = ArtworkTemplatesWindow(self, self._save_template_copy,
+        picker = ArtworkTemplatesWindow(self.host, self._save_template_copy,
                                         action_label=N_('Save a Copy'))
         self._template_picker = picker
         picker.connect('close-request', self._template_closed)

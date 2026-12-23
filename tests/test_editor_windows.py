@@ -58,6 +58,7 @@ class FakeArtworkEditor:
 def closing_dummy(editor=None):
     dummy = types.SimpleNamespace(
         _closed=False,
+        artwork_page=types.SimpleNamespace(_closing=Mock()),
         _status_timer=None,
         _monitor_model=None,
         _monitor_handler=None,
@@ -77,7 +78,8 @@ def closing_dummy(editor=None):
 def closing_function():
     return method_from_source(
         "settings.py", "SettingsWindow", "_preferences_closing",
-        {"GLib": types.SimpleNamespace(source_remove=Mock())},
+        {"GLib": types.SimpleNamespace(source_remove=Mock()),
+         "Gtk": types.SimpleNamespace(Window=types.SimpleNamespace(list_toplevels=lambda: []))},
     )
 
 
