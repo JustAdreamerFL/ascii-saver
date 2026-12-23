@@ -13,6 +13,7 @@ from preferences_defaults import default_for, install_numeric_reset
 from helpers import load_config, DEFAULT_CONFIG
 from palette_editor_model import MAX_COLORS, add_color, remove_color, reset_colors
 import ctl
+from i18n import _, language_labels
 
 class PreferenceControlsMixin:
     def _make_common_widgets(self):
@@ -31,41 +32,44 @@ class PreferenceControlsMixin:
             section_groups[name] = group
         self.enabled = Adw.SwitchRow()
         self.enabled.set_tooltip_text(
-            "Start or stop the idle watcher now. Turning it on also enables it for future logins."
+            _("Start or stop the idle watcher now. Turning it on also enables it for future logins.")
         )
         self._activation_busy = False
         self.enabled.connect("notify::active", self._toggle_activation)
         self.respect_inhibitors = Adw.SwitchRow()
-        self.respect_inhibitors.set_tooltip_text("Don't interrupt video, presentations, games or apps that inhibit idle/power management.")
+        self.respect_inhibitors.set_tooltip_text(_("Don't interrupt video, presentations, games or apps that inhibit idle/power management."))
         self.ignore_fullscreen = Adw.SwitchRow()
-        self.ignore_fullscreen.set_tooltip_text("Don't start automatically when the foreground window is fullscreen. Requires optional KWin helper on Wayland.")
+        self.ignore_fullscreen.set_tooltip_text(_("Don't start automatically when the foreground window is fullscreen. Requires optional KWin helper on Wayland."))
+        self.language = Gtk.DropDown.new_from_strings(language_labels())
+        self.language.set_tooltip_text(
+            _("Interface language. Applies after restarting ASCII Saver."))
         self.delay = Gtk.SpinButton.new_with_range(10, 86400, 10)
         self.delay.set_numeric(True)
         self.font = Gtk.FontDialogButton.new(Gtk.FontDialog())
         self.font.set_hexpand(False)
         self.font.update_property([Gtk.AccessibleProperty.LABEL], ["Screensaver font"])
         self.background = Gtk.ColorDialogButton.new(Gtk.ColorDialog())
-        self.background.set_tooltip_text("Background color of the terminal; affects all monitors unless independently configured")
+        self.background.set_tooltip_text(_("Background color of the terminal; affects all monitors unless independently configured"))
         self.background.update_property([Gtk.AccessibleProperty.LABEL], ["Background color"])
         self.frame_rate = Gtk.SpinButton.new_with_range(1, 240, 1)
         self.frame_rate.set_numeric(True)
         self.effect_hold = Gtk.SpinButton.new_with_range(0, 120, 0.5)
         self.effect_hold.set_digits(1)
-        self.effect_hold.set_tooltip_text("Keep the completed logo visible before the next animation. Set 0 for immediate transitions.")
+        self.effect_hold.set_tooltip_text(_("Keep the completed logo visible before the next animation. Set 0 for immediate transitions."))
         self.speed = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.1, 2.0, 0.1)
         self.speed.set_digits(1)
         self.speed.set_hexpand(True)
-        self.speed.set_tooltip_text("Frame pacing multiplier. Lower values slow visual updates; some timed effects may not change total duration.")
+        self.speed.set_tooltip_text(_("Frame pacing multiplier. Lower values slow visual updates; some timed effects may not change total duration."))
         self.duration_factor = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.5, 10.0, 0.5)
         self.time_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.1, 2.0, 0.1)
         self.simulation_hold = Gtk.SpinButton.new_with_range(1, 10, 1)
-        self.simulation_hold.set_tooltip_text("Repeat each generated frame at the FPS cap without advancing the animation. 2 means roughly half-speed animation while retaining output cadence. Uses the reference Rust renderer.")
+        self.simulation_hold.set_tooltip_text(_("Repeat each generated frame at the FPS cap without advancing the animation. 2 means roughly half-speed animation while retaining output cadence. Uses the reference Rust renderer."))
         self.time_scale.set_digits(1)
         self.time_scale.set_hexpand(True)
-        self.time_scale.set_tooltip_text("Changes the internal clock for effects driven by elapsed time. Does not alter FPS cap. Frame-step-based effects do not respond to this control.")
+        self.time_scale.set_tooltip_text(_("Changes the internal clock for effects driven by elapsed time. Does not alter FPS cap. Frame-step-based effects do not respond to this control."))
         self.duration_factor.set_digits(1)
         self.duration_factor.set_hexpand(True)
-        self.duration_factor.set_tooltip_text("Time dilation of ttfx frame delays. 2× keeps each animation step twice as long; it also lowers actual FPS. This is not independent simulation-time scaling.")
+        self.duration_factor.set_tooltip_text(_("Time dilation of ttfx frame delays. 2× keeps each animation step twice as long; it also lowers actual FPS. This is not independent simulation-time scaling."))
         # Always show min, max and current values, not hover-only tooltips.
         for slider in (self.speed, self.duration_factor, self.time_scale):
             slider.set_draw_value(True)
@@ -73,15 +77,15 @@ class PreferenceControlsMixin:
             slider.set_size_request(180, -1)
             slider.set_hexpand(True)
         self.override_effect_colors = Adw.SwitchRow()
-        self.override_effect_colors.set_tooltip_text("Off keeps the animations' original RGB colors; your palette still colors unstyled effects.")
+        self.override_effect_colors.set_tooltip_text(_("Off keeps the animations' original RGB colors; your palette still colors unstyled effects."))
         self.cycle_palette = Adw.SwitchRow()
         self.palette_ping_pong = Adw.SwitchRow()
-        self.palette_ping_pong.set_tooltip_text("Go from first to last color and back without jumping from last to first. For palettes with three or more colors.")
+        self.palette_ping_pong.set_tooltip_text(_("Go from first to last color and back without jumping from last to first. For palettes with three or more colors."))
         self.palette_steps = Gtk.SpinButton.new_with_range(1, 120, 1)
-        self.palette_steps.set_tooltip_text("1 means a different palette color each effect. Higher values interpolate gradually between effects, never during one effect.")
+        self.palette_steps.set_tooltip_text(_("1 means a different palette color each effect. Higher values interpolate gradually between effects, never during one effect."))
         self.per_monitor_visuals = Adw.SwitchRow()
         self.auto_fit_artwork = Adw.SwitchRow()
-        self.auto_fit_artwork.set_tooltip_text("Fit the artwork in independent or shared monitor mode. Off always restores your saved font size.")
+        self.auto_fit_artwork.set_tooltip_text(_("Fit the artwork in independent or shared monitor mode. Off always restores your saved font size."))
         self.auto_fit_artwork.connect("notify::active", self._refresh_fit_warnings)
         self.palette_entries = []
         self.palette_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -94,12 +98,12 @@ class PreferenceControlsMixin:
         self.palette_swatches.set_row_spacing(8)
         self.palette_box.append(self.palette_swatches)
         palette_actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        self.palette_add = Gtk.Button(label="Add color")
+        self.palette_add = Gtk.Button(label=_("Add color"))
         self.palette_add.connect("clicked", lambda *_: self._add_shared_color())
-        self.palette_remove = Gtk.Button(label="Remove last")
+        self.palette_remove = Gtk.Button(label=_("Remove last"))
         self.palette_remove.connect("clicked", lambda *_: self._remove_shared_color())
         self.palette_reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
-        self.palette_reset.set_tooltip_text("Restore default palette")
+        self.palette_reset.set_tooltip_text(_("Restore default palette"))
         self.palette_reset.update_property(
             [Gtk.AccessibleProperty.LABEL], ["Restore default palette"])
         self.palette_reset.connect("clicked", lambda *_: self._replace_shared_palette(reset_colors()))
@@ -109,6 +113,52 @@ class PreferenceControlsMixin:
         self._replace_shared_palette(DEFAULT_CONFIG["palette"])
 
         self.section_groups = section_groups
+    def _make_artwork_changer(self):
+        """Change the active default artwork from Appearance, not only in Tools.
+
+        The row mirrors the per-display artwork picker: the current file is
+        named in place, and changing, editing, browsing or restoring artwork
+        all act on the same file the renderer reads at launch.
+        """
+        group = make_group(
+            _("Artwork"), _("Default ASCII artwork for displays without their own file."))
+        self.artwork_preview = Gtk.Label(xalign=0, css_classes=["monospace", "dim-label"])
+        self.artwork_preview.set_lines(6)
+        self.artwork_preview.set_ellipsize(Pango.EllipsizeMode.END)
+        self.artwork_preview.set_max_width_chars(48)
+        self.artwork_name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE)
+        self.artwork_name.set_max_width_chars(32)
+        controls = Gtk.FlowBox()
+        controls.set_selection_mode(Gtk.SelectionMode.NONE)
+        controls.set_min_children_per_line(1)
+        controls.set_max_children_per_line(4)
+        controls.set_column_spacing(6)
+        controls.set_row_spacing(4)
+        choose = Gtk.Button(label=_("Choose…"))
+        choose.set_tooltip_text(_("Use another text artwork as the default"))
+        choose.connect("clicked", self._choose_default_artwork)
+        library = Gtk.Button(label=_("My Artwork"))
+        library.set_tooltip_text(_("Browse, create and edit every saved artwork"))
+        library.connect("clicked", self._open_artwork_library)
+        edit = Gtk.Button(label=_("Edit"))
+        edit.set_tooltip_text(_("Open the default artwork in the editor"))
+        edit.connect("clicked", self._edit_default_artwork)
+        reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
+        reset.add_css_class("flat")
+        reset.set_tooltip_text(_("Restore the artwork shipped with ASCII Saver"))
+        reset.update_property(
+            [Gtk.AccessibleProperty.LABEL], ["Restore the shipped artwork"])
+        reset.connect("clicked", self._reset_default_artwork)
+        for item in (self.artwork_name, choose, library, edit, reset):
+            controls.insert(item, -1)
+        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        layout.append(self.artwork_preview)
+        layout.append(controls)
+        adaptive_action_row(group, _("Default artwork"), layout,
+                            _("Text files in ~/.config/ascii-saver/"))
+        self.section_groups["appearance"].add(group)
+        self._refresh_artwork_preview()
+
     def _color_button(self, color, position, scope):
         rgba = Gdk.RGBA()
         if not rgba.parse(color):
@@ -248,7 +298,7 @@ class PreferenceControlsMixin:
         if conflicts:
             row.set_subtitle("Conflict: " + "; ".join(conflicts)[:180])
         else:
-            row.set_subtitle("No conflicting installation detected; this build is authoritative.")
+            row.set_subtitle(_("No conflicting installation detected; this build is authoritative."))
 
     def _toggle_activation(self, row, _pspec) -> None:
         if getattr(self, "_loading_preferences", False) or self._activation_busy:
@@ -278,22 +328,22 @@ class PreferenceControlsMixin:
         # Controls the Effect Library Play button; never changes idle activation.
         # Separate is the default so the gallery retains its entire scroll area.
         self.effect_preview_mode = Gtk.DropDown.new_from_strings([
-            "Separate window",
-            "Pinned in library",
+            _("Separate window"),
+            _("Pinned in library"),
         ])
         self.effect_preview_mode.set_tooltip_text(
-            "Separate opens a large window that stays open during keyboard/mouse input. "
-            "Pinned keeps a compact live terminal below the scrollable effect cards."
+            _("Separate opens a large window that stays open during keyboard/mouse input. "
+            "Pinned keeps a compact live terminal below the scrollable effect cards.")
         )
         self.playlist_mode = Adw.SwitchRow()
-        self.playlist_mode.set_tooltip_text("Play effects in your ordered playlists instead of choosing randomly. Use Playlist Editor to arrange them.")
+        self.playlist_mode.set_tooltip_text(_("Play effects in your ordered playlists instead of choosing randomly. Use Playlist Editor to arrange them."))
         self.per_monitor = Adw.SwitchRow()
-        self.per_monitor.set_tooltip_text("Off: same effects and display settings on both screens. On: separate FPS, palette and artwork per monitor, with optional synchronized effects.")
+        self.per_monitor.set_tooltip_text(_("Off: same effects and display settings on both screens. On: separate FPS, palette and artwork per monitor, with optional synchronized effects."))
         self.shared_effect = Adw.SwitchRow()
-        self.shared_effect.set_tooltip_text("Same effect sequence across screens. Waits for slowest monitor between effects; exact frames may differ.")
-        self.monitor_rates_group = make_lockable_group("Per-display frame rates")
-        self.monitor_colors_group = make_group("Per-display palettes")
-        self.monitor_artwork_group = make_group("Per-display artwork")
+        self.shared_effect.set_tooltip_text(_("Same effect sequence across screens. Waits for slowest monitor between effects; exact frames may differ."))
+        self.monitor_rates_group = make_lockable_group(_("Per-display frame rates"))
+        self.monitor_colors_group = make_group(_("Per-display palettes"))
+        self.monitor_artwork_group = make_group(_("Per-display artwork"))
         self.monitor_spins = {}
         self.monitor_labels = {}
         self.monitor_palette_buttons = {}
@@ -312,7 +362,7 @@ class PreferenceControlsMixin:
         self.monitor_labels[connector] = label
         spin = Gtk.SpinButton.new_with_range(1, 240, 1)
         spin.set_value(config.get("monitor_fps", {}).get(connector, config["frame_rate"]))
-        rate_row = adaptive_action_row(self.monitor_rates_group, label, spin, "Output FPS cap")
+        rate_row = adaptive_action_row(self.monitor_rates_group, label, spin, _("Output FPS cap"))
         install_numeric_reset(rate_row, spin, default_for("frame_rate"), Gtk)
         self.monitor_spins[connector] = spin
 
@@ -326,12 +376,12 @@ class PreferenceControlsMixin:
         swatches.set_row_spacing(4)
         palette_layout.append(swatches)
         palette_actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        add_color_button = Gtk.Button(label="Add color")
+        add_color_button = Gtk.Button(label=_("Add color"))
         add_color_button.connect("clicked", lambda *_: self._add_monitor_color(connector))
-        remove_color_button = Gtk.Button(label="Remove last")
+        remove_color_button = Gtk.Button(label=_("Remove last"))
         remove_color_button.connect("clicked", lambda *_: self._remove_monitor_color(connector))
         reset_color_button = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
-        reset_color_button.set_tooltip_text("Use shared palette colors")
+        reset_color_button.set_tooltip_text(_("Use shared palette colors"))
         reset_color_button.update_property(
             [Gtk.AccessibleProperty.LABEL], ["Use shared palette colors"])
         reset_color_button.connect("clicked", lambda *_: self._replace_monitor_palette(
@@ -353,15 +403,15 @@ class PreferenceControlsMixin:
         artwork_label.set_max_width_chars(17)
         self.monitor_artwork_entries[connector] = artwork
         self.monitor_artwork_labels[connector] = artwork_label
-        picker = Gtk.Button(label="Choose…")
-        picker.set_tooltip_text("Add or choose a text artwork file")
+        picker = Gtk.Button(label=_("Choose…"))
+        picker.set_tooltip_text(_("Add or choose a text artwork file"))
         picker.connect("clicked", self._choose_monitor_artwork, connector)
-        editor = Gtk.Button(label="Edit")
-        editor.set_tooltip_text("Open this monitor's artwork in your text editor")
+        editor = Gtk.Button(label=_("Edit"))
+        editor.set_tooltip_text(_("Open this monitor's artwork in your text editor"))
         editor.connect("clicked", self._edit_monitor_artwork, connector)
         reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic")
         reset.add_css_class("flat")
-        reset.set_tooltip_text("Use default artwork")
+        reset.set_tooltip_text(_("Use default artwork"))
         reset.update_property([Gtk.AccessibleProperty.LABEL], ["Use default artwork"])
         reset.connect("clicked", lambda _button, e=artwork: e.set_text(""))
 
@@ -383,7 +433,7 @@ class PreferenceControlsMixin:
         for item in (artwork_label, editor, picker, reset):
             picker_box.insert(item, -1)
         artwork_row = adaptive_action_row(self.monitor_artwork_group, f"{label} · Artwork", picker_box,
-                                 "Text files in ~/.config/ascii-saver/artworks/")
+                                 _("Text files in ~/.config/ascii-saver/artworks/"))
         self._monitor_rows[connector] = (rate_row, palette_row, artwork_row)
 
         # The initial set of monitor widgets is connected later by
@@ -477,7 +527,7 @@ class PreferenceControlsMixin:
         library = ctl.config_dir / "artworks"
         library.mkdir(parents=True, exist_ok=True)
         dialog = Gtk.FileDialog()
-        dialog.set_title("Choose ASCII artwork")
+        dialog.set_title(_("Choose ASCII artwork"))
         dialog.set_initial_folder(Gio.File.new_for_path(str(library)))
         file_filter = Gtk.FileFilter()
         file_filter.set_name("Text artwork (*.txt)")

@@ -20,11 +20,12 @@ from artwork_fit import artwork_cells, preview_window_size
 from artwork_selection import resolve_preview_artwork
 from helpers import load_config, preview_chrome_colors
 from palette_engine import set_vte_palette, effect_color_arguments
+from i18n import _
 
 
 class EffectPreviewWindow(Adw.Window):
     def __init__(self, parent: Gtk.Window):
-        super().__init__(title='ASCII Saver · Effect preview', transient_for=parent)
+        super().__init__(title=_('ASCII Saver · Effect preview'), transient_for=parent)
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(1100, 660)
         self.set_resizable(True)
@@ -41,10 +42,10 @@ class EffectPreviewWindow(Adw.Window):
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         # Native header only: the titlebar already supplies a Close button.
         # Replay is kept *in* the preview so it is useful after an effect ends.
-        self.title_label = Gtk.Label(label='Effect preview', xalign=0)
+        self.title_label = Gtk.Label(label=_('Effect preview'), xalign=0)
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
-        replay = Gtk.Button(label='Replay')
-        replay.set_tooltip_text('Run the same effect again')
+        replay = Gtk.Button(label=_('Replay'))
+        replay.set_tooltip_text(_('Run the same effect again'))
         replay.set_sensitive(False)
         replay.add_css_class('preview-action')
         replay.connect('clicked', self._replay)

@@ -6,6 +6,25 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, GLib
 from adwaita_ui import SettingsPage
 from build_channel import development_build
+from i18n import _, N_
+
+# One ordered page list shared by the view stack, the sidebar and the compact
+# selector. The Effect Library and Playlist Editor are pages of this window,
+# not separate toplevels, so they are listed here like every other section.
+# N_ marks each title for extraction; _() translates it when the window is built.
+PAGES = (
+    ("home", N_("Home"), "go-home-symbolic"),
+    ("general", N_("General"), "preferences-system-symbolic"),
+    ("appearance", N_("Appearance"), "applications-graphics-symbolic"),
+    ("displays", N_("Displays"), "video-display-symbolic"),
+    ("animations", N_("Animations"), "media-playlist-shuffle-symbolic"),
+    ("library", N_("Effect Library"), "view-grid-symbolic"),
+    ("playlist", N_("Playlist Editor"), "view-list-symbolic"),
+    ("tools", N_("Tools"), "applications-utilities-symbolic"),
+)
+# Pages built by the shell itself; the library and playlist pages fill their
+# own content from their editors.
+SHELL_PAGES = tuple(name for name, _title, _icon in PAGES if name not in ("library", "playlist"))
 
 class ShellBuilderMixin:
     def _make_shell(self):
@@ -16,22 +35,16 @@ class ShellBuilderMixin:
         self._closed = False
 
         # Native libadwaita pages with a single compact selector.
-        # Avoid forcing a five-tab minimum width on narrow/tiled desktops.
+        # Avoid forcing a minimum width on narrow/tiled desktops.
         self.sections = Adw.ViewStack()
         self._page_boxes = {}
-        for name, title, icon in (
-            ("home", "Home", "go-home-symbolic"),
-            ("general", "General", "preferences-system-symbolic"),
-            ("appearance", "Appearance", "applications-graphics-symbolic"),
-            ("displays", "Displays", "video-display-symbolic"),
-            ("animations", "Animations", "media-playlist-shuffle-symbolic"),
-            ("preview", "Preview", "media-playback-start-symbolic"),
-            ("tools", "Tools", "applications-utilities-symbolic"),
-        ):
+        for name, title, icon in PAGES:
+            if name not in SHELL_PAGES:
+                continue
             page = SettingsPage()
-            page.set_title(title)
+            page.set_title(_(title))
             page.set_icon_name(icon)
-            page_info = self.sections.add_titled(page, name, title)
+            page_info = self.sections.add_titled(page, name, _(title))
             page_info.set_icon_name(icon)
             self._page_boxes[name] = page
 
@@ -49,11 +62,11 @@ class ShellBuilderMixin:
         banner_row.set_margin_bottom(8)
         # This action bar should never require a long descriptive label.
         # Hide the legacy label so Save/Discard fit even at 360sp.
-        self.banner_label = Gtk.Label(label="Unsaved changes", xalign=0, hexpand=False)
+        self.banner_label = Gtk.Label(label=_("Unsaved changes"), xalign=0, hexpand=False)
         self.banner_label.set_visible(False)
-        self.banner_discard = Gtk.Button(label="Discard")
+        self.banner_discard = Gtk.Button(label=_("Discard"))
         self.banner_discard.connect("clicked", self._discard_changes)
-        banner_save = Gtk.Button(label="Save")
+        banner_save = Gtk.Button(label=_("Save"))
         banner_save.add_css_class("suggested-action")
         banner_save.connect("clicked", self._on_save)
         banner_row.append(self.banner_discard)
@@ -67,16 +80,17 @@ class ShellBuilderMixin:
     def _make_navigation(self):
         """Single category selector, independent of the window minimum width.
 
-        Five header tabs and an icon-based view switcher can force a minimum
-        width greater than the available monitor space. That prevents the
-        narrow breakpoint from ever activating and clips settings horizontally.
-        Prefer one keyboard-accessible selector with the current page name.
+        Several header tabs and an icon-based view switcher can force a
+        minimum width greater than the available monitor space. That prevents
+        the narrow breakpoint from ever activating and clips settings
+        horizontally. Prefer one keyboard-accessible selector with the
+        current page name.
         """
-        names = ("home", "general", "appearance", "displays", "animations", "preview", "tools")
-        self.compact_categories = Gtk.DropDown.new_from_strings(
-            ["Home", "General", "Appearance", "Displays", "Animations", "Preview", "Tools"])
-        self.compact_categories.set_tooltip_text("Choose preferences section")
-        self.compact_categories.set_size_request(130, -1)
+        names = tuple(name for name, _title, _icon in PAGES)
+        titles = tuple(_(title) for _name, title, _icon in PAGES)
+        self.compact_categories = Gtk.DropDown.new_from_strings(list(titles))
+        self.compact_categories.set_tooltip_text(_("Choose preferences section"))
+        self.compact_categories.set_size_request(150, -1)
         self._categories_sync = False
 
         def select_section(dropdown, *_args):
@@ -113,7 +127,7 @@ class ShellBuilderMixin:
         self.navigation_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.navigation_list.add_css_class("navigation-sidebar")
         self.navigation_rows = []
-        for label in ("Home", "General", "Appearance", "Displays", "Animations", "Preview", "Tools"):
+        for label in titles:
             row = Gtk.ListBoxRow()
             row.set_child(Gtk.Label(label=label, xalign=0, margin_start=12,
                                     margin_end=12, margin_top=9, margin_bottom=9))

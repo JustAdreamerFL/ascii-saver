@@ -144,7 +144,7 @@ def update_visible_previews(scroller: Gtk.ScrolledWindow, entries, margin: int =
         if shown and card.get_mapped() and card.get_visible():
             translated = card.translate_coordinates(scroller, 0.0, 0.0)
             if translated and translated[0]:
-                _, x, y = translated
+                _unused, x, y = translated
                 inside = (y < height + margin and y + card.get_height() > -margin
                           and x < width + margin and x + card.get_width() > -margin)
         preview.set_playing(inside)

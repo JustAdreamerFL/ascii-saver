@@ -10,17 +10,18 @@ import random
 from effect_profiles import read_records, profile
 from playlist_engine import EFFECTS, group, validate
 from auto_playlists import PATTERNS
+from i18n import _
 
 def generate_from_measurements(cache_folder, pattern, duration='any', per_stage=4,
                                excluded=(), monitor=None, seed=None, min_runs=3):
     if pattern not in PATTERNS:
-        raise ValueError('Unknown energy pattern')
+        raise ValueError(_('Unknown energy pattern'))
     if duration not in ('any','short','medium','long'):
-        raise ValueError('Unknown duration category')
+        raise ValueError(_('Unknown duration category'))
     if type(per_stage) is not int or not 1 <= per_stage <= 20:
-        raise ValueError('Effects per stage must be 1–20')
+        raise ValueError(_('Effects per stage must be 1–20'))
     if duration == 'any':
-        raise ValueError('Select Short, Medium, or Long to use measured duration grouping')
+        raise ValueError(_('Select Short, Medium, or Long to use measured duration grouping'))
     rows=profile(read_records(Path(cache_folder)), min_runs=min_runs)
     # Multiple monitors: use the slowest observed relative class when grouping,
     # never pick a specific display by accidental iteration ordering.
@@ -33,7 +34,7 @@ def generate_from_measurements(cache_folder, pattern, duration='any', per_stage=
         if effect in EFFECTS:
             allowed[effect]=max(allowed.get(effect,0), tiers[category])
     if not allowed:
-        raise ValueError('Not enough measurements yet. Run at least three successful cycles of several effects.')
+        raise ValueError(_('Not enough measurements yet. Run at least three successful cycles of several effects.'))
     target=tiers[duration]
     rng=random.Random(seed)
     result=[]

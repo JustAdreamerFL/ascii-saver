@@ -1,6 +1,7 @@
 """Choose explicit effects so timing records can be attributed correctly."""
 import random
 from playlist_engine import EFFECTS
+from i18n import _
 
 
 def select_effect(config, *, playlist_effect=None, shared_effect=None, rng=None, rotation=None):
@@ -8,7 +9,7 @@ def select_effect(config, *, playlist_effect=None, shared_effect=None, rng=None,
     excluded = set(config.get('exclude_effects', []))
     valid = [effect for effect in EFFECTS if effect not in excluded]
     if not valid:
-        raise ValueError('All effects are excluded; enable at least one animation')
+        raise ValueError(_('All effects are excluded; enable at least one animation'))
     for candidate in (playlist_effect, shared_effect):
         if candidate in valid:
             return candidate

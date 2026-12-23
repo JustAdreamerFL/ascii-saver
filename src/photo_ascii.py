@@ -7,6 +7,7 @@ into a grid of terminal cells, not square bitmap pixels.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from i18n import _
 
 # Dark to light; preserve a final space for white paper/background.
 RAMPS = {
@@ -26,7 +27,7 @@ def validate_custom_ramp(ramp: str) -> None:
     if (not isinstance(ramp, str) or not 2 <= len(ramp) <= 63
             or len(set(ramp)) != len(ramp)
             or any(not 33 <= ord(ch) <= 126 for ch in ramp)):
-        raise ValueError('Custom ramp needs 2–63 different printable ASCII symbols, darkest first, without spaces. A lightest blank is added automatically.')
+        raise ValueError(_('Custom ramp needs 2–63 different printable ASCII symbols, darkest first, without spaces. A lightest blank is added automatically.'))
 
 
 @dataclass(frozen=True)
@@ -50,30 +51,30 @@ class PhotoSettings:
 
     def validate(self) -> None:
         if not 16 <= self.columns <= 120 or not 8 <= self.rows <= 60:
-            raise ValueError('ASCII size must be 16–120 columns and 8–60 rows.')
+            raise ValueError(_('ASCII size must be 16–120 columns and 8–60 rows.'))
         if self.fit not in ('crop', 'fit'):
-            raise ValueError('Fit must be crop or fit.')
+            raise ValueError(_('Fit must be crop or fit.'))
         if not -100 <= self.brightness <= 100 or not 0 <= self.contrast <= 200:
-            raise ValueError('Brightness or contrast is outside its supported range.')
+            raise ValueError(_('Brightness or contrast is outside its supported range.'))
         if self.ramp not in AVAILABLE_RAMPS:
-            raise ValueError('Unknown character ramp.')
+            raise ValueError(_('Unknown character ramp.'))
         validate_custom_ramp(self.custom_ramp)
         if not 0.3 <= self.cell_aspect <= 1:
-            raise ValueError('Invalid character aspect ratio.')
+            raise ValueError(_('Invalid character aspect ratio.'))
         if not 0.5 <= self.gamma <= 2.5:
-            raise ValueError('Gamma must be between 0.5 and 2.5.')
+            raise ValueError(_('Gamma must be between 0.5 and 2.5.'))
         if not 0 <= self.edge <= 100:
-            raise ValueError('Edge definition must be between 0 and 100.')
+            raise ValueError(_('Edge definition must be between 0 and 100.'))
         if not 0 <= self.blur <= 100:
-            raise ValueError('Blur must be between 0 and 100.')
+            raise ValueError(_('Blur must be between 0 and 100.'))
         if not isinstance(self.sharpen, bool):
-            raise ValueError('Fine sharpening must be on or off.')
+            raise ValueError(_('Fine sharpening must be on or off.'))
         if not isinstance(self.dither, bool):
-            raise ValueError('Dithering must be on or off.')
+            raise ValueError(_('Dithering must be on or off.'))
         if type(self.posterize) is not int or self.posterize not in (0, 2, 3, 4, 5, 6, 7, 8):
-            raise ValueError('Posterization must be off or 2–8 tones.')
+            raise ValueError(_('Posterization must be off or 2–8 tones.'))
         if self.alpha_background not in ('white', 'gray', 'black'):
-            raise ValueError('Transparency background must be white, gray or black.')
+            raise ValueError(_('Transparency background must be white, gray or black.'))
 
 
 def photo_to_ascii(pixels: bytes, width: int, height: int, *,
@@ -89,14 +90,14 @@ def photo_to_ascii(pixels: bytes, width: int, height: int, *,
     opts = settings or PhotoSettings()
     opts.validate()
     if not (0 < width <= 4096 and 0 < height <= 4096):
-        raise ValueError('Invalid image dimensions.')
+        raise ValueError(_('Invalid image dimensions.'))
     if channels not in (3, 4):
-        raise ValueError('Only RGB and RGBA image data are supported.')
+        raise ValueError(_('Only RGB and RGBA image data are supported.'))
     stride = rowstride if rowstride is not None else width * channels
     if stride < width * channels or stride > 4096 * 4 + 64:
-        raise ValueError('Invalid image rowstride.')
+        raise ValueError(_('Invalid image rowstride.'))
     if len(pixels) < (height - 1) * stride + width * channels:
-        raise ValueError('Incomplete image pixel buffer.')
+        raise ValueError(_('Incomplete image pixel buffer.'))
 
     target_aspect = (opts.columns * opts.cell_aspect) / opts.rows
     source_aspect = width / height

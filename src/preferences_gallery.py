@@ -15,6 +15,7 @@ from animated_preview import update_visible_previews
 from effect_preview_window import EffectPreviewWindow
 from effect_catalog import EFFECTS
 from edit_state import merge_saved_fields
+from i18n import _
 
 class GalleryControllerMixin:
 
@@ -41,9 +42,9 @@ class GalleryControllerMixin:
             self.library_toast_overlay.add_toast(Adw.Toast.new(f"Could not save library: {error}"))
             return
         self._library_baseline.commit(snapshot)
-        # Preference snapshot layout: preview mode at 4, effect switches at 6.
+        # Preference snapshot layout: preview mode at 4, effect switches at 7.
         self._saved_snapshot = merge_saved_fields(
-            self._saved_snapshot, self._preference_snapshot(), (4, 6))
+            self._saved_snapshot, self._preference_snapshot(), (4, 7))
         self._mark_dirty()  # Preserve dirty state of unrelated settings.
         self._mark_library_dirty()
         self.library_toast_overlay.add_toast(Adw.Toast.new("Library changes saved."))
@@ -86,30 +87,30 @@ class GalleryControllerMixin:
         if self.library_preview_mode.get_selected() != selected:
             self.library_preview_mode.set_selected(selected)
 
-    def _gallery_activation_changed(self, *_args):
-        if hasattr(self, "_saved_snapshot"):
+    def _library_visibility_changed(self, stack, *_args):
+        if stack.get_visible_child_name() == "library":
+            self._library_entered()
+        else:
+            self._stop_effect_preview()
+            # Releasing drops the tinted textures; showing the page rebuilds
+            # them from the compressed preview packs.
+            for preview in self.effect_previews.values():
+                preview.release()
+            self.live_preview_revealer.set_reveal_child(False)
             self._mark_dirty()
-            self._mark_library_dirty()
 
-    def _open_gallery(self, _button=None):
+    def _library_entered(self):
         for preview in self.effect_previews.values():
             preview.show_poster()
-        self.gallery_window.present()
         self._mark_library_dirty()
         self._queue_gallery_sync()
         GLib.timeout_add(180, self._sync_gallery_previews)
 
-    def _close_gallery(self, _window):
-        self._stop_effect_preview()
-        # Releasing all previews also drops their last RGBA textures.
-        for preview in self.effect_previews.values():
-            preview.release()
-        self.live_preview_revealer.set_reveal_child(False)
-        # The separate preview belongs to the main preferences window, not
-        # to the gallery. It remains alive when the library is hidden.
-        self.gallery_window.hide()
-        self._mark_dirty()
-        return True  # Keep the window for the next Open Library action.
+    def _open_gallery(self, _button=None):
+        if self.sections.get_visible_child_name() != "library":
+            self.sections.set_visible_child_name("library")
+        else:
+            self._library_entered()
 
     def _filter_effect_library(self, *_args) -> None:
         if getattr(self, "_library_filter_suspended", False):
@@ -169,7 +170,7 @@ class GalleryControllerMixin:
             if self.preview_area.get_child() is getattr(self, '_effect_preview_host', None):
                 self.preview_area.set_child(None)
                 self._effect_preview_host = None
-        self.preview_title.set_text("Preview stopped")
+        self.preview_title.set_text(_("Preview stopped"))
         if hasattr(self, "live_preview_revealer"):
             self.live_preview_revealer.set_reveal_child(False)
 
@@ -220,7 +221,7 @@ class GalleryControllerMixin:
             self._effect_preview_window.play(
                 effect, font.to_string() if font else "Monospace 12",
                 palette_config=self._preview_palette_config(),
-                artwork_path=self._preview_artwork_path(self.gallery_window))
+                artwork_path=self._preview_artwork_path(self))
             return
         # Inline mode remains pinned outside the scrolling gallery.
         if self._effect_preview_window is not None:
@@ -232,7 +233,7 @@ class GalleryControllerMixin:
             from gi.repository import Vte, Gio
             binary = ctl.data_dir / "venv" / "bin" / "ttfx"
             config = self._preview_palette_config()
-            artwork = self._preview_artwork_path(self.gallery_window)
+            artwork = self._preview_artwork_path(self)
             if not binary.is_file() or not os.access(binary, os.X_OK):
                 raise FileNotFoundError(f"Missing Rust ttfx: {binary}")
             if not artwork.is_file():

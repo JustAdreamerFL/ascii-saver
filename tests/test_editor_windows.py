@@ -67,7 +67,6 @@ def closing_dummy(editor=None):
         _performance_window=FakeWindow(),
         _effect_preview_window=None,
         effect_previews={},
-        gallery_window=FakeWindow(),
         _stop_effect_preview=Mock(),
     )
     dummy._default_artwork_editor = editor
@@ -91,7 +90,6 @@ class PreferencesClosingTests(unittest.TestCase):
         result = fn(dummy)
         self.assertFalse(result)
         self.assertTrue(dummy._closed)
-        dummy.gallery_window.destroy.assert_called_once()
         for attribute in ("_diagnostics_window", "duration_window", "_performance_window"):
             window = getattr(dummy, attribute)
             # References are cleared after closing, windows saw one close.
@@ -107,7 +105,6 @@ class PreferencesClosingTests(unittest.TestCase):
         result = fn(dummy)
         self.assertTrue(result)
         self.assertFalse(dummy._closed)
-        dummy.gallery_window.destroy.assert_not_called()
         diagnostics.close.assert_not_called()
         editor.present.assert_called_once()
 

@@ -17,6 +17,7 @@ from window_shortcuts import install_close_shortcuts
 
 from performance_series import make_series, metric_range
 from performance_summary import summarize_performance
+from i18n import _
 
 
 # Distinct line colors for simultaneous displays. Shared GTK/VTE uses a dashed
@@ -44,7 +45,7 @@ def _pretty_effect(effect):
 
 class PerformanceWindow(Adw.Window):
     def __init__(self, file_path):
-        super().__init__(title='Screensaver Performance (last 5 minutes)')
+        super().__init__(title=_('Screensaver Performance (last 5 minutes)'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.path = Path(file_path)
         self.set_default_size(940, 730)
@@ -76,17 +77,17 @@ class PerformanceWindow(Adw.Window):
         scroll.set_child(outer)
 
         selector_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        selector_row.append(Gtk.Label(label='Display', xalign=0))
+        selector_row.append(Gtk.Label(label=_('Display'), xalign=0))
         self.monitor_selector = Gtk.ComboBoxText()
-        self.monitor_selector.append('all', 'All displays')
+        self.monitor_selector.append(_('all'), 'All displays')
         self.monitor_selector.set_active_id('all')
         self.monitor_selector.set_hexpand(True)
         self.monitor_selector.connect('changed', self._change_monitor)
         selector_row.append(self.monitor_selector)
         outer.append(selector_row)
 
-        charts = Adw.PreferencesGroup(title='Resource usage over time',
-            description='Rolling five-minute window. Each metric has its own labeled vertical scale.')
+        charts = Adw.PreferencesGroup(title=_('Resource usage over time'),
+            description=_('Rolling five-minute window. Each metric has its own labeled vertical scale.'))
         self.legend = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         charts.add(self.legend)
         self.canvas = Gtk.DrawingArea()
@@ -100,10 +101,10 @@ class PerformanceWindow(Adw.Window):
         outer.append(self.summary_groups)
 
         scope = Gtk.Label(xalign=0, wrap=True,
-            label='CPU: 100% equals one fully busy logical core. RAM: process RSS, not a '
+            label=_('CPU: 100% equals one fully busy logical core. RAM: process RSS, not a '
                   'de-duplicated total. GPU: DRM process-engine busy time (may exceed 100% '
                   'across engines), not whole-GPU utilization. FPS: ttfx output, not '
-                  'frames presented by the compositor.')
+                  'frames presented by the compositor.'))
         scope.add_css_class('dim-label')
         outer.append(scope)
 
@@ -156,7 +157,7 @@ class PerformanceWindow(Adw.Window):
         if monitors != self._last_monitor_ids:
             selected = self.monitor_selector.get_active_id() or 'all'
             self.monitor_selector.remove_all()
-            self.monitor_selector.append('all', 'All displays')
+            self.monitor_selector.append(_('all'), 'All displays')
             for monitor in monitors:
                 self.monitor_selector.append(monitor, self._display_name(monitor))
             self.monitor_selector.set_active_id(selected if selected in monitors else 'all')
@@ -180,7 +181,7 @@ class PerformanceWindow(Adw.Window):
         while self.legend.get_first_child() is not None:
             self.legend.remove(self.legend.get_first_child())
         if not monitors:
-            item = Gtk.Label(label='No samples yet. Start the screensaver to collect data.', xalign=0)
+            item = Gtk.Label(label=_('No samples yet. Start the screensaver to collect data.'), xalign=0)
             item.add_css_class('dim-label')
             self.legend.append(item)
             return
@@ -215,9 +216,9 @@ class PerformanceWindow(Adw.Window):
         self._summary_rows = {}
         self._shared_row = None
         if shared is not None:
-            group = Adw.PreferencesGroup(title='Shared GTK/VTE process',
-                description='Application rendering overhead is not attributable to any one display.')
-            row = Adw.ActionRow(title='GTK/VTE renderer')
+            group = Adw.PreferencesGroup(title=_('Shared GTK/VTE process'),
+                description=_('Application rendering overhead is not attributable to any one display.'))
+            row = Adw.ActionRow(title=_('GTK/VTE renderer'))
             row.set_subtitle_lines(0)
             row.set_subtitle_selectable(True)
             suffix = Gtk.Label(xalign=1)
@@ -228,7 +229,7 @@ class PerformanceWindow(Adw.Window):
             self.summary_groups.append(group)
         for monitor, effects in grouped.items():
             group = Adw.PreferencesGroup(title=self._display_name(monitor),
-                description='Per-effect ttfx child process samples (not shared GTK/VTE costs).')
+                description=_('Per-effect ttfx child process samples (not shared GTK/VTE costs).'))
             for result in effects:
                 row = Adw.ActionRow(title=_pretty_effect(result['effect']))
                 row.set_subtitle_lines(0)
@@ -241,8 +242,8 @@ class PerformanceWindow(Adw.Window):
                 self._summary_rows[(monitor, result['effect'])] = (row, suffix)
             self.summary_groups.append(group)
         if not grouped and shared is None:
-            empty = Adw.StatusPage(title='No performance samples yet',
-                description='Run the screensaver to collect CPU, memory and renderer FPS readings.',
+            empty = Adw.StatusPage(title=_('No performance samples yet'),
+                description=_('Run the screensaver to collect CPU, memory and renderer FPS readings.'),
                 icon_name='utilities-system-monitor-symbolic')
             self.summary_groups.append(empty)
 

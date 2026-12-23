@@ -15,6 +15,7 @@ import unicodedata
 from artwork_library import artwork_filename_stem
 from photo_ascii import PhotoSettings
 from photo_project import _validated_settings
+from i18n import _
 
 PRESET_FOLDER = 'photo-presets'
 FORMAT = 'ascii-saver-photo-preset'
@@ -70,32 +71,32 @@ def _root(config_dir: Path) -> Path:
 def _folder(root: Path, *, create: bool = False) -> Path:
     folder = root / PRESET_FOLDER
     if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
-        raise ValueError('Preset directory must be a regular directory.')
+        raise ValueError(_('Preset directory must be a regular directory.'))
     if create:
         folder.mkdir(mode=0o700, exist_ok=True)
     if folder.exists() and folder.resolve(strict=True).parent != root:
-        raise ValueError('Preset directory is outside the configuration root.')
+        raise ValueError(_('Preset directory is outside the configuration root.'))
     return folder
 
 
 def _name(value: str) -> str:
     if not isinstance(value, str):
-        raise ValueError('Preset name must be text.')
+        raise ValueError(_('Preset name must be text.'))
     name = unicodedata.normalize('NFC', value.strip())
     if (not name or len(name) > MAX_NAME_LENGTH or
             any(ord(c) < 32 or ord(c) == 127 for c in name)):
-        raise ValueError('Enter a preset name (1–60 characters, no controls).')
+        raise ValueError(_('Enter a preset name (1–60 characters, no controls).'))
     return name
 
 
 def _path(root: Path, key: str) -> Path:
     if (not isinstance(key, str) or not key.startswith('custom/') or
             len(key) > 100 or '\\' in key):
-        raise ValueError('Not a saved custom preset.')
+        raise ValueError(_('Not a saved custom preset.'))
     slug = key.removeprefix('custom/')
     if (not slug or slug.startswith('.') or '/' in slug or
             any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789_-' for c in slug)):
-        raise ValueError('Invalid preset key.')
+        raise ValueError(_('Invalid preset key.'))
     return _folder(root) / f'{slug}.json'
 
 
@@ -103,15 +104,15 @@ def _read(root: Path, key: str) -> ConversionPreset:
     path = _path(root, key)
     if (path.is_symlink() or not path.is_file() or
             not 0 < path.stat().st_size <= MAX_PRESET_BYTES):
-        raise ValueError('Preset file is missing or invalid.')
+        raise ValueError(_('Preset file is missing or invalid.'))
     try:
         raw = json.loads(path.read_text(encoding='utf-8'))
     except (UnicodeError, json.JSONDecodeError) as exc:
-        raise ValueError('Corrupt preset JSON.') from exc
+        raise ValueError(_('Corrupt preset JSON.')) from exc
     if (not isinstance(raw, dict) or set(raw) != {'format', 'version', 'name', 'settings'}
             or raw['format'] != FORMAT or type(raw['version']) is not int
             or raw['version'] != VERSION):
-        raise ValueError('Unsupported preset format.')
+        raise ValueError(_('Unsupported preset format.'))
     return ConversionPreset(key, _name(raw['name']), 'Saved personal look',
                             _validated_settings(raw['settings']))
 
@@ -140,7 +141,7 @@ def save_preset(config_dir: Path, name: str, settings: PhotoSettings) -> Convers
     """Create, never replace, a named preset with the current valid settings."""
     title = _name(name)
     if not isinstance(settings, PhotoSettings):
-        raise ValueError('Invalid photo conversion settings.')
+        raise ValueError(_('Invalid photo conversion settings.'))
     settings.validate()
     root = _root(config_dir)
     folder = _folder(root, create=True)
@@ -148,12 +149,12 @@ def save_preset(config_dir: Path, name: str, settings: PhotoSettings) -> Convers
     # second look with the same visible title.
     existing, _skipped = list_presets(root)
     if any(preset.name.casefold() == title.casefold() for preset in existing):
-        raise ValueError('That preset name is already in use. Choose another name.')
+        raise ValueError(_('That preset name is already in use. Choose another name.'))
     if len([file for file in folder.iterdir() if file.suffix == '.json']) >= MAX_PRESETS:
-        raise ValueError('The personal preset library is full (100 presets).')
+        raise ValueError(_('The personal preset library is full (100 presets).'))
     slug = artwork_filename_stem(title)
     if not slug or slug == 'photo-art' and not any(c.isalnum() for c in title):
-        raise ValueError('Preset name must contain letters or digits.')
+        raise ValueError(_('Preset name must contain letters or digits.'))
     for index in range(1, MAX_PRESETS + 2):
         stem = slug if index == 1 else f'{slug}-{index}'
         key = 'custom/' + stem
@@ -162,7 +163,7 @@ def save_preset(config_dir: Path, name: str, settings: PhotoSettings) -> Convers
                                'name': title, 'settings': asdict(settings)},
                               ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
         if len(payload) > MAX_PRESET_BYTES:
-            raise ValueError('Preset is too large.')
+            raise ValueError(_('Preset is too large.'))
         created = False
         try:
             # 'xb' prevents accidental overwrite even after name collisions.
@@ -178,7 +179,7 @@ def save_preset(config_dir: Path, name: str, settings: PhotoSettings) -> Convers
             if created:
                 target.unlink(missing_ok=True)
             raise
-    raise FileExistsError('Too many presets with the same name.')
+    raise FileExistsError(_('Too many presets with the same name.'))
 
 
 def delete_preset(config_dir: Path, key: str) -> None:

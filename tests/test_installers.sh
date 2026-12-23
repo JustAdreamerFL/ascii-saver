@@ -462,4 +462,83 @@ env HOME="$legacy_home" XDG_DATA_HOME="$legacy_data" XDG_CONFIG_HOME="$legacy_co
 [[ ! -f "$legacy_config/ascii-saver/artworks/portrait.txt" ]] ||     fail 'old artwork unexpectedly imported'
 [[ -f "$legacy_config/kde-ascii-saver/artworks/portrait.txt" ]] ||     fail 'old artwork unexpectedly modified'
 [[ -f "$legacy_cache/kde-ascii-saver/cargo-target/release/cache-marker" ]] ||     fail 'old cache unexpectedly modified'
+
+# The self-extracting .run installer: assemble a stub payload around the real
+# header so its architecture check, backend selection, install forwarding and
+# uninstall path are exercised without a multi-megabyte native build.
+run_dir="$test_dir/run"
+run_payload="$run_dir/payload"
+mkdir -p "$run_payload/tree/scripts" "$run_payload/watchers/gnome"
+cp -- "$project_dir/scripts/detect-session.sh" "$run_payload/tree/scripts/"
+cat >"$run_payload/tree/install.sh" <<'STUB_INSTALL'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$@" >"$TEST_RUN_ARGS"
+printf '%s\n' "$ASCII_SAVER_TTFX" "$ASCII_SAVER_WATCHER" >"$TEST_RUN_ENV"
+mkdir -p "$XDG_DATA_HOME/ascii-saver"
+printf '%s\n' '#!/usr/bin/env bash' \
+    'printf "uninstalled\n" >"$TEST_RUN_UNINSTALLED"' \
+    >"$XDG_DATA_HOME/ascii-saver/uninstall.sh"
+chmod 0755 "$XDG_DATA_HOME/ascii-saver/uninstall.sh"
+STUB_INSTALL
+chmod 0755 "$run_payload/tree/install.sh"
+printf '#!/bin/sh\nexit 0\n' >"$run_payload/watchers/gnome/ascii-saver-watcher"
+printf '#!/bin/sh\nexit 0\n' >"$run_payload/ttfx"
+chmod 0755 "$run_payload/watchers/gnome/ascii-saver-watcher" "$run_payload/ttfx"
+printf '%s\n' "$(uname -m)" >"$run_payload/.arch"
+printf '1.2.3\n' >"$run_payload/.version"
+
+assemble_run() {
+    local arch=$1 output=$2
+    sed -e 's/@VERSION@/1.2.3/' -e "s/@ARCH@/$arch/" \
+        "$project_dir/packaging/linux/run-installer-header.sh" >"$run_dir/header"
+    bash -n "$run_dir/header"
+    {
+        cat "$run_dir/header"
+        tar -C "$run_payload" -czf - .
+    } >"$output"
+    chmod 0755 "$output"
+}
+assemble_run "$(uname -m)" "$run_dir/ascii-saver.run"
+
+run_home="$test_dir/run-home"
+run_data="$test_dir/run-data"
+run_config="$test_dir/run-config"
+mkdir -p "$run_home/.local/bin" "$run_data/applications" "$run_config"
+run_args_file="$test_dir/run-args"
+run_env_file="$test_dir/run-env"
+run_uninstalled="$test_dir/run-uninstalled"
+# No display: the header must take its terminal path, never open a GUI dialog.
+run_common=(HOME="$run_home" XDG_DATA_HOME="$run_data" XDG_CONFIG_HOME="$run_config"
+    DISPLAY= WAYLAND_DISPLAY= XDG_CURRENT_DESKTOP=GNOME ASCII_SAVER_INSTALLER_TERMINAL=1
+    TEST_RUN_ARGS="$run_args_file" TEST_RUN_ENV="$run_env_file"
+    TEST_RUN_UNINSTALLED="$run_uninstalled")
+
+info=$(env "${run_common[@]}" "$run_dir/ascii-saver.run" --payload-info)
+[[ "$info" == *'version: 1.2.3'* && "$info" == *'backends: gnome'* ]] || \
+    fail 'run installer did not report its payload'
+
+env "${run_common[@]}" "$run_dir/ascii-saver.run" --yes --no-start < /dev/null > /dev/null
+[[ $(tr '\n' ' ' <"$run_args_file") == '--yes --no-start --non-interactive ' ]] || \
+    fail 'run installer did not forward its options'
+mapfile -t run_env <"$run_env_file"
+[[ ${run_env[0]} == */ttfx && ${run_env[1]} == */watchers/gnome/ascii-saver-watcher ]] || \
+    fail 'run installer did not expose the prebuilt native binaries'
+[[ -f "$run_data/applications/ascii-saver-uninstall.desktop" ]] || \
+    fail 'run installer did not add the uninstall entry'
+
+env "${run_common[@]}" "$run_dir/ascii-saver.run" --uninstall > /dev/null
+[[ -f "$run_uninstalled" ]] || fail 'run installer did not run the uninstaller'
+[[ ! -e "$run_data/applications/ascii-saver-uninstall.desktop" ]] || \
+    fail 'run installer left its uninstall entry behind'
+
+if env "${run_common[@]}" XDG_CURRENT_DESKTOP=KDE \
+    "$run_dir/ascii-saver.run" --yes > /dev/null 2>&1; then
+    fail 'run installer accepted a desktop without an embedded watcher'
+fi
+assemble_run mips64 "$run_dir/foreign.run"
+if env "${run_common[@]}" "$run_dir/foreign.run" --yes > /dev/null 2>&1; then
+    fail 'run installer accepted a foreign architecture'
+fi
+
 printf 'Installer tests passed.\n'

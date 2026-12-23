@@ -4,6 +4,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 from typing import Callable
+from i18n import _
 
 
 def run_dashboard_command(
@@ -19,7 +20,7 @@ def run_dashboard_command(
     Never turn a nonzero exit into a success message.
     """
     if requested not in ("start", "preview-toggle"):
-        raise ValueError("unexpected dashboard playback action")
+        raise ValueError(_("unexpected dashboard playback action"))
     command = ("stop" if preview_active() else "preview") if requested == "preview-toggle" else "start"
     execute = subprocess.run if runner is None else runner
     try:

@@ -42,7 +42,7 @@ class AdwaitaArchitectureTests(unittest.TestCase):
 
     def test_adaptive_playlist_editor_and_controls(self):
         source = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn('class Editor(Adw.ApplicationWindow)', source)
+        self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', source)
         self.assertIn('columns = Adw.NavigationSplitView()', source)
         self.assertIn('Adw.NavigationPage(child=sidebar_toolbar, title="Playlists")', source)
         self.assertIn('Adw.NavigationPage(child=content_toolbar, title="Effect gallery")', source)
@@ -67,9 +67,9 @@ class AdwaitaArchitectureTests(unittest.TestCase):
                 self.assertIn('toolbar.add_top_bar(Adw.HeaderBar())', source)
             self.assertIn('self.set_content(toolbar)', source)
         settings = all_ui_source()
-        self.assertIn('self.gallery_window = Adw.Window(', settings)
-        self.assertIn('self.gallery_window.set_content(self.library_toast_overlay)', settings)
-        self.assertIn('library_overlay.set_child(library_toolbar_view)', settings)
+        self.assertIn('self.library_page = Adw.BreakpointBin()', settings)
+        self.assertIn('self.library_page.set_child(self.library_toast_overlay)', settings)
+        self.assertIn('library_overlay.set_child(gallery_shell)', settings)
         self.assertIn('class SettingsApplication(ApplicationActionsMixin, Adw.Application)', settings)
 
     def test_unsaved_state_and_feedback_behave_with_native_chrome(self):

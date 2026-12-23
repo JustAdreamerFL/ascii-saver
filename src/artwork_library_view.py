@@ -17,11 +17,12 @@ from artwork_catalog import (ArtworkMetadata, LocalArtwork, filter_artworks, lis
                              save_metadata, _orient, _safe_preview)
 from artwork_history import read_history
 from artwork_library import save_generated_artwork
+from i18n import _
 
 
 class ArtworkLibraryWindow(Adw.Window):
     def __init__(self, parent, config_dir: Path):
-        super().__init__(transient_for=parent, title='My Artwork')
+        super().__init__(transient_for=parent, title=_('My Artwork'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(930, 650)
         self.config_dir = Path(config_dir)
@@ -37,22 +38,22 @@ class ArtworkLibraryWindow(Adw.Window):
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         toolbar.add_top_bar(header)
-        add_template = Gtk.Button(label='From Template')
-        add_template.set_tooltip_text('Save an original creative template as your own new artwork')
+        add_template = Gtk.Button(label=_('From Template'))
+        add_template.set_tooltip_text(_('Save an original creative template as your own new artwork'))
         add_template.connect('clicked', self._from_template)
-        refresh = Gtk.Button(label='Refresh')
-        refresh.set_tooltip_text('Rescan your locally saved artwork files')
+        refresh = Gtk.Button(label=_('Refresh'))
+        refresh.set_tooltip_text(_('Rescan your locally saved artwork files'))
         refresh.connect('clicked', self._refresh)
         header.pack_start(refresh)
-        browse_online = Gtk.Button(label='Browse Online')
-        browse_online.set_tooltip_text('Explore the community ascii-bin collection; imports are optional')
+        browse_online = Gtk.Button(label=_('Browse Online'))
+        browse_online.set_tooltip_text(_('Explore the community ascii-bin collection; imports are optional'))
         browse_online.connect('clicked', self._browse_online)
-        self.open_button = Gtk.Button(label='Open Artwork')
+        self.open_button = Gtk.Button(label=_('Open Artwork'))
         self.open_button.add_css_class('suggested-action')
         self.open_button.set_sensitive(False)
         self.open_button.connect('clicked', self._open_artwork)
         header.pack_end(self.open_button)
-        self.tags_button = Gtk.Button(label='Details')
+        self.tags_button = Gtk.Button(label=_('Details'))
         self.tags_button.set_sensitive(False)
         self.tags_button.connect('clicked', self._edit_tags)
         header.pack_end(self.tags_button)
@@ -70,23 +71,23 @@ class ArtworkLibraryWindow(Adw.Window):
         frame.append(discovery_actions)
 
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self.search = Gtk.SearchEntry(placeholder_text='Search names, tags, authors and descriptions')
+        self.search = Gtk.SearchEntry(placeholder_text=_('Search names, tags, authors and descriptions'))
         self.search.set_hexpand(True)
         self.search.connect('search-changed', self._apply_filter)
         controls.append(self.search)
-        self.history_filter = Gtk.DropDown.new_from_strings(['All artwork', 'Recently used'])
+        self.history_filter = Gtk.DropDown.new_from_strings([_('All artwork'), _('Recently used')])
         self.history_filter.connect('notify::selected', self._apply_filter)
         controls.append(self.history_filter)
-        self.kind = Gtk.DropDown.new_from_strings(['All sources', 'Text artwork', 'Photo project'])
-        self.kind.set_tooltip_text('Filter by source type')
+        self.kind = Gtk.DropDown.new_from_strings([_('All sources'), _('Text artwork'), _('Photo project')])
+        self.kind.set_tooltip_text(_('Filter by source type'))
         self.kind.connect('notify::selected', self._apply_filter)
         controls.append(self.kind)
-        self.orientation = Gtk.DropDown.new_from_strings(['All shapes', 'Landscape', 'Square', 'Portrait'])
-        self.orientation.set_tooltip_text('Filter by character-cell proportions')
+        self.orientation = Gtk.DropDown.new_from_strings([_('All shapes'), _('Landscape'), _('Square'), _('Portrait')])
+        self.orientation.set_tooltip_text(_('Filter by character-cell proportions'))
         self.orientation.connect('notify::selected', self._apply_filter)
         controls.append(self.orientation)
-        clear_filters = Gtk.Button(label='Clear Filters')
-        clear_filters.set_tooltip_text('Show every saved artwork')
+        clear_filters = Gtk.Button(label=_('Clear Filters'))
+        clear_filters.set_tooltip_text(_('Show every saved artwork'))
         clear_filters.connect('clicked', self._clear_filters)
         controls.append(clear_filters)
         frame.append(controls)
@@ -108,7 +109,7 @@ class ArtworkLibraryWindow(Adw.Window):
         panels.append(listing)
 
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, vexpand=True)
-        info.append(Gtk.Label(label='Preview', xalign=0, css_classes=['heading']))
+        info.append(Gtk.Label(label=_('Preview'), xalign=0, css_classes=['heading']))
         self.meta = Gtk.Label(xalign=0, wrap=True, selectable=True)
         self.meta.add_css_class('dim-label')
         info.append(self.meta)
@@ -228,7 +229,7 @@ class ArtworkLibraryWindow(Adw.Window):
         self.tags_button.set_sensitive(asset is not None and asset.reference != 'logo.txt')
         self._selected_reference = asset.reference if asset else None
         if asset is None:
-            self.meta.set_text('Choose an artwork to see its preview.')
+            self.meta.set_text(_('Choose an artwork to see its preview.'))
             self.preview.get_buffer().set_text('')
             return
         self.meta.set_text(f'{asset.reference}\n{asset.kind} · {asset.orientation} '
@@ -278,14 +279,14 @@ class ArtworkLibraryWindow(Adw.Window):
         selected = next((a for a in self._assets if a.reference == self._selected_reference), None)
         if selected is None:
             return
-        dialog = Adw.Window(transient_for=self, modal=True, title='Artwork Details')
+        dialog = Adw.Window(transient_for=self, modal=True, title=_('Artwork Details'))
         dialog.set_default_size(490, 460)
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
-        cancel = Gtk.Button(label='Cancel')
+        cancel = Gtk.Button(label=_('Cancel'))
         cancel.connect('clicked', lambda *_: dialog.close())
         header.pack_start(cancel)
-        save = Gtk.Button(label='Save Details')
+        save = Gtk.Button(label=_('Save Details'))
         save.add_css_class('suggested-action')
         header.pack_end(save)
         toolbar.add_top_bar(header)
@@ -358,7 +359,7 @@ class ArtworkLibraryWindow(Adw.Window):
             self._template_picker.present()
             return
         picker = ArtworkTemplatesWindow(self, self._save_template_copy,
-                                        action_label='Save a Copy')
+                                        action_label=_('Save a Copy'))
         self._template_picker = picker
         picker.connect('close-request', self._template_closed)
         picker.present()

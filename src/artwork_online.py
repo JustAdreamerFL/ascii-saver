@@ -18,6 +18,7 @@ from urllib.request import Request, urlopen
 from artwork_catalog import ArtworkMetadata, _managed_root, _managed_folder, save_metadata
 from build_info import BUILD_VERSION
 from artwork_library import save_generated_artwork
+from i18n import _
 
 PROVIDER_NAME = 'ascii-bin'
 PROVIDER_HOME = 'https://github.com/amwhoi/ascii-bin'
@@ -62,13 +63,13 @@ def _clean_line(line: str) -> str:
 def parse_collection(data: bytes) -> tuple[RemoteArtwork, ...]:
     """Parse the documented ===EOF=== / tags: / description: format."""
     if not isinstance(data, bytes) or len(data) > MAX_FEED_BYTES:
-        raise ValueError('Online collection is invalid or too large.')
+        raise ValueError(_('Online collection is invalid or too large.'))
     try:
         text = data.decode('utf-8-sig')
     except UnicodeDecodeError as exc:
-        raise ValueError('Online collection is not UTF-8 text.') from exc
+        raise ValueError(_('Online collection is not UTF-8 text.')) from exc
     if '===EOF===' not in text:
-        raise ValueError('Online collection does not use the expected format.')
+        raise ValueError(_('Online collection does not use the expected format.'))
     results = []
     for index, chunk in enumerate(re.split(r'(?m)^===EOF===[ \t]*\r?$', text), 1):
         if len(results) >= MAX_ENTRIES:
@@ -104,7 +105,7 @@ def parse_collection(data: bytes) -> tuple[RemoteArtwork, ...]:
         results.append(RemoteArtwork(index, title, description, tags, art_text,
                          _safe_preview(art_text), columns, len(lines), _orient(columns, len(lines))))
     if not results:
-        raise ValueError('Online collection contains no usable ASCII artwork.')
+        raise ValueError(_('Online collection contains no usable ASCII artwork.'))
     return tuple(results)
 
 
@@ -114,10 +115,10 @@ def _download_collection() -> bytes:
     with urlopen(req, timeout=12) as response:
         # Do not accept a redirected feed from an unknown host.
         if response.geturl() != FEED_URL:
-            raise ValueError('Online provider redirected to an unexpected address.')
+            raise ValueError(_('Online provider redirected to an unexpected address.'))
         payload = response.read(MAX_FEED_BYTES + 1)
     if len(payload) > MAX_FEED_BYTES:
-        raise ValueError('Online collection exceeded the safe download size.')
+        raise ValueError(_('Online collection exceeded the safe download size.'))
     return payload
 
 
@@ -130,7 +131,7 @@ def _write_cache(root: Path, payload: bytes) -> None:
     directory.mkdir(mode=0o700, exist_ok=True)
     target = _cache_path(root)
     if target.is_symlink():
-        raise ValueError('Online cache cannot be a symlink.')
+        raise ValueError(_('Online cache cannot be a symlink.'))
     fd, name = tempfile.mkstemp(prefix='.ascii-bin-', dir=directory)
     tmp = Path(name)
     try:
@@ -139,7 +140,7 @@ def _write_cache(root: Path, payload: bytes) -> None:
             out.flush()
             os.fsync(out.fileno())
         if target.is_symlink():
-            raise ValueError('Online cache cannot be a symlink.')
+            raise ValueError(_('Online cache cannot be a symlink.'))
         tmp.replace(target)
     finally:
         tmp.unlink(missing_ok=True)
@@ -148,7 +149,7 @@ def _write_cache(root: Path, payload: bytes) -> None:
 def _read_cache(root: Path) -> bytes:
     target = _cache_path(root)
     if target.is_symlink() or not target.is_file() or target.stat().st_size > MAX_FEED_BYTES:
-        raise ValueError('No safe cached online collection is available.')
+        raise ValueError(_('No safe cached online collection is available.'))
     return target.read_bytes()
 
 
@@ -197,9 +198,9 @@ def import_remote(config_dir: Path, item: RemoteArtwork) -> str:
     previous artwork, even if the title matches or the user imports twice.
     """
     if not isinstance(item, RemoteArtwork) or item.source_url != SOURCE_URL or item.license != LICENSE_NOTE:
-        raise ValueError('Unsupported remote artwork provider.')
+        raise ValueError(_('Unsupported remote artwork provider.'))
     if len(item.artwork.encode('utf-8')) > MAX_ART_BYTES or not item.artwork.strip():
-        raise ValueError('Remote artwork exceeds safe size limits.')
+        raise ValueError(_('Remote artwork exceeds safe size limits.'))
     root = _managed_root(config_dir)
     reference = save_generated_artwork(root, item.title, item.artwork)
     try:
@@ -221,7 +222,7 @@ def sort_collection(artworks: tuple[RemoteArtwork, ...] | list[RemoteArtwork],
     for a given seed, allowing progressive list paging without repetition.
     """
     if order not in SORT_OPTIONS:
-        raise ValueError('Unknown artwork sorting mode.')
+        raise ValueError(_('Unknown artwork sorting mode.'))
     items = list(artworks)
     if order == 'Title A–Z':
         items.sort(key=lambda art: (art.title.casefold(), art.number))

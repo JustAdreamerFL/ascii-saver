@@ -1,6 +1,6 @@
 # Packaging
 
-ASCII Saver has two installation models:
+ASCII Saver has four installation models:
 
 - **User mode:** `install-online.sh` detects the distribution, release and
   architecture, downloads the matching package, verifies it, and installs it
@@ -12,6 +12,19 @@ ASCII Saver has two installation models:
 - **Distribution packages:** Debian, Fedora and Arch packages install
   system-wide under `/usr`, use the distribution Python/GTK runtime, and ship
   prebuilt watchers and `ttfx`.
+- **Self-extracting installer:** `packaging/linux/build-run-installer.sh`
+  writes `dist/AsciiSaver-<version>-linux-<arch>-installer.run`, one executable
+  that installs per-user without root, a compiler or Cargo. It carries the
+  source tree, the prebuilt `ttfx` and one prebuilt idle watcher per embedded
+  desktop backend, then runs the payload's own `install.sh` with
+  `ASCII_SAVER_TTFX` and `ASCII_SAVER_WATCHER` pointing at those binaries.
+  `BACKENDS="kde gnome"` controls which watchers are embedded; a backend whose
+  development files are missing on the build machine is skipped, and the
+  installer reports the embedded list when the running desktop is not covered.
+  The header adds an uninstall entry (Settings and artwork are kept), supports
+  `--yes`, `--no-start`, `--uninstall` and `--payload-info`, and shows progress
+  through `zenity`/`xenity` when it was double-clicked rather than started from
+  a terminal.
 
 ## Shared payload
 
@@ -133,6 +146,26 @@ manually. It auto-detects the current/previous Fedora releases and rebuilds the
 Debian, Arch and Fedora images so fixed-tag Debian/Arch toolchains do not stay
 stale indefinitely.
 
+
+## Translations
+
+English is the source language: every user-facing string is the msgid, so a
+missing catalog simply shows English. Catalogs live in `po/` and are compiled
+into `src/locale/<language>/LC_MESSAGES/ascii-saver.mo`, which `install.sh` and
+the package payload copy beside the Python modules.
+
+- `scripts/update-po.sh` regenerates `po/ascii-saver.pot` from the `_()` and
+  `N_()` calls in `src/*.py` and merges it into every `po/*.po`
+  (`N_()` marks text translated later, such as the page-title table).
+- `scripts/build-locales.sh` compiles every catalog with
+  `msgfmt --check --check-format`.
+- The language is a Preferences setting (`system`, `en`, `sk`). `system`
+  follows the desktop locale. `ASCII_SAVER_LANG` forces one for a test run and
+  `ASCII_SAVER_LOCALE_DIR` points at another catalog directory.
+
+`tests/test_v119_i18n_and_embedded_pages.py` fails when a template string has
+no translation, when a catalog has stale entries, or when the compiled `.mo`
+differs from `po/sk.po`.
 
 ## Package smoke tests
 

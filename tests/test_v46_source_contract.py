@@ -24,11 +24,11 @@ class V46SourceContracts(unittest.TestCase):
         source = all_ui_source()
         self.assertIn('toolbar_view.add_bottom_bar(self.changes_tray)', source)
         self.assertIn('self.toast_overlay.set_child(self.nav_layout)', source)
-        self.assertIn('preview_page.append(preview_group)', source)
+        self.assertIn('self.sections.add_titled(self.library_page, "library", "Effect Library")', source)
         self.assertIn('tools_group = make_group("Tools")', source)
         self.assertNotIn('toolbar.append(self.unsaved_banner)', source)
         self.assertIn('self.monitor_revealer.set_reveal_child(independent or own_palette)', source)
-        self.assertIn('self.gallery_window', source)
+        self.assertIn('self.library_page', source)
 
     def test_installer_includes_new_modules(self):
         install = (ROOT / 'install.sh').read_text()

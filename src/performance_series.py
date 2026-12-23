@@ -6,6 +6,7 @@ not whole-GPU utilization and may exceed 100% across parallel engines.
 from __future__ import annotations
 import math
 from collections import defaultdict
+from i18n import _
 
 METRICS = ('cpu_percent', 'rss_mib', 'gpu_percent', 'active_output_fps')
 SKIP_EVENTS = {'effect_start', 'effect_duration', 'effect_spawn_failed'}
@@ -14,7 +15,7 @@ def make_series(records, metric, now, seconds=300, monitor=None):
     if metric not in METRICS:
         raise ValueError(f'unsupported metric: {metric}')
     if seconds <= 0:
-        raise ValueError('seconds must be positive')
+        raise ValueError(_('seconds must be positive'))
     grouped = defaultdict(list)
     for record in records:
         if not isinstance(record, dict) or record.get('event') in SKIP_EVENTS:

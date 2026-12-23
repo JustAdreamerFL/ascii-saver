@@ -32,10 +32,9 @@ class PreviewGuiContract(unittest.TestCase):
 
     def test_library_and_playlist_are_adjacent_in_sticky_toolbar(self):
         source = all_ui_source()
-        self.assertIn('("Effect Library", "Browse", self._open_gallery)', source)
-        self.assertIn('("Playlist Editor", "Open", self._open_playlist_editor)', source)
+        self.assertIn('self.sections.add_titled(self.library_page, "library", "Effect Library")', source)
+        self.assertIn('self.sections.add_titled(page, "playlist", "Playlist Editor")', source)
         self.assertIn('tools.append(tools_group)', source)
-        self.assertIn('preview_page.append(preview_group)', source)
         self.assertIn('def _open_raw_playlist_editor', source)
         self.assertNotIn('content.append(gallery_row)', source)
 

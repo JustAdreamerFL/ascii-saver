@@ -5,6 +5,7 @@ wall-clock duration. Real duration depends on input art and effect parameters.
 """
 from __future__ import annotations
 import random
+from i18n import _
 
 EFFECTS = ("beams binarypath blackhole bouncyballs bubbles burn colorshift "
            "crumble decrypt errorcorrect expand fireworks highlight laseretch "
@@ -40,20 +41,20 @@ def group(effect):
 
 def validate(playlists):
     if not isinstance(playlists, list) or len(playlists)>100:
-        raise ValueError("playlists must be a list with at most 100 entries")
+        raise ValueError(_("playlists must be a list with at most 100 entries"))
     result=[]
     for item in playlists:
         if not isinstance(item, dict):
-            raise ValueError("playlist entries must be objects")
+            raise ValueError(_("playlist entries must be objects"))
         name=item.get("name")
         effects=item.get("effects")
         order=item.get("order","sequential")
         if not isinstance(name,str) or not name.strip() or len(name)>80:
-            raise ValueError("each playlist needs a nonempty name (max 80 chars)")
+            raise ValueError(_("each playlist needs a nonempty name (max 80 chars)"))
         if type(item.get("enabled", True)) is not bool:
-            raise ValueError("enabled must be a boolean")
+            raise ValueError(_("enabled must be a boolean"))
         if order not in ("sequential","shuffle"):
-            raise ValueError("order must be sequential or shuffle")
+            raise ValueError(_("order must be sequential or shuffle"))
         if not isinstance(effects,list) or not effects or any(e not in EFFECTS for e in effects):
             raise ValueError(f"{name}: add at least one recognized effect")
         result.append({"name":name.strip(),"enabled":item.get("enabled",True),
@@ -69,20 +70,20 @@ def validate_preserving(playlists):
     sanitize() instead, which filters down to what this version can play.
     """
     if not isinstance(playlists, list) or len(playlists)>100:
-        raise ValueError("playlists must be a list with at most 100 entries")
+        raise ValueError(_("playlists must be a list with at most 100 entries"))
     result=[]
     for item in playlists:
         if not isinstance(item, dict):
-            raise ValueError("playlist entries must be objects")
+            raise ValueError(_("playlist entries must be objects"))
         name=item.get("name")
         effects=item.get("effects")
         order=item.get("order","sequential")
         if not isinstance(name,str) or not name.strip() or len(name)>80:
-            raise ValueError("each playlist needs a nonempty name (max 80 chars)")
+            raise ValueError(_("each playlist needs a nonempty name (max 80 chars)"))
         if type(item.get("enabled", True)) is not bool:
-            raise ValueError("enabled must be a boolean")
+            raise ValueError(_("enabled must be a boolean"))
         if not isinstance(order,str) or not order:
-            raise ValueError("order must be a string")
+            raise ValueError(_("order must be a string"))
         if (not isinstance(effects,list) or not effects
                 or any(not isinstance(e,str) or not e for e in effects)):
             raise ValueError(f"{name}: add at least one effect")

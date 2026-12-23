@@ -108,7 +108,7 @@ class ShortcutTests(unittest.TestCase):
 
     def test_all_requested_windows_install_close_shortcuts(self):
         self.assertIn('install_close_shortcuts(self, Gtk, Gdk)', source('settings.py'))
-        self.assertIn('install_close_shortcuts(self, Gtk, Gdk)', source('playlist_editor.py'))
+        self.assertNotIn('install_close_shortcuts', source('playlist_editor.py'))
         self.assertIn('install_close_shortcuts(self, Gtk, Gdk)', source('artwork_editor.py'))
 
 
@@ -139,8 +139,10 @@ class ResponsivePreferencesTests(unittest.TestCase):
     def test_tools_reside_in_preferences_not_primary_menu(self):
         pages, menu = source('preferences_pages.py'), source('app_menu.py')
         self.assertIn('("tools", "Tools",', source('preferences_shell.py'))
-        for item in ('self._open_gallery', 'self._open_playlist_editor',
-                     'self._edit_default_artwork', 'self._open_performance',
+        shell = source('preferences_shell.py')
+        self.assertIn('("library", "Effect Library",', shell)
+        self.assertIn('("playlist", "Playlist Editor",', shell)
+        for item in ('self._edit_default_artwork', 'self._open_performance',
                      'self._open_duration_profiles', 'self._open_diagnostics'):
             self.assertIn(item, pages)
         self.assertNotIn("menu.append_section('Tools'", menu)

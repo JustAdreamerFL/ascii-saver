@@ -193,12 +193,12 @@ class UXContracts(unittest.TestCase):
         self.assertIn('ctrl and name in ("w", "q")',ui)
         self.assertIn('not isinstance(_args[0], Gtk.EventControllerKey)',ui)
 
-    def test_gallery_is_transient_and_centred(self):
+    def test_library_is_a_page_and_centres_preview(self):
         view=src('preferences_gallery_view.py')
         engine=src('preferences_gallery.py')
-        self.assertIn('self.gallery_window = Adw.Window(',view)
-        self.assertIn('transient_for=self, title="ASCII Saver · Effect library"',view)
-        self.assertIn('install_close_shortcuts(self.gallery_window',view)
+        self.assertIn('self.library_page = Adw.BreakpointBin()',view)
+        self.assertIn('self.sections.add_titled(self.library_page, "library", "Effect Library")',view)
+        self.assertNotIn('Adw.Window(',view)
         self.assertIn('host.set_center_widget(terminal)',engine)
         self.assertIn('self.preview_area.set_child(host)',engine)
         self.assertIn('self.preview_area.set_child(None)',engine)

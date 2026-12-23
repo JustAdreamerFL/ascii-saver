@@ -12,6 +12,7 @@ from collections.abc import Mapping, Iterable
 from helpers import valid_color
 from artwork_library import valid_artwork_reference
 from playlist_engine import validate_preserving as validate_playlists
+from i18n import _
 
 
 @dataclass(frozen=True)
@@ -40,15 +41,15 @@ def validate_form(
     except (ValueError, TypeError) as error:
         raise ValueError(f"Playlist format invalid: {error}") from error
     if playlist_enabled and not any(p["enabled"] for p in playlists):
-        raise ValueError("Enable at least one playlist before turning on playlist mode.")
+        raise ValueError(_("Enable at least one playlist before turning on playlist mode."))
     font = font.strip()
     if not font:
-        raise ValueError("Choose a terminal font.")
+        raise ValueError(_("Choose a terminal font."))
     if not valid_color(background):
-        raise ValueError("Background must be a six-digit #RRGGBB color.")
+        raise ValueError(_("Background must be a six-digit #RRGGBB color."))
     excluded = sorted(set(excluded_effects))
     if any(not name or name.startswith("-") for name in excluded):
-        raise ValueError("Excluded effect names cannot be empty or start with '-'.")
+        raise ValueError(_("Excluded effect names cannot be empty or start with '-'."))
     artwork = {}
     for monitor, raw in monitor_artwork.items():
         name = raw.strip()

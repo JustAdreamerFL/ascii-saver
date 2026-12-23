@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 from typing import Callable
+from i18n import _
 
 SCHEMA = "org.gnome.shell.extensions.dash-to-dock"
 DOCK_UUIDS = ("dash-to-dock@micxgx.gmail.com", "ubuntu-dock@ubuntu.com")
@@ -142,10 +143,10 @@ def restore(settings: DockSettings, path: Path | None = None) -> str:
     try:
         backup = json.loads(path.read_text(encoding="utf-8"))
         if backup.get("schema") != SCHEMA or backup.get("format") != 1:
-            raise ValueError("unknown backup format")
+            raise ValueError(_("unknown backup format"))
         changes = backup["changes"]
         if not isinstance(changes, dict):
-            raise ValueError("invalid changes")
+            raise ValueError(_("invalid changes"))
     except (OSError, ValueError, TypeError, KeyError) as error:
         raise RuntimeError(f"Invalid dock backup at {path}: {error}") from error
     # Preserve user changes made since 'apply': only restore values that still

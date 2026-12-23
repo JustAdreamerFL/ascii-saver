@@ -13,6 +13,7 @@ from artwork_canvas import (CanvasShape, canvas_shape, validate_workspace,
                             zoom_scroll_offset, ZOOM_LEVELS, move_canvas_cursor,
                             canvas_reveal_offset, KEYBOARD_DIRECTIONS)
 from artwork_retouch import validate_ink
+from i18n import _
 
 
 class AsciiCanvas(Gtk.ScrolledWindow):
@@ -51,7 +52,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
         keys = Gtk.EventControllerKey()
         keys.connect('key-pressed', self._key_pressed)
         self.canvas.add_controller(keys)
-        self.canvas.set_tooltip_text('Drag with the mouse, or use arrow keys to move, Space to paint and Delete to erase. Switch to Text for typing.')
+        self.canvas.set_tooltip_text(_('Drag with the mouse, or use arrow keys to move, Space to paint and Delete to erase. Switch to Text for typing.'))
         self.set_child(self.canvas)
         drag = Gtk.GestureDrag()
         drag.set_button(1)
@@ -101,7 +102,7 @@ class AsciiCanvas(Gtk.ScrolledWindow):
     def set_zoom(self, zoom: int):
         """Change font and hit-test geometry, keeping the visible cell anchored."""
         if zoom not in ZOOM_LEVELS:
-            raise ValueError('Unsupported canvas zoom level.')
+            raise ValueError(_('Unsupported canvas zoom level.'))
         if zoom == self.zoom:
             return
         h_adjust = self.get_hadjustment()

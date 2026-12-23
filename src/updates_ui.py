@@ -20,28 +20,29 @@ import updater
 from adwaita_ui import make_group
 from build_info import BUILD_VERSION
 from update_prefs import AVAILABLE, FAILED, UP_TO_DATE, UpdateSettings
+from i18n import _
 
 
 class UpdatesUiMixin:
 
     def _layout_updates(self, tools_box) -> None:
-        group = make_group("Updates")
+        group = make_group(_("Updates"))
         self.updates_group = group
         self.updates_expander = Adw.ExpanderRow(
-            title=f"Version {BUILD_VERSION}", subtitle="Not checked yet"
+            title=f"Version {BUILD_VERSION}", subtitle=_("Not checked yet")
         )
         self.update_auto_row = Adw.SwitchRow(
-            title="Check for updates automatically",
-            subtitle="Installs when the app closes.",
+            title=_("Check for updates automatically"),
+            subtitle=_("Installs when the app closes."),
         )
-        self.update_row = Adw.ActionRow(title="Check for updates")
+        self.update_row = Adw.ActionRow(title=_("Check for updates"))
         self.update_spinner = Gtk.Spinner()
         self.update_spinner.set_visible(False)
         self.update_spinner.set_valign(Gtk.Align.CENTER)
-        self.update_button = Gtk.Button(label="Check now")
+        self.update_button = Gtk.Button(label=_("Check now"))
         self.update_button.set_valign(Gtk.Align.CENTER)
         self.update_button.connect("clicked", lambda _button: self._start_update_check())
-        self.install_button = Gtk.Button(label="Install and restart")
+        self.install_button = Gtk.Button(label=_("Install and restart"))
         self.install_button.set_valign(Gtk.Align.CENTER)
         self.install_button.set_visible(False)
         self.install_button.add_css_class("suggested-action")
@@ -52,7 +53,7 @@ class UpdatesUiMixin:
         self.updates_expander.add_row(self.update_auto_row)
         self.updates_expander.add_row(self.update_row)
         group.add(self.updates_expander)
-        self.update_managed_row = Adw.ActionRow(title="This build does not update itself")
+        self.update_managed_row = Adw.ActionRow(title=_("This build does not update itself"))
         self.update_managed_row.set_visible(False)
         group.add(self.update_managed_row)
         tools_box.append(group)
@@ -115,7 +116,7 @@ class UpdatesUiMixin:
         self.update_button.set_sensitive(False)
         self.install_button.set_sensitive(False)
         self.updates_expander.set_expanded(True)
-        self.updates_expander.set_subtitle("Checking for updates...")
+        self.updates_expander.set_subtitle(_("Checking for updates..."))
         self.update_row.set_subtitle("")
 
         def worker() -> None:
@@ -154,11 +155,11 @@ class UpdatesUiMixin:
         self.install_button.set_visible(pending is not None)
         if pending is not None:
             self.updates_expander.set_subtitle(f"Version {pending} is available")
-            self.update_row.set_title("Install update")
+            self.update_row.set_title(_("Install update"))
             self.update_row.set_subtitle("")
             self.updates_expander.set_expanded(True)
             return
-        self.update_row.set_title("Check for updates")
+        self.update_row.set_title(_("Check for updates"))
         self.update_row.set_subtitle("")
         if settings.last_result == UP_TO_DATE:
             state = "Current version"

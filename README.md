@@ -196,6 +196,20 @@ under the user's home directory. Native source fingerprints are stored in the
 installation so later Python/data-only upgrades reuse the installed watcher and
 `ttfx` instead of recompiling them. User preferences and artwork are retained.
 
+`packaging/linux/build-run-installer.sh` packages everything into one
+self-extracting installer,
+`dist/AsciiSaver-<version>-linux-<arch>-installer.run`, which installs without
+root, a compiler or Cargo and adds an uninstall entry.
+
+## Interface language
+
+Preferences → General → **Interface language** switches between the system
+language, English and Slovenčina; the setting applies after restarting the
+application. English is the source language, translations live in `po/`, and
+`scripts/update-po.sh` plus `scripts/build-locales.sh` refresh and compile
+them. `ASCII_SAVER_LANG=sk` forces a language for one run, for example when
+testing a translation.
+
 ## Controls
 
 ```sh

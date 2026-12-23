@@ -45,7 +45,8 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
         self._make_gallery_cards()
         self._make_monitor_widgets()
         self._layout_preferences()
-        self._make_gallery_window()
+        self._make_library_page()
+        self._make_playlist_page()
         self._make_main_view()
         self._make_navigation()
         self._make_raw_playlist()
@@ -102,7 +103,8 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
             self._playlist_json_window = None
         # Read-only tool windows are transient to this window. Close them
         # explicitly instead of leaving orphans over a destroyed parent.
-        for attribute in ("_diagnostics_window", "duration_window", "_performance_window"):
+        for attribute in ("_diagnostics_window", "duration_window", "_performance_window",
+                          "_artwork_library_window"):
             tool_window = getattr(self, attribute, None)
             if tool_window is not None:
                 tool_window.close()
@@ -111,11 +113,12 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
         if self._effect_preview_window is not None:
             self._effect_preview_window.close()
             self._effect_preview_window = None
-        # GTK will destroy the gallery with its parent; don't retain any
+        # GTK will destroy the previews with their parent; don't retain any
         # decoded preview textures or subprocesses in the old window.
         for preview in self.effect_previews.values():
             preview.release()
-        self.gallery_window.destroy()
+        if getattr(self, "playlist_editor", None) is not None:
+            self.playlist_editor.cleanup()
         self.get_application().window = None
         return False
 
@@ -123,7 +126,6 @@ class SettingsApplication(ApplicationActionsMixin, Adw.Application):
     def __init__(self):
         super().__init__(application_id=settings_application_id(), flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.window = None
-        self.playlist_window = None
         self._install_menu_actions()
 
     def _ensure_window(self):
@@ -139,7 +141,7 @@ class SettingsApplication(ApplicationActionsMixin, Adw.Application):
         if "--preferences" in args:
             self.open_preferences("general")
         elif "--playlist-editor" in args:
-            self.open_playlist_editor()
+            self.open_preferences("playlist")
         else:
             self.activate()
         return 0
@@ -155,6 +157,10 @@ class SettingsApplication(ApplicationActionsMixin, Adw.Application):
 
 def main() -> int:
     Adw.init()
+    import ctl
+    from helpers import load_config
+    from i18n import load_language
+    load_language(load_config(ctl.config_file).get("language"))
     return SettingsApplication().run(sys.argv)
 
 

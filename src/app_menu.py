@@ -13,39 +13,40 @@ from gi.repository import Gtk, Adw, Gio, Pango, Gdk
 from build_info import BUILD_VERSION
 from build_channel import development_build
 from component_versions import collect_versions, troubleshooting_report
+from i18n import _, N_
 
 
 SHORTCUTS = (
-    ('Preferences', '<Primary>comma'),
-    ('Keyboard Shortcuts', '<Primary>question'),
-    ('Help', 'F1'),
-    ('Main Menu', 'F10'),
-    ('Close Window', '<Primary>w'),
-    ('Quit', '<Primary>q'),
+    (N_('Preferences'), '<Primary>comma'),
+    (N_('Keyboard Shortcuts'), '<Primary>question'),
+    (N_('Help'), 'F1'),
+    (N_('Main Menu'), 'F10'),
+    (N_('Close Window'), '<Primary>w'),
+    (N_('Quit'), '<Primary>q'),
 )
 
 
 def primary_menu() -> Gio.Menu:
     menu = Gio.Menu()
     system = Gio.Menu()
-    system.append('System Information & Diagnostics', 'app.components')
+    system.append(_('System Information & Diagnostics'), 'app.components')
     menu.append_section(None, system)
     # Tools are available together on the Preferences > Tools page.
     standard = Gio.Menu()
-    standard.append('Preferences', 'app.preferences')
-    standard.append('Keyboard Shortcuts', 'app.shortcuts')
-    standard.append('Help', 'app.help')
-    standard.append('About ASCII Saver', 'app.about')
+    standard.append(_('Preferences'), 'app.preferences')
+    standard.append(_('Keyboard Shortcuts'), 'app.shortcuts')
+    standard.append(_('Help'), 'app.help')
+    standard.append(_('About ASCII Saver'), 'app.about')
     menu.append_section(None, standard)
     session = Gio.Menu()
-    session.append('Quit', 'app.quit')
+    session.append(_('Quit'), 'app.quit')
     menu.append_section(None, session)
     return menu
 
 
 def new_main_menu_button() -> Gtk.MenuButton:
     button = Gtk.MenuButton(icon_name='open-menu-symbolic')
-    button.set_tooltip_text('Main Menu')
+    button.set_tooltip_text(_('Main Menu'))
     button.set_menu_model(primary_menu())
     return button
 
@@ -100,9 +101,9 @@ def show_about(parent):
     development = development_build()
     application_name = 'ASCII Saver (Development)' if development else 'ASCII Saver'
     version = f'{BUILD_VERSION} (development)' if development else BUILD_VERSION
-    comments = 'Terminal-effect screensaver for GNOME and KDE Plasma.'
+    comments = _('Terminal-effect screensaver for GNOME and KDE Plasma.')
     if development:
-        comments += ' Development build from a source installation.'
+        comments += ' ' + _('Development build from a source installation.')
     if hasattr(Adw, 'AboutDialog'):
         dialog = Adw.AboutDialog()
         dialog.set_application_name(application_name)
@@ -124,16 +125,16 @@ def show_about(parent):
 def show_shortcuts(parent):
     if hasattr(Adw, 'ShortcutsDialog'):
         dialog = Adw.ShortcutsDialog()
-        section = Adw.ShortcutsSection.new('General')
+        section = Adw.ShortcutsSection.new(_('General'))
         for label, accel in SHORTCUTS:
-            section.add(Adw.ShortcutsItem.new(label, accel))
+            section.add(Adw.ShortcutsItem.new(_(label), accel))
         dialog.add(section)
         dialog.present(parent)
         return dialog
-    win, page, _header = _window(parent, 'Keyboard Shortcuts')
-    group = Adw.PreferencesGroup(title='General')
+    win, page, _header = _window(parent, _('Keyboard Shortcuts'))
+    group = Adw.PreferencesGroup(title=_('General'))
     for label, accel in SHORTCUTS:
-        row = Adw.ActionRow(title=label)
+        row = Adw.ActionRow(title=_(label))
         row.add_suffix(Gtk.ShortcutLabel(accelerator=accel))
         group.add(row)
     page.add(group)
@@ -142,23 +143,23 @@ def show_shortcuts(parent):
 
 
 def show_help(parent):
-    win, page, _header = _window(parent, 'Help')
+    win, page, _header = _window(parent, _('Help'))
     groups = (
-        ('Getting started', (
-            ('Start Now', 'Launches the fullscreen screensaver. Move the mouse or press a key to dismiss it.'),
-            ('Preview', 'Opens a persistent, resizable window that plays the full effect sequence.'),
-            ('Home', 'Shows renderer and idle-watcher status. The same window contains activation, appearance, display, animation and preview settings.'),
+        (N_('Getting started'), (
+            (N_('Start Now'), N_('Launches the fullscreen screensaver. Move the mouse or press a key to dismiss it.')),
+            (N_('Preview'), N_('Opens a persistent, resizable window that plays the full effect sequence.')),
+            (N_('Home'), N_('Shows renderer and idle-watcher status, with activation, appearance, display and animation settings in the same window.')),
         )),
-        ('Explore', (
-            ('Effect Library', 'Browse all effects, enable or disable them, and preview an individual effect.'),
-            ('Playlist Editor', 'Choose which effects run and in what order.'),
-            ('System Information & Diagnostics', 'Compare installed and running components, and run read-only installation checks.'),
+        (N_('Explore'), (
+            (N_('Effect Library'), N_('A page of this window: browse all effects, enable or disable them, and preview an individual effect.')),
+            (N_('Playlist Editor'), N_('A page of this window: choose which effects run and in what order.')),
+            (N_('System Information & Diagnostics'), N_('Compare installed and running components, and run read-only installation checks.')),
         )),
     )
     for title, rows in groups:
-        group = Adw.PreferencesGroup(title=title)
+        group = Adw.PreferencesGroup(title=_(title))
         for row_title, description in rows:
-            _row(group, row_title, description)
+            _row(group, _(row_title), _(description))
         page.add(group)
     win.present()
     return win

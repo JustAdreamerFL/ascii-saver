@@ -4,6 +4,7 @@ No file I/O and no GTK dependency: previews and undo history stay in the editor.
 Offsets are character offsets, matching Gtk.TextIter.get_offset().
 """
 from __future__ import annotations
+from i18n import _
 
 # Reversing a line also changes the facing direction of asymmetric symbols.
 MIRROR = str.maketrans('()[]{}<>/\\', ')(][}{><\\/')
@@ -12,7 +13,7 @@ MAX_SELECTION = 200_000
 
 def validate_ink(glyph: str) -> str:
     if not isinstance(glyph, str) or len(glyph) != 1 or not 32 <= ord(glyph) <= 126:
-        raise ValueError('Choose one printable ASCII character (space through ~).')
+        raise ValueError(_('Choose one printable ASCII character (space through ~).'))
     return glyph
 
 
@@ -23,7 +24,7 @@ def paint_at(text: str, offset: int, glyph: str, *, erase: bool = False) -> tupl
     The next caret position is provided for the GTK text buffer controller.
     """
     if not isinstance(text, str) or not isinstance(offset, int) or not 0 <= offset <= len(text):
-        raise ValueError('Caret is outside the artwork.')
+        raise ValueError(_('Caret is outside the artwork.'))
     ink = ' ' if erase else validate_ink(glyph)
     if erase and (offset == len(text) or text[offset] in '\r\n'):
         return text, offset
@@ -34,11 +35,11 @@ def paint_at(text: str, offset: int, glyph: str, *, erase: bool = False) -> tupl
 
 def _selected_lines(text: str) -> tuple[list[str], bool]:
     if not isinstance(text, str):
-        raise ValueError('Invalid text selection.')
+        raise ValueError(_('Invalid text selection.'))
     if len(text) > MAX_SELECTION:
-        raise ValueError('Selection is too large to retouch at once.')
+        raise ValueError(_('Selection is too large to retouch at once.'))
     if '\r' in text or '\x00' in text:
-        raise ValueError('Select ordinary text lines only.')
+        raise ValueError(_('Select ordinary text lines only.'))
     trailing = text.endswith('\n')
     body = text[:-1] if trailing else text
     return body.split('\n'), trailing
@@ -62,6 +63,6 @@ def flip_selection(text: str) -> str:
 def paint_selection(text: str, glyph: str, *, erase: bool = False) -> str:
     """Fill selected cells but preserve line breaks and selected geometry."""
     if len(text) > MAX_SELECTION:
-        raise ValueError('Selection is too large to paint.')
+        raise ValueError(_('Selection is too large to paint.'))
     replacement = ' ' if erase else validate_ink(glyph)
     return ''.join(char if char in '\r\n' else replacement for char in text)

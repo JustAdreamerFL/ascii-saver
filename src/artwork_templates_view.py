@@ -11,11 +11,12 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, Gdk
 from window_shortcuts import install_close_shortcuts
 from artwork_templates import TEMPLATES
+from i18n import _
 
 
 class ArtworkTemplatesWindow(Adw.Window):
     def __init__(self, parent, on_use, action_label="Use Template"):
-        super().__init__(transient_for=parent, title='Explore ASCII styles')
+        super().__init__(transient_for=parent, title=_('Explore ASCII styles'))
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(860, 620)
         self._on_use = on_use
@@ -36,7 +37,7 @@ class ArtworkTemplatesWindow(Adw.Window):
         content.set_margin_end(16)
         content.set_margin_top(12)
         content.set_margin_bottom(16)
-        intro = Gtk.Label(label='Choose a creative direction, then make it yours in the editor.',
+        intro = Gtk.Label(label=_('Choose a creative direction, then make it yours in the editor.'),
                           xalign=0, wrap=True)
         intro.add_css_class('dim-label')
         content.append(intro)
@@ -47,10 +48,10 @@ class ArtworkTemplatesWindow(Adw.Window):
 
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                        hexpand=True, vexpand=True)
-        label = Gtk.Label(label='Styles', xalign=0)
+        label = Gtk.Label(label=_('Styles'), xalign=0)
         label.add_css_class('heading')
         left.append(label)
-        self.search = Gtk.SearchEntry(placeholder_text='Search styles')
+        self.search = Gtk.SearchEntry(placeholder_text=_('Search styles'))
         self.search.connect('search-changed', self._update_filter)
         left.append(self.search)
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
@@ -85,7 +86,7 @@ class ArtworkTemplatesWindow(Adw.Window):
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                         hexpand=True, vexpand=True)
-        preview_title = Gtk.Label(label='Preview', xalign=0)
+        preview_title = Gtk.Label(label=_('Preview'), xalign=0)
         preview_title.add_css_class('heading')
         right.append(preview_title)
         self.description = Gtk.Label(xalign=0, wrap=True)
@@ -130,7 +131,7 @@ class ArtworkTemplatesWindow(Adw.Window):
     def _selected(self, _listbox, row):
         self.choose_button.set_sensitive(row is not None)
         if row is None:
-            self.description.set_text('No matching styles. Try another search.')
+            self.description.set_text(_('No matching styles. Try another search.'))
             self.preview.get_buffer().set_text('')
             return
         template = self._row_templates[row]
