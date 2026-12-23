@@ -6,7 +6,7 @@ from __future__ import annotations
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, Gdk, GLib, Pango, Gio
+from gi.repository import Gtk, Adw, Gdk, Pango
 from pathlib import Path
 from adwaita_ui import make_group, make_lockable_group, adaptive_action_row
 from preferences_defaults import default_for, install_numeric_reset
@@ -131,11 +131,8 @@ class PreferenceControlsMixin:
         self.artwork_name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE)
         self.artwork_name.set_max_width_chars(32)
         controls = Gtk.Box(spacing=6)
-        choose = Gtk.Button(label=_("Choose…"))
-        choose.set_tooltip_text(_("Use another text artwork as the default"))
-        choose.connect("clicked", self._choose_default_artwork)
         library = Gtk.Button(label=_("My Artwork"))
-        library.set_tooltip_text(_("Browse, create and edit every saved artwork"))
+        library.set_tooltip_text(_("Choose, import or assign artwork to displays"))
         library.connect("clicked", self._open_artwork_library)
         edit = Gtk.Button(label=_("Edit"))
         edit.set_tooltip_text(_("Open the default artwork in the editor"))
@@ -146,10 +143,10 @@ class PreferenceControlsMixin:
         reset.update_property(
             [Gtk.AccessibleProperty.LABEL], [_("Restore the shipped artwork")])
         reset.connect("clicked", self._reset_default_artwork)
-        edit.add_css_class("suggested-action")
-        controls.append(edit)
-        controls.append(choose)
+        self.artwork_reset = reset
+        library.add_css_class("suggested-action")
         controls.append(library)
+        controls.append(edit)
         layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
         file_row = Gtk.Box(spacing=6)
         self.artwork_name.set_hexpand(True)
@@ -408,7 +405,7 @@ class PreferenceControlsMixin:
         self.monitor_artwork_entries[connector] = artwork
         self.monitor_artwork_labels[connector] = artwork_label
         picker = Gtk.Button(label=_("Choose…"))
-        picker.set_tooltip_text(_("Add or choose a text artwork file"))
+        picker.set_tooltip_text(_("Choose artwork for this display"))
         picker.connect("clicked", self._choose_monitor_artwork, connector)
         editor = Gtk.Button(label=_("Edit"))
         editor.set_tooltip_text(_("Open this monitor's artwork in your text editor"))
@@ -437,7 +434,7 @@ class PreferenceControlsMixin:
         for item in (artwork_label, editor, picker, reset):
             picker_box.insert(item, -1)
         artwork_row = adaptive_action_row(self.monitor_artwork_group, _("{display} · Artwork").format(display=label), picker_box,
-                                 _("Text files in ~/.config/ascii-saver/artworks/"))
+                                 _("Choose from My Artwork or use the default."))
         self._monitor_rows[connector] = (rate_row, palette_row, artwork_row)
 
         # The initial set of monitor widgets is connected later by
@@ -495,14 +492,16 @@ class PreferenceControlsMixin:
                 self._saved_snapshot, self._preference_snapshot(), new)
         if hasattr(self, "_saved_snapshot") and not self._loading_preferences:
             self._mark_dirty()
+        if getattr(self, "_artwork_library_window", None):
+            self._artwork_library_window._refresh()
         return new, old
 
     def _edit_monitor_artwork(self, _button, connector):
         """Always open an editor, even when no .txt handler is configured."""
         from artwork_editor import ArtworkEditor, present_open_artwork
-        relative = self.monitor_artwork_entries[connector].get_text() or "logo.txt"
+        relative = self.monitor_artwork_entries[connector].get_text()
         base = ctl.config_dir.resolve()
-        target = (base / relative).resolve()
+        target = (base / relative).resolve() if relative else self._default_artwork_path()
         if not target.is_relative_to(base) or not target.is_file():
             self._set_notice(_("Artwork file not found."), error=True)
             return
@@ -528,33 +527,4 @@ class PreferenceControlsMixin:
         editor.present()
 
     def _choose_monitor_artwork(self, _button, connector):
-        """GTK file picker, not a raw path entry; imported files stay editable."""
-        from pathlib import Path
-        import ctl
-        library = ctl.config_dir / "artworks"
-        library.mkdir(parents=True, exist_ok=True)
-        dialog = Gtk.FileDialog()
-        dialog.set_title(_("Choose ASCII artwork"))
-        dialog.set_initial_folder(Gio.File.new_for_path(str(library)))
-        file_filter = Gtk.FileFilter()
-        file_filter.set_name(_("Text artwork (*.txt)"))
-        file_filter.add_pattern("*.txt")
-        filters = Gio.ListStore.new(Gtk.FileFilter)
-        filters.append(file_filter)
-        dialog.set_filters(filters)
-        def selected(chooser, result):
-            try:
-                chosen = chooser.open_finish(result)
-                if chosen is None or not chosen.get_path():
-                    return
-                from artwork_library import import_artwork_file
-                relative = import_artwork_file(Path(chosen.get_path()), ctl.config_dir)
-                self.monitor_artwork_entries[connector].set_text(relative)
-                self._refresh_fit_warnings()
-            except GLib.Error as error:
-                # Closing the file dialog without choosing is not an error.
-                if "dismiss" not in str(error).lower() and "cancel" not in str(error).lower():
-                    self._set_notice(_("Cannot select artwork: {error}").format(error=error), error=True)
-            except (OSError, ValueError) as error:
-                self._set_notice(_("Cannot import artwork: {error}").format(error=error), error=True)
-        dialog.open(self, None, selected)
+        self._open_artwork_library(target=connector)

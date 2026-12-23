@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:40+0100\n"
+"POT-Creation-Date: 2026-12-23 18:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -86,9 +86,8 @@ msgid ""
 "dismiss it."
 msgstr ""
 
-#: src/app_menu.py:150 src/artwork_library_view.py:119
-#: src/artwork_online_view.py:114 src/artwork_templates_view.py:90
-#: src/main_view.py:56 src/main_view.py:93
+#: src/app_menu.py:150 src/artwork_online_view.py:114
+#: src/artwork_templates_view.py:90 src/main_view.py:56 src/main_view.py:93
 msgid "Preview"
 msgstr ""
 
@@ -287,7 +286,7 @@ msgstr ""
 msgid "Artwork saved. Later unsaved edits discarded."
 msgstr ""
 
-#: src/artwork_editor_io.py:36 src/artwork_editor.py:630
+#: src/artwork_editor_io.py:36 src/artwork_editor.py:637
 msgid "Artwork saved."
 msgstr ""
 
@@ -319,8 +318,8 @@ msgstr ""
 msgid "Reopen Photo"
 msgstr ""
 
-#: src/artwork_editor.py:93 src/artwork_library_view.py:25
-#: src/preferences_controls.py:137
+#: src/artwork_editor.py:93 src/artwork_library_view.py:28
+#: src/preferences_controls.py:134 src/preferences_pages.py:173
 msgid "My Artwork"
 msgstr ""
 
@@ -423,295 +422,428 @@ msgstr ""
 msgid "Select artwork text first."
 msgstr ""
 
-#: src/artwork_editor.py:560 src/artwork_editor.py:596
+#: src/artwork_editor.py:567 src/artwork_editor.py:603
 msgid "Replace unsaved edits?"
 msgstr ""
 
-#: src/artwork_editor.py:561
+#: src/artwork_editor.py:568
 msgid ""
 "The converted photo will replace your current text. The original image and "
 "artwork file remain unchanged until Save."
 msgstr ""
 
-#: src/artwork_editor.py:563
+#: src/artwork_editor.py:570
 msgid "Use Converted Photo"
 msgstr ""
 
-#: src/artwork_editor.py:597
+#: src/artwork_editor.py:604
 msgid ""
 "The chosen template will replace the current text. Your file stays unchanged "
 "until Save."
 msgstr ""
 
-#: src/artwork_editor.py:599
+#: src/artwork_editor.py:606
 msgid "Use Template"
 msgstr ""
 
-#: src/artwork_editor.py:625 src/photo_ascii_view.py:545
+#: src/artwork_editor.py:632 src/photo_ascii_view.py:545
 #, python-brace-format
 msgid "Could not save artwork: {error}"
 msgstr ""
 
-#: src/artwork_editor.py:659
+#: src/artwork_editor.py:639
+msgid "Apply to…"
+msgstr ""
+
+#: src/artwork_editor.py:670
 msgid "Keep editing"
 msgstr ""
 
-#: src/artwork_editor.py:673
+#: src/artwork_editor.py:684
 msgid "Discard unsaved edits?"
 msgstr ""
 
-#: src/artwork_editor.py:674
+#: src/artwork_editor.py:685
 msgid "Changes that were not saved to the artwork file will be lost."
 msgstr ""
 
-#: src/artwork_editor.py:675 src/playlist_editor.py:227
+#: src/artwork_editor.py:686 src/playlist_editor.py:227
 #: src/preferences_gallery_view.py:243 src/preferences_shell.py:67
 msgid "Discard"
 msgstr ""
 
-#: src/artwork_library.py:41 src/preferences_actions.py:73
+#: src/artwork_library.py:40
 msgid "Choose a regular .txt artwork file."
 msgstr ""
 
-#: src/artwork_library.py:43 src/artwork_library.py:85
-#: src/preferences_actions.py:75
+#: src/artwork_library.py:42 src/artwork_library.py:95
 msgid "Artwork is too large (maximum 2 MB)."
 msgstr ""
 
-#: src/artwork_library.py:82
-msgid "Artwork must contain nonempty text without NUL."
-msgstr ""
-
-#: src/artwork_library.py:91
+#: src/artwork_library.py:47 src/artwork_library.py:101
 msgid "Artwork directory must be inside the configuration folder."
 msgstr ""
 
-#: src/artwork_library.py:111
+#: src/artwork_library.py:50 src/artwork_library_view.py:297
+msgid "Choose a nonempty UTF-8 text file up to 2 MB."
+msgstr ""
+
+#: src/artwork_library.py:92
+msgid "Artwork must contain nonempty text without NUL."
+msgstr ""
+
+#: src/artwork_library.py:121
 msgid "Too many artworks with the same name."
 msgstr ""
 
-#: src/artwork_library_view.py:42
+#: src/artwork_library_view.py:51
+msgid "Add"
+msgstr ""
+
+#: src/artwork_library_view.py:54 src/artwork_library_view.py:334
+msgid "Import Text File…"
+msgstr ""
+
+#: src/artwork_library_view.py:55
 msgid "From Template"
 msgstr ""
 
-#: src/artwork_library_view.py:43
-msgid "Save an original creative template as your own new artwork"
-msgstr ""
-
-#: src/artwork_library_view.py:46
-msgid "Rescan your locally saved artwork files"
-msgstr ""
-
-#: src/artwork_library_view.py:49
+#: src/artwork_library_view.py:56
 msgid "Browse Online"
 msgstr ""
 
-#: src/artwork_library_view.py:50
-msgid "Explore the community ascii-bin collection; imports are optional"
+#: src/artwork_library_view.py:64
+msgid "Refresh"
 msgstr ""
 
-#: src/artwork_library_view.py:52 src/preferences_controls.py:140
-#: src/preferences_controls.py:413
+#: src/artwork_library_view.py:67 src/preferences_controls.py:137
+#: src/preferences_controls.py:410
 msgid "Edit"
 msgstr ""
 
-#: src/artwork_library_view.py:57
+#: src/artwork_library_view.py:69
 msgid "Details"
 msgstr ""
 
-#: src/artwork_library_view.py:79
-msgid "Search names, tags, authors and descriptions"
+#: src/artwork_library_view.py:78
+msgid "Search artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:84
+#: src/artwork_library_view.py:83
 msgid "Filters"
 msgstr ""
 
-#: src/artwork_library_view.py:85
+#: src/artwork_library_view.py:84
 msgid "All artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:85
+#: src/artwork_library_view.py:84
 msgid "Recently used"
 msgstr ""
 
-#: src/artwork_library_view.py:88
+#: src/artwork_library_view.py:87
 msgid "All sources"
 msgstr ""
 
-#: src/artwork_library_view.py:88 src/artwork_library_view.py:163
+#: src/artwork_library_view.py:87 src/artwork_library_view.py:380
 msgid "Text artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:88
+#: src/artwork_library_view.py:87
 msgid "Photo project"
 msgstr ""
 
-#: src/artwork_library_view.py:89
+#: src/artwork_library_view.py:88
 msgid "Filter by source type"
 msgstr ""
 
-#: src/artwork_library_view.py:92 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
 msgid "All shapes"
 msgstr ""
 
-#: src/artwork_library_view.py:92 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
 msgid "Landscape"
 msgstr ""
 
-#: src/artwork_library_view.py:92 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
 msgid "Square"
 msgstr ""
 
-#: src/artwork_library_view.py:92 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:91 src/artwork_online_view.py:77
 msgid "Portrait"
 msgstr ""
 
-#: src/artwork_library_view.py:93
+#: src/artwork_library_view.py:92
 msgid "Filter by character-cell proportions"
 msgstr ""
 
-#: src/artwork_library_view.py:96 src/artwork_online_view.py:88
+#: src/artwork_library_view.py:95 src/artwork_online_view.py:88
 msgid "Clear Filters"
 msgstr ""
 
-#: src/artwork_library_view.py:97
+#: src/artwork_library_view.py:96
 msgid "Show every saved artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:162
+#: src/artwork_library_view.py:141
+msgid "File details"
+msgstr ""
+
+#: src/artwork_library_view.py:172
+msgid "Apply _to"
+msgstr ""
+
+#: src/artwork_library_view.py:180
+msgid "Use Default"
+msgstr ""
+
+#: src/artwork_library_view.py:183 src/artwork_library_view.py:242
+#: src/artwork_library_view.py:272
+msgid "Apply"
+msgstr ""
+
+#: src/artwork_library_view.py:207 src/artwork_library_view.py:231
 msgid "Default artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:167
+#: src/artwork_library_view.py:207 src/measurements_ui.py:49
+#: src/performance_ui.py:81 src/performance_ui.py:159
+msgid "All displays"
+msgstr ""
+
+#: src/artwork_library_view.py:209
+msgid "All connected displays"
+msgstr ""
+
+#: src/artwork_library_view.py:230
+msgid "Default for all displays"
+msgstr ""
+
+#: src/artwork_library_view.py:232
+#, python-brace-format
+msgid "In use: {displays}"
+msgstr ""
+
+#: src/artwork_library_view.py:242
+msgid "Applied"
+msgstr ""
+
+#: src/artwork_library_view.py:244
+msgid "Replaces separate choices on connected displays."
+msgstr ""
+
+#: src/artwork_library_view.py:246
+#, python-brace-format
+msgid "Currently shared: {file}. Applying enables separate display settings."
+msgstr ""
+
+#: src/artwork_library_view.py:249
+#, python-brace-format
+msgid "Current: {file}. Separate display choices stay in place."
+msgstr ""
+
+#: src/artwork_library_view.py:251
+#, python-brace-format
+msgid "Current: {file}"
+msgstr ""
+
+#: src/artwork_library_view.py:267
+msgid "Enable separate display settings?"
+msgstr ""
+
+#: src/artwork_library_view.py:267
+msgid "Use one artwork on all connected displays?"
+msgstr ""
+
+#: src/artwork_library_view.py:268
+msgid ""
+"This also enables saved frame rates, effects and artwork choices for other "
+"displays."
+msgstr ""
+
+#: src/artwork_library_view.py:269
+msgid ""
+"Connected displays will follow the new default. Disconnected displays keep "
+"their choices."
+msgstr ""
+
+#: src/artwork_library_view.py:271 src/artwork_library_view.py:562
+#: src/artwork_online_view.py:301 src/photo_ascii_view.py:361
+#: src/preferences_actions.py:111
+msgid "Cancel"
+msgstr ""
+
+#: src/artwork_library_view.py:289
+msgid "Open My Artwork from settings to apply a selection."
+msgstr ""
+
+#: src/artwork_library_view.py:291
+msgid "The display was disconnected. Choose another display."
+msgstr ""
+
+#: src/artwork_library_view.py:294 src/preferences_actions.py:154
+#: src/preferences_controls.py:506
+msgid "Artwork file not found."
+msgstr ""
+
+#: src/artwork_library_view.py:302
+msgid "Save your edits before applying this artwork."
+msgstr ""
+
+#: src/artwork_library_view.py:322
+#, python-brace-format
+msgid "Could not apply artwork: {error}"
+msgstr ""
+
+#: src/artwork_library_view.py:331
+msgid "Applied. The screensaver will use it next time it starts."
+msgstr ""
+
+#: src/artwork_library_view.py:337
+msgid "Text artwork (*.txt)"
+msgstr ""
+
+#: src/artwork_library_view.py:356
+#, python-brace-format
+msgid "Cannot import artwork: {error}"
+msgstr ""
+
+#: src/artwork_library_view.py:379
+msgid "Original artwork"
+msgstr ""
+
+#: src/artwork_library_view.py:384
 #, python-brace-format
 msgid "Could not read artwork library: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:195
+#: src/artwork_library_view.py:414
 #, python-brace-format
 msgid "{kind} · {orientation} · {columns}×{rows}"
 msgstr ""
 
-#: src/artwork_library_view.py:199 src/artwork_online_view.py:239
+#: src/artwork_library_view.py:418 src/artwork_online_view.py:239
 #, python-brace-format
 msgid " · {tags}"
 msgstr ""
 
-#: src/artwork_library_view.py:201
+#: src/artwork_library_view.py:420
 #, python-brace-format
 msgid " · {author}"
 msgstr ""
 
-#: src/artwork_library_view.py:219
+#: src/artwork_library_view.py:434
 #, python-brace-format
 msgid "{shown} of {total} saved artworks"
 msgstr ""
 
-#: src/artwork_library_view.py:222
+#: src/artwork_library_view.py:437
 #, python-brace-format
 msgid " · {count} unreadable or unsafe files skipped"
 msgstr ""
 
-#: src/artwork_library_view.py:224
+#: src/artwork_library_view.py:439
 msgid ". No matches. Clear search or change filters."
 msgstr ""
 
-#: src/artwork_library_view.py:248
+#: src/artwork_library_view.py:486
+msgid "No results"
+msgstr ""
+
+#: src/artwork_library_view.py:488
+msgid "Not in use"
+msgstr ""
+
+#: src/artwork_library_view.py:489
+msgid "Clear the search or filters to see your artwork."
+msgstr ""
+
+#: src/artwork_library_view.py:492
 msgid "Choose an artwork to see its preview."
 msgstr ""
 
-#: src/artwork_library_view.py:252
+#: src/artwork_library_view.py:496
 #, python-brace-format
 msgid "{kind} · {orientation} · {columns} columns × {rows} lines"
 msgstr ""
 
-#: src/artwork_library_view.py:255
+#: src/artwork_library_view.py:501
 #, python-brace-format
 msgid "Tags: {tags}"
 msgstr ""
 
-#: src/artwork_library_view.py:255
-msgid "No tags yet"
-msgstr ""
-
-#: src/artwork_library_view.py:257
+#: src/artwork_library_view.py:503
 #, python-brace-format
 msgid "Author: {author}"
 msgstr ""
 
-#: src/artwork_library_view.py:259
+#: src/artwork_library_view.py:505
 #, python-brace-format
 msgid "Description: {description}"
 msgstr ""
 
-#: src/artwork_library_view.py:261
+#: src/artwork_library_view.py:507
 #, python-brace-format
 msgid "License: {license}"
 msgstr ""
 
-#: src/artwork_library_view.py:263
+#: src/artwork_library_view.py:509
 #, python-brace-format
 msgid "Source: {url}"
 msgstr ""
 
-#: src/artwork_library_view.py:287
+#: src/artwork_library_view.py:534
 #, python-brace-format
 msgid "Could not open artwork: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:311
+#: src/artwork_library_view.py:558
 msgid "Artwork Details"
 msgstr ""
 
-#: src/artwork_library_view.py:315 src/artwork_online_view.py:301
-#: src/photo_ascii_view.py:361 src/preferences_actions.py:107
-msgid "Cancel"
-msgstr ""
-
-#: src/artwork_library_view.py:318
+#: src/artwork_library_view.py:565
 msgid "Save Details"
 msgstr ""
 
-#: src/artwork_library_view.py:329
+#: src/artwork_library_view.py:576
 msgid "Tags (comma separated)"
 msgstr ""
 
-#: src/artwork_library_view.py:330
+#: src/artwork_library_view.py:577
 msgid "Creator (leave blank if unknown)"
 msgstr ""
 
-#: src/artwork_library_view.py:331
+#: src/artwork_library_view.py:578
 msgid "Description"
 msgstr ""
 
-#: src/artwork_library_view.py:332
+#: src/artwork_library_view.py:579
 msgid "License (only if confirmed)"
 msgstr ""
 
-#: src/artwork_library_view.py:333
+#: src/artwork_library_view.py:580
 msgid "Source HTTPS link"
 msgstr ""
 
-#: src/artwork_library_view.py:358
+#: src/artwork_library_view.py:605
 #, python-brace-format
 msgid "Could not save artwork details: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:362
+#: src/artwork_library_view.py:609
 msgid "Artwork details saved."
 msgstr ""
 
-#: src/artwork_library_view.py:391
+#: src/artwork_library_view.py:638
 msgid "Save a Copy"
 msgstr ""
 
-#: src/artwork_library_view.py:404
+#: src/artwork_library_view.py:651
 #, python-brace-format
 msgid "Could not save template: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:408
+#: src/artwork_library_view.py:655
 msgid "Template saved as a new artwork."
 msgstr ""
 
@@ -1139,7 +1271,7 @@ msgstr ""
 msgid "Resolving installation conflict…"
 msgstr ""
 
-#: src/diagnostics_view.py:212 src/preferences_actions.py:238
+#: src/diagnostics_view.py:212 src/preferences_actions.py:247
 #, python-brace-format
 msgid "Could not resolve installation conflict: {error}"
 msgstr ""
@@ -1342,10 +1474,6 @@ msgstr ""
 msgid "Display"
 msgstr ""
 
-#: src/measurements_ui.py:49 src/performance_ui.py:81 src/performance_ui.py:159
-msgid "All displays"
-msgstr ""
-
 #: src/measurements_ui.py:59
 #, python-brace-format
 msgid ""
@@ -1431,7 +1559,7 @@ msgstr ""
 msgid "Display {number}: {model} ({connector})"
 msgstr ""
 
-#: src/performance_ui.py:68 src/preferences_controls.py:462
+#: src/performance_ui.py:68 src/preferences_controls.py:459
 msgid "Monitor"
 msgstr ""
 
@@ -2399,83 +2527,71 @@ msgstr ""
 msgid "order must be a string"
 msgstr ""
 
-#: src/preferences_actions.py:33
+#: src/preferences_actions.py:35
+msgid "Use logo.txt again"
+msgstr ""
+
+#: src/preferences_actions.py:35 src/preferences_controls.py:144
+msgid "Restore the shipped artwork"
+msgstr ""
+
+#: src/preferences_actions.py:37
 #, python-brace-format
 msgid "{file} · {lines} lines"
 msgstr ""
 
-#: src/preferences_actions.py:33
+#: src/preferences_actions.py:37
 msgid "No artwork file"
 msgstr ""
 
-#: src/preferences_actions.py:44
+#: src/preferences_actions.py:48
 msgid "Close the artwork editor before replacing this file."
 msgstr ""
 
-#: src/preferences_actions.py:53 src/preferences_controls.py:537
-msgid "Choose ASCII artwork"
-msgstr ""
-
-#: src/preferences_actions.py:56 src/preferences_controls.py:540
-msgid "Text artwork (*.txt)"
-msgstr ""
-
-#: src/preferences_actions.py:78
-msgid "Artwork must not contain NUL bytes."
-msgstr ""
-
-#: src/preferences_actions.py:81
+#: src/preferences_actions.py:103
 #, python-brace-format
 msgid "Cannot change artwork: {error}"
 msgstr ""
 
-#: src/preferences_actions.py:85
-msgid "Default artwork updated."
-msgstr ""
-
-#: src/preferences_actions.py:105
+#: src/preferences_actions.py:109
 msgid "Restore default artwork?"
 msgstr ""
 
-#: src/preferences_actions.py:106
+#: src/preferences_actions.py:110
 msgid "This replaces the current artwork with the original file."
 msgstr ""
 
-#: src/preferences_actions.py:108
+#: src/preferences_actions.py:112
 msgid "Restore"
 msgstr ""
 
-#: src/preferences_actions.py:124
+#: src/preferences_actions.py:128
 msgid "Shipped artwork not found."
 msgstr ""
 
-#: src/preferences_actions.py:129
+#: src/preferences_actions.py:135
 #, python-brace-format
 msgid "Cannot restore artwork: {error}"
 msgstr ""
 
-#: src/preferences_actions.py:133
+#: src/preferences_actions.py:141
 msgid "Shipped artwork restored."
 msgstr ""
 
-#: src/preferences_actions.py:146 src/preferences_controls.py:507
-msgid "Artwork file not found."
-msgstr ""
-
-#: src/preferences_actions.py:163 src/preferences_controls.py:525
+#: src/preferences_actions.py:172 src/preferences_controls.py:524
 #, python-brace-format
 msgid "Cannot open artwork: {error}"
 msgstr ""
 
-#: src/preferences_actions.py:210
+#: src/preferences_actions.py:219
 msgid "Action failed"
 msgstr ""
 
-#: src/preferences_actions.py:210
+#: src/preferences_actions.py:219
 msgid "Done"
 msgstr ""
 
-#: src/preferences_actions.py:258
+#: src/preferences_actions.py:267
 #, python-brace-format
 msgid "Running {command}…"
 msgstr ""
@@ -2595,11 +2711,11 @@ msgid ""
 "your saved font size."
 msgstr ""
 
-#: src/preferences_controls.py:103 src/preferences_controls.py:383
+#: src/preferences_controls.py:103 src/preferences_controls.py:380
 msgid "Add color"
 msgstr ""
 
-#: src/preferences_controls.py:105 src/preferences_controls.py:385
+#: src/preferences_controls.py:105 src/preferences_controls.py:382
 msgid "Remove last"
 msgstr ""
 
@@ -2615,191 +2731,173 @@ msgstr ""
 msgid "Default ASCII artwork for displays without their own file."
 msgstr ""
 
-#: src/preferences_controls.py:134 src/preferences_controls.py:410
-msgid "Choose…"
-msgstr ""
-
 #: src/preferences_controls.py:135
-msgid "Use another text artwork as the default"
+msgid "Choose, import or assign artwork to displays"
 msgstr ""
 
 #: src/preferences_controls.py:138
-msgid "Browse, create and edit every saved artwork"
-msgstr ""
-
-#: src/preferences_controls.py:141
 msgid "Open the default artwork in the editor"
 msgstr ""
 
-#: src/preferences_controls.py:145
+#: src/preferences_controls.py:142
 msgid "Restore the artwork shipped with ASCII Saver"
 msgstr ""
 
-#: src/preferences_controls.py:147
-msgid "Restore the shipped artwork"
-msgstr ""
-
-#: src/preferences_controls.py:168
+#: src/preferences_controls.py:165
 #, python-brace-format
 msgid "Invalid palette color: {color}"
 msgstr ""
 
-#: src/preferences_controls.py:170
+#: src/preferences_controls.py:167
 #, python-brace-format
 msgid "{scope} color {position}"
 msgstr ""
 
-#: src/preferences_controls.py:269
+#: src/preferences_controls.py:266
 msgid "Active via the systemd user service."
 msgstr ""
 
-#: src/preferences_controls.py:270
+#: src/preferences_controls.py:267
 msgid "Active; starts automatically at login."
 msgstr ""
 
-#: src/preferences_controls.py:272
+#: src/preferences_controls.py:269
 msgid "Enabled for the next login; not running now."
 msgstr ""
 
-#: src/preferences_controls.py:274
+#: src/preferences_controls.py:271
 msgid "Automatic activation is on, but the idle watcher is not running."
 msgstr ""
 
-#: src/preferences_controls.py:276
+#: src/preferences_controls.py:273
 msgid "Idle watcher running; automatic activation is off."
 msgstr ""
 
-#: src/preferences_controls.py:277
+#: src/preferences_controls.py:274
 msgid "Disabled; the screensaver will not start automatically."
 msgstr ""
 
-#: src/preferences_controls.py:303
+#: src/preferences_controls.py:300
 #, python-brace-format
 msgid "Conflict: {details}"
 msgstr ""
 
-#: src/preferences_controls.py:305
+#: src/preferences_controls.py:302
 msgid "No conflicting installation detected; this build is authoritative."
 msgstr ""
 
-#: src/preferences_controls.py:317
+#: src/preferences_controls.py:314
 #, python-brace-format
 msgid "Could not save automatic activation: {error}"
 msgstr ""
 
-#: src/preferences_controls.py:323
+#: src/preferences_controls.py:320
 msgid "Automatic activation enabled"
 msgstr ""
 
-#: src/preferences_controls.py:323
+#: src/preferences_controls.py:320
 msgid "Automatic activation disabled"
 msgstr ""
 
-#: src/preferences_controls.py:335
+#: src/preferences_controls.py:332
 msgid "Separate window"
 msgstr ""
 
-#: src/preferences_controls.py:336
+#: src/preferences_controls.py:333
 msgid "Pinned in library"
 msgstr ""
 
-#: src/preferences_controls.py:339
+#: src/preferences_controls.py:336
 msgid ""
 "Separate opens a large window that stays open during keyboard/mouse input. "
 "Pinned keeps a compact live terminal below the scrollable effect cards."
 msgstr ""
 
-#: src/preferences_controls.py:343
+#: src/preferences_controls.py:340
 msgid ""
 "Play effects in your ordered playlists instead of choosing randomly. Use "
 "Playlist Editor to arrange them."
 msgstr ""
 
-#: src/preferences_controls.py:345
+#: src/preferences_controls.py:342
 msgid ""
 "Off: same effects and display settings on both screens. On: separate FPS, "
 "palette and artwork per monitor, with optional synchronized effects."
 msgstr ""
 
-#: src/preferences_controls.py:347
+#: src/preferences_controls.py:344
 msgid ""
 "Same effect sequence across screens. Waits for slowest monitor between "
 "effects; exact frames may differ."
 msgstr ""
 
-#: src/preferences_controls.py:348
+#: src/preferences_controls.py:345
 msgid "Per-display frame rates"
 msgstr ""
 
-#: src/preferences_controls.py:349
+#: src/preferences_controls.py:346
 msgid "Per-display palettes"
 msgstr ""
 
-#: src/preferences_controls.py:350
+#: src/preferences_controls.py:347
 msgid "Per-display artwork"
 msgstr ""
 
-#: src/preferences_controls.py:369
+#: src/preferences_controls.py:366
 msgid "Output FPS cap"
 msgstr ""
 
-#: src/preferences_controls.py:388 src/preferences_controls.py:390
+#: src/preferences_controls.py:385 src/preferences_controls.py:387
 msgid "Use shared palette colors"
 msgstr ""
 
-#: src/preferences_controls.py:396 src/preferences_controls.py:488
+#: src/preferences_controls.py:393 src/preferences_controls.py:485
 #, python-brace-format
 msgid "{display} · Palette"
 msgstr ""
 
-#: src/preferences_controls.py:405
+#: src/preferences_controls.py:402
 #, python-brace-format
 msgid "{display} artwork file"
 msgstr ""
 
-#: src/preferences_controls.py:411
-msgid "Add or choose a text artwork file"
+#: src/preferences_controls.py:407
+msgid "Choose…"
 msgstr ""
 
-#: src/preferences_controls.py:414
+#: src/preferences_controls.py:408
+msgid "Choose artwork for this display"
+msgstr ""
+
+#: src/preferences_controls.py:411
 msgid "Open this monitor's artwork in your text editor"
 msgstr ""
 
-#: src/preferences_controls.py:418 src/preferences_controls.py:419
+#: src/preferences_controls.py:415 src/preferences_controls.py:416
 msgid "Use default artwork"
 msgstr ""
 
-#: src/preferences_controls.py:424
+#: src/preferences_controls.py:421
 msgid "Default"
 msgstr ""
 
-#: src/preferences_controls.py:439 src/preferences_controls.py:489
+#: src/preferences_controls.py:436 src/preferences_controls.py:486
 #, python-brace-format
 msgid "{display} · Artwork"
 msgstr ""
 
-#: src/preferences_controls.py:440
-msgid "Text files in ~/.config/ascii-saver/artworks/"
+#: src/preferences_controls.py:437
+msgid "Choose from My Artwork or use the default."
 msgstr ""
 
-#: src/preferences_controls.py:460
+#: src/preferences_controls.py:457
 #, python-brace-format
 msgid "Display {number}"
 msgstr ""
 
-#: src/preferences_controls.py:461
+#: src/preferences_controls.py:458
 #, python-brace-format
 msgid "Display {number}: {model}"
-msgstr ""
-
-#: src/preferences_controls.py:557
-#, python-brace-format
-msgid "Cannot select artwork: {error}"
-msgstr ""
-
-#: src/preferences_controls.py:559
-#, python-brace-format
-msgid "Cannot import artwork: {error}"
 msgstr ""
 
 #: src/preferences_defaults.py:38
@@ -2812,46 +2910,46 @@ msgstr ""
 msgid "Reset to {value}"
 msgstr ""
 
-#: src/preferences_displays.py:60
+#: src/preferences_displays.py:61
 msgid "artwork unavailable"
 msgstr ""
 
-#: src/preferences_displays.py:63
+#: src/preferences_displays.py:64
 msgid "no fitting; may clip"
 msgstr ""
 
-#: src/preferences_displays.py:63
+#: src/preferences_displays.py:64
 msgid "no fitting needed"
 msgstr ""
 
-#: src/preferences_displays.py:65
+#: src/preferences_displays.py:66
 #, python-brace-format
 msgid "fit to about {size:g} pt"
 msgstr ""
 
-#: src/preferences_displays.py:67
+#: src/preferences_displays.py:68
 msgid "fits at configured font size"
 msgstr ""
 
-#: src/preferences_displays.py:68
+#: src/preferences_displays.py:69
 #, python-brace-format
 msgid "{display}: {detail}"
 msgstr ""
 
-#: src/preferences_displays.py:69
+#: src/preferences_displays.py:70
 msgid "per display"
 msgstr ""
 
-#: src/preferences_displays.py:69
+#: src/preferences_displays.py:70
 msgid "shared (smallest display)"
 msgstr ""
 
-#: src/preferences_displays.py:70
+#: src/preferences_displays.py:71
 #, python-brace-format
 msgid "Artwork fit: {mode}. {details}"
 msgstr ""
 
-#: src/preferences_displays.py:73
+#: src/preferences_displays.py:74
 #, python-brace-format
 msgid "Fit estimate unavailable: {error}"
 msgstr ""
@@ -3237,10 +3335,6 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: src/preferences_pages.py:173
-msgid "Edit Artwork"
-msgstr ""
-
 #: src/preferences_pages.py:173 src/preferences_pages.py:175
 #: src/preferences_pages.py:176
 msgid "Open"
@@ -3340,7 +3434,7 @@ msgstr ""
 msgid "Could not save preferences: {error}"
 msgstr ""
 
-#: src/preferences_state.py:304
+#: src/preferences_state.py:307
 msgid "Saved."
 msgstr ""
 

@@ -170,7 +170,7 @@ class RecentArtwork(unittest.TestCase):
         ui=src('artwork_library_view.py')
         self.assertIn("'Recently used'",ui)
         self.assertIn('read_history(self.config_dir)',ui)
-        self.assertIn("'logo.txt', 'Default artwork'",ui)
+        self.assertIn("'logo.txt', 'Original artwork'",ui)
         self.assertIn('self._recent_references if ref in indexed',ui)
         self.assertIn('remember_artwork(CONFIG_DIR',src('app.py'))
 

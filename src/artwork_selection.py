@@ -3,40 +3,45 @@ from __future__ import annotations
 from pathlib import Path
 import secrets
 
-def resolve_artwork_path(config, monitor_id, config_dir, fallback):
-    """Resolve the artwork a monitor should render.
-
-    A stored per-display artwork is an explicit user choice. Apply it whenever
-    per-display playback is enabled, independently of whether palettes also
-    differ per display.
-    """
+def _existing(config_dir, reference):
+    from artwork_library import valid_artwork_reference
+    if not valid_artwork_reference(reference):
+        return None
     base = Path(config_dir).resolve()
-    selected = config.get("monitor_artwork", {}).get(monitor_id)
-    if config.get("per_monitor") and isinstance(selected, str) and selected.strip():
-        candidate = (base / selected.strip()).resolve()
+    try:
+        candidate = (base / reference.strip()).resolve()
         if candidate.is_relative_to(base) and candidate.is_file():
             return candidate
-    return fallback
+    except (OSError, RuntimeError):
+        pass
+    return None
+
+
+def default_artwork_path(config, config_dir, fallback):
+    """The selected file stays editable in the library. Never copy over logo.txt."""
+    return _existing(config_dir, config.get("default_artwork")) or fallback
+
+
+def resolve_artwork_path(config, monitor_id, config_dir, fallback):
+    if config.get("per_monitor"):
+        selected = config.get("monitor_artwork", {}).get(monitor_id)
+        path = _existing(config_dir, selected)
+        if path:
+            return path
+    return default_artwork_path(config, config_dir, fallback)
+
 
 def resolve_preview_artwork(config, config_dir, fallback, monitor_id=None):
-    """Pick the applied artwork for a one-effect preview.
-
-    The preview is a single renderer, so it uses the display it opens on. When
-    that display has no stored choice, the first display with applied artwork
-    is a better representation of the saved configuration than silently
-    showing the default logo.
-    """
+    """Prefer the actual monitor, otherwise preview the first assigned file."""
     if monitor_id:
-        resolved = resolve_artwork_path(config, monitor_id, config_dir, fallback)
-        if resolved != fallback:
-            return resolved
-    if not config.get("per_monitor"):
-        return fallback
-    for key in sorted(config.get("monitor_artwork", {})):
-        resolved = resolve_artwork_path(config, key, config_dir, fallback)
-        if resolved != fallback:
-            return resolved
-    return fallback
+        return resolve_artwork_path(config, monitor_id, config_dir, fallback)
+    if config.get("per_monitor"):
+        for key in sorted(config.get("monitor_artwork", {})):
+            path = _existing(config_dir, config["monitor_artwork"][key])
+            if path:
+                return path
+    return default_artwork_path(config, config_dir, fallback)
+
 
 def choose_surprise(identifiers, previous=None, chooser=None):
     candidates = tuple(dict.fromkeys(identifiers))

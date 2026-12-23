@@ -77,14 +77,14 @@ class ArtworkSelectionTests(unittest.TestCase):
             self.base / "artworks" / "other.txt",
         )
 
-    def test_preview_monitor_without_choice_uses_another_applied_artwork(self):
+    def test_preview_monitor_without_choice_uses_its_own_default(self):
         config = {
             "per_monitor": True,
             "monitor_artwork": {"DP-1": "artworks/selected.txt", "DP-2": ""},
         }
         self.assertEqual(
             resolve_preview_artwork(config, self.base, self.logo, "DP-2"),
-            self.base / "artworks" / "selected.txt",
+            self.logo,
         )
 
     def test_preview_falls_back_to_logo_without_applied_artwork(self):

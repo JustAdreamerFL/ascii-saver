@@ -142,7 +142,7 @@ class ResponsivePreferencesTests(unittest.TestCase):
         shell = source('preferences_shell.py')
         self.assertIn('("library", "Effect Library",', shell)
         self.assertIn('("playlist", "Playlist Editor",', shell)
-        for item in ('self._edit_default_artwork', 'self._open_performance',
+        for item in ('self._open_artwork_library', 'self._open_performance',
                      'self._open_duration_profiles', 'self._open_diagnostics'):
             self.assertIn(item, pages)
         self.assertNotIn("menu.append_section('Tools'", menu)

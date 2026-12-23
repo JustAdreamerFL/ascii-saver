@@ -10,7 +10,7 @@ def extend_monitor_baseline(saved: tuple, current: tuple, added: set[str]) -> tu
     pending edits on other displays and any unsaved global settings.
     """
     result = list(saved)
-    for index in (7, 8, 9):  # FPS, artwork and palette in _preference_snapshot
+    for index in range(len(saved) - 4, len(saved) - 1):  # FPS, artwork, palette before playlists
         existing = dict(result[index])
         existing.update({key: value for key, value in current[index] if key in added})
         result[index] = tuple(sorted(existing.items()))
@@ -27,7 +27,11 @@ def merge_monitor_settings(saved: Mapping, fps: Mapping,
     rates = dict(saved.get("monitor_fps", {}))
     rates.update(fps)
     art = dict(saved.get("monitor_artwork", {}))
-    art.update(artwork)
+    for key, reference in artwork.items():
+        if reference:
+            art[key] = reference
+        else:
+            art.pop(key, None)
     visuals = {name: dict(value) for name, value in saved.get("monitor_visuals", {}).items()}
     for name, palette in palettes.items():
         visuals.setdefault(name, {})["palette"] = list(palette)

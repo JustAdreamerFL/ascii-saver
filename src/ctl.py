@@ -796,7 +796,8 @@ def command_stop() -> bool:
 
 
 def command_edit() -> bool:
-    logo = config_dir / "logo.txt"
+    from artwork_selection import default_artwork_path
+    logo = default_artwork_path(load_config(), config_dir, config_dir / "logo.txt")
     editor = os.environ.get("VISUAL") or os.environ.get("EDITOR")
     if editor:
         argv = editor_argv(editor)
@@ -858,7 +859,8 @@ def command_status() -> None:
     print(f"automatic: {'enabled' if config.get('enabled', True) else 'disabled'}")
     print(f"idle delay: {config.get('idle_delay', 120)} seconds")
     print(f"Idle integration: {integration or 'unavailable'}")
-    print(f"logo: {config_dir / 'logo.txt'}")
+    from artwork_selection import default_artwork_path
+    print(f"logo: {default_artwork_path(load_config(), config_dir, config_dir / 'logo.txt')}")
 
 
 def command_settings() -> bool:

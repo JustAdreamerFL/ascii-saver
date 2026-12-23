@@ -6,7 +6,6 @@ This module deliberately doesn't depend on GTK.
 """
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 from i18n import _
 
@@ -44,17 +43,28 @@ def import_artwork_file(source: Path, config_dir: Path) -> str:
     destination = Path(config_dir).expanduser() / ARTWORK_FOLDER
     destination.mkdir(parents=True, exist_ok=True)
     dest_dir = destination.resolve(strict=True)
+    if destination.is_symlink() or dest_dir.parent != Path(config_dir).expanduser().resolve(strict=True):
+        raise ValueError(_('Artwork directory must be inside the configuration folder.'))
+    data = source.read_bytes()
+    if len(data) > 2_000_000 or not data.strip() or b'\x00' in data:
+        raise ValueError(_('Choose a nonempty UTF-8 text file up to 2 MB.'))
+    data.decode('utf-8')
     if source.parent == dest_dir:
         return f'{ARTWORK_FOLDER}/{source.name}'
     name = source.name
     target = destination / name
     index = 2
-    while target.exists():
+    while target.exists() or target.is_symlink():
         target = destination / f'{source.stem}-{index}{source.suffix}'
         index += 1
     # Exclusive create means a concurrent chooser cannot overwrite a user's file.
-    with source.open('rb') as src, target.open('xb') as dst:
-        shutil.copyfileobj(src, dst)
+    with target.open('xb') as dst:
+        try:
+            dst.write(data)
+            dst.flush()
+        except OSError:
+            target.unlink(missing_ok=True)
+            raise
     return f'{ARTWORK_FOLDER}/{target.name}'
 
 

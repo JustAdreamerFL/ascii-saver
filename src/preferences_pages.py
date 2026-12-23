@@ -170,7 +170,7 @@ class PageBuilderMixin:
         tools = self._page_boxes["tools"]
         tools_group = make_group(_("Tools"))
         for label, action, callback in (
-            (N_("Edit Artwork"), N_("Open"), self._edit_default_artwork),
+            (N_("My Artwork"), N_("Open"), self._open_artwork_library),
             (N_("Performance History"), N_("Graphs"), self._open_performance),
             (N_("Measured Durations"), N_("Open"), self._open_duration_profiles),
             (N_("Diagnostics"), N_("Open"), self._open_diagnostics),

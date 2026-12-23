@@ -254,7 +254,7 @@ class PreferenceStateMixin:
         stored_monitor_settings = merge_monitor_settings(
             raw_saved or validated,
             {name: spin.get_value_as_int() for name, spin in self.monitor_spins.items()},
-            checked.monitor_artwork,
+            {key: checked.monitor_artwork.get(key, "") for key in self.monitor_artwork_entries},
             {name: [self._rgba_hex(button) for button in buttons]
              for name, buttons in self.monitor_palette_buttons.items()},
         )
@@ -301,8 +301,10 @@ class PreferenceStateMixin:
             self._set_notice(_("Could not save preferences: {error}").format(error=error), error=True)
             return
         self._mark_saved()
+        self._refresh_artwork_preview()
+        if getattr(self, "_artwork_library_window", None):
+            self._artwork_library_window._refresh()
         self._set_notice(_("Saved."))
         # The status and playback controls live in this same window. Refresh
         # them immediately rather than waiting for the two-second poll.
         self._refresh_status()
-

@@ -8,7 +8,7 @@ from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gio
+from gi.repository import Gtk, Adw, GLib
 import ctl
 from effect_profiles import read_records, profile
 from performance_ui import PerformanceWindow
@@ -16,7 +16,8 @@ from i18n import _
 
 class PreferenceActionsMixin:
     def _default_artwork_path(self) -> Path:
-        return ctl.config_dir / "logo.txt"
+        from artwork_selection import default_artwork_path
+        return default_artwork_path(ctl.load_config(), ctl.config_dir, ctl.config_dir / "logo.txt")
 
     def _refresh_artwork_preview(self) -> None:
         """Show the file the renderer will actually read, not a cached copy."""
@@ -29,6 +30,9 @@ class PreferenceActionsMixin:
             text = ""
         lines = text.splitlines()
         self.artwork_preview.set_text("\n".join(lines[:6]))
+        if hasattr(self, "artwork_reset"):
+            self.artwork_reset.set_tooltip_text(
+                _("Use logo.txt again") if path != ctl.config_dir / "logo.txt" else _("Restore the shipped artwork"))
         self.artwork_name.set_text(
             _("{file} · {lines} lines").format(file=path.name, lines=len(lines)) if lines else _("No artwork file"))
 
@@ -39,61 +43,51 @@ class PreferenceActionsMixin:
 
     def _write_default_artwork(self, text: str) -> None:
         from artwork_editor import present_open_artwork
-        target = self._default_artwork_path()
+        target = ctl.config_dir / "logo.txt"
         if present_open_artwork(target):
             raise OSError(_("Close the artwork editor before replacing this file."))
         temporary = target.with_name(target.name + ".tmp")
         temporary.write_text(text, encoding="utf-8")
         os.replace(temporary, target)
 
-    def _choose_default_artwork(self, _button=None) -> None:
-        library = ctl.config_dir / "artworks"
-        library.mkdir(parents=True, exist_ok=True)
-        dialog = Gtk.FileDialog()
-        dialog.set_title(_("Choose ASCII artwork"))
-        dialog.set_initial_folder(Gio.File.new_for_path(str(library)))
-        file_filter = Gtk.FileFilter()
-        file_filter.set_name(_("Text artwork (*.txt)"))
-        file_filter.add_pattern("*.txt")
-        filters = Gio.ListStore.new(Gtk.FileFilter)
-        filters.append(file_filter)
-        dialog.set_filters(filters)
-        dialog.open(self, None, self._default_artwork_chosen)
+    def _open_artwork_library(self, _button=None, *, target=None, reference=None) -> None:
+        from artwork_library_view import ArtworkLibraryWindow
+        window = getattr(self, "_artwork_library_window", None)
+        if window is None:
+            window = ArtworkLibraryWindow(self, ctl.config_dir, target=target, reference=reference)
+            self._artwork_library_window = window
+            window.connect("close-request", self._artwork_library_closed)
+        else:
+            window.focus_target(target, reference)
+        window.present()
 
-    def _default_artwork_chosen(self, chooser, result) -> None:
+    def _artwork_applied(self, connectors, enabled):
+        """Synchronize only committed assignments, leaving other form edits dirty."""
+        config = ctl.load_config()
+        entries = getattr(self, "monitor_artwork_entries", {})
+        was_loading = getattr(self, "_loading_preferences", False)
+        self._loading_preferences = True
         try:
-            chosen = chooser.open_finish(result)
-        except GLib.Error:
-            return  # Dismissing the dialog is not an error.
-        if chosen is None or not chosen.get_path():
-            return
-        source = Path(chosen.get_path())
-        try:
-            if not source.is_file() or not source.name.lower().endswith(".txt"):
-                raise ValueError(_("Choose a regular .txt artwork file."))
-            if source.stat().st_size > 2_000_000:
-                raise ValueError(_("Artwork is too large (maximum 2 MB)."))
-            text = source.read_text(encoding="utf-8")
-            if "\x00" in text:
-                raise ValueError(_("Artwork must not contain NUL bytes."))
-            self._write_default_artwork(text)
-        except (OSError, UnicodeError, ValueError) as error:
-            self._set_notice(_("Cannot change artwork: {error}").format(error=error), error=True)
-            return
+            if enabled:
+                self.per_monitor.set_active(True)
+            for key in connectors & entries.keys():
+                entries[key].set_text(config.get("monitor_artwork", {}).get(key, ""))
+        finally:
+            self._loading_preferences = was_loading
+        if hasattr(self, "_saved_snapshot"):
+            baseline = list(self._saved_snapshot)
+            if enabled:
+                switches = list(baseline[0])
+                switches[3] = True  # per_monitor in _preference_snapshot
+                baseline[0] = tuple(switches)
+            art = dict(baseline[-3])
+            for key in connectors & entries.keys():
+                art[key] = entries[key].get_text()
+            baseline[-3] = tuple(sorted(art.items()))
+            self._saved_snapshot = tuple(baseline)
+            self._mark_dirty()
         self._refresh_artwork_preview()
         self._refresh_fit_warnings()
-        self._set_notice(_("Default artwork updated."))
-
-    def _open_artwork_library(self, _button=None) -> None:
-        from artwork_library_view import ArtworkLibraryWindow
-        existing = getattr(self, "_artwork_library_window", None)
-        if existing is not None:
-            existing.present()
-            return
-        window = ArtworkLibraryWindow(self, ctl.config_dir)
-        self._artwork_library_window = window
-        window.connect("close-request", self._artwork_library_closed)
-        window.present()
 
     def _artwork_library_closed(self, *_args):
         self._artwork_library_window = None
@@ -102,6 +96,16 @@ class PreferenceActionsMixin:
         return False
 
     def _reset_default_artwork(self, _button=None) -> None:
+        if self._default_artwork_path() != ctl.config_dir / "logo.txt" and (ctl.config_dir / "logo.txt").is_file():
+            try:
+                ctl.update_config_values({"default_artwork": "logo.txt"})
+            except (OSError, SystemExit) as error:
+                self._set_notice(_("Cannot change artwork: {error}").format(error=error), error=True)
+                return
+            self._artwork_applied(set(), False)
+            if getattr(self, "_artwork_library_window", None):
+                self._artwork_library_window._refresh(select_reference="logo.txt")
+            return
         dialog = Adw.AlertDialog.new(_("Restore default artwork?"),
                                      _("This replaces the current artwork with the original file."))
         dialog.add_response("cancel", _("Cancel"))
@@ -125,11 +129,15 @@ class PreferenceActionsMixin:
             return
         try:
             self._write_default_artwork(source.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError) as error:
+            if ctl.load_config().get("default_artwork", "logo.txt") != "logo.txt":
+                ctl.update_config_values({"default_artwork": "logo.txt"})
+        except (OSError, UnicodeError, SystemExit) as error:
             self._set_notice(_("Cannot restore artwork: {error}").format(error=error), error=True)
             return
         self._refresh_artwork_preview()
         self._refresh_fit_warnings()
+        if getattr(self, "_artwork_library_window", None):
+            self._artwork_library_window._refresh(select_reference="logo.txt")
         self._set_notice(_("Shipped artwork restored."))
 
     def _edit_default_artwork(self, _button=None) -> None:
@@ -141,19 +149,20 @@ class PreferenceActionsMixin:
         """
         from artwork_editor import ArtworkEditor, present_open_artwork
 
-        path = ctl.config_dir / "logo.txt"
+        path = self._default_artwork_path()
         if not path.is_file():
             self._set_notice(_("Artwork file not found."), error=True)
             return
         if present_open_artwork(path):
             return
         existing = getattr(self, "_default_artwork_editor", None)
-        if existing is not None:
+        if existing is not None and existing.path == path:
             existing.present()
             return
         def finished(message):
             # Report completion only when the editor actually closes.
-            self._default_artwork_editor = None
+            if self._default_artwork_editor is editor:
+                self._default_artwork_editor = None
             self._refresh_artwork_preview()
             self._set_notice(message)
 

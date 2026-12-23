@@ -1,0 +1,171 @@
+"""Exercise the full library -> persistent selection -> renderer path."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from _bootstrap import SRC  # noqa: F401
+import ctl
+from artwork_selection import resolve_artwork_path, resolve_preview_artwork
+from artwork_library_view import Adw, Gdk, Gtk
+from preferences_actions import PreferenceActionsMixin
+from preferences_controls import PreferenceControlsMixin
+from test_artwork_editor_gtk import settle
+
+
+class Host(PreferenceActionsMixin, PreferenceControlsMixin, Adw.Window):
+    def _refresh_fit_warnings(self):
+        pass
+
+    def _set_notice(self, message, error=False):
+        self.notice = (message, error)
+
+
+@unittest.skipUnless(Gdk.Display.get_default(), "requires a GTK display")
+class ArtworkFlowTests(unittest.TestCase):
+    def setUp(self):
+        Adw.init()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.logo = self.root / "logo.txt"
+        self.logo.write_text("original")
+        self.ref = "artworks/waves.txt"
+        self.art = self.root / self.ref
+        self.art.parent.mkdir()
+        self.art.write_text("~~~")
+        self.file = self.root / "config.json"
+        self.file.write_text(json.dumps({"future": 42, "monitor_artwork": {"away": "saved.txt"}}))
+        self.enterContext(patch.object(ctl, "config_dir", self.root))
+        self.enterContext(patch.object(ctl, "config_file", self.file))
+        h = self.host = Host()
+        h.monitor_labels = {"DP-1": "Studio", "DP-2": "Office"}
+        h._monitor_connected = set(h.monitor_labels)
+        h.monitor_artwork_entries = {k: Gtk.Entry() for k in h.monitor_labels}
+        h.per_monitor = Adw.SwitchRow()
+        h.section_groups = {"appearance": Adw.PreferencesPage()}
+        h._make_artwork_changer()
+        h._open_artwork_library()
+        self.lib = h._artwork_library_window
+        self.addCleanup(h.destroy)
+        self.addCleanup(self.lib.destroy)
+        settle()
+
+    def select(self, ref):
+        self.lib.listbox.select_row(next(row for row, item in self.lib._rows.items() if item.reference == ref))
+
+    def test_select_does_not_apply_and_apply_does_not_replace_logo(self):
+        self.assertEqual(self.lib._selected_reference, "logo.txt")
+        before = self.file.read_bytes()
+        self.select(self.ref)
+        self.assertEqual(before, self.file.read_bytes())
+        self.lib.apply_button.emit("clicked")
+        config = ctl.load_config()
+        self.assertEqual(resolve_artwork_path(config, "DP-1", self.root, self.logo), self.art)
+        self.assertEqual(resolve_preview_artwork(config, self.root, self.logo), self.art)
+        self.assertEqual(self.host.artwork_preview.get_text(), "~~~")
+        self.assertEqual(self.logo.read_text(), "original")
+        self.assertEqual(ctl.load_raw_config()["future"], 42)
+        self.assertFalse(self.lib.apply_button.get_sensitive())
+        self.art.write_text("new")
+        self.assertEqual(self.host._default_artwork_path().read_text(), "new")
+        self.art.unlink()
+        self.assertEqual(resolve_artwork_path(config, "DP-1", self.root, self.logo), self.logo)
+
+    def test_display_pick_confirm_and_return_to_default(self):
+        self.host._choose_monitor_artwork(None, "DP-2")
+        self.assertIs(self.host._artwork_library_window, self.lib)
+        self.select(self.ref)
+        self.lib.apply_button.emit("clicked")
+        self.assertFalse(ctl.load_config()["per_monitor"])
+        self.confirm()
+        config = ctl.load_config()
+        self.assertTrue(config["per_monitor"])
+        self.assertEqual(resolve_artwork_path(config, "DP-1", self.root, self.logo), self.logo)
+        self.assertEqual(resolve_artwork_path(config, "DP-2", self.root, self.logo), self.art)
+        self.assertEqual(self.host.monitor_artwork_entries["DP-2"].get_text(), self.ref)
+        self.assertIn("Office", self.lib.usage.get_text())
+        self.lib.inherit_button.emit("clicked")
+        self.assertEqual(ctl.load_raw_config()["monitor_artwork"], {"away": "saved.txt"})
+        self.assertEqual(self.host.monitor_artwork_entries["DP-2"].get_text(), "")
+        self.assertEqual(self.lib._selected_reference, "logo.txt")
+
+    def test_import_clears_filter_but_does_not_activate(self):
+        self.lib.search.set_text("nothing matches")
+        self.lib._apply_filter()
+        self.assertFalse(self.lib.apply_button.get_sensitive())
+        source = self.root / "outside.txt"
+        source.write_text("+--+")
+        self.lib._import_path(source)
+        self.assertEqual(self.lib._selected_reference, "artworks/outside.txt")
+        self.assertEqual(self.lib.preview.get_buffer().get_char_count(), 4)
+        self.assertEqual(self.host._default_artwork_path(), self.logo)
+
+    def test_error_or_missing_file_never_claims_success(self):
+        self.select(self.ref)
+        self.file.write_text("broken")
+        self.lib.apply_button.emit("clicked")
+        self.assertEqual(self.file.read_text(), "broken")
+        self.assertTrue(self.lib.apply_button.get_sensitive())
+        self.file.write_text("{}")
+        self.art.unlink()
+        self.lib.apply_button.emit("clicked")
+        self.assertEqual(self.file.read_text(), "{}")
+
+    def confirm(self):
+        dialog = self.lib.get_visible_dialog()
+        self.assertIsNotNone(dialog)
+        settle()
+        def buttons(widget):
+            if isinstance(widget, Gtk.Button):
+                yield widget
+            for child in widget:
+                yield from buttons(child)
+        next(b for b in buttons(dialog) if b.get_label() == dialog.get_response_label("apply")).emit("clicked")
+        for _step in range(6):
+            settle()
+            if self.lib.get_visible_dialog() is None:
+                break
+        self.assertIsNone(self.lib.get_visible_dialog())
+
+    def test_apply_all_clears_only_connected_choices(self):
+        ctl.update_config_values({"per_monitor": True,
+                                  "monitor_artwork": {"DP-1": self.ref, "away": "saved.txt"}})
+        self.lib.focus_target("", "logo.txt")
+        self.lib.apply_button.emit("clicked")
+        self.assertIn("DP-1", ctl.load_config()["monitor_artwork"])
+        self.confirm()
+        self.assertEqual(ctl.load_raw_config()["monitor_artwork"], {"away": "saved.txt"})
+        self.assertEqual(self.lib._target, None)
+        self.assertEqual(self.lib._active, {"DP-1": "logo.txt", "DP-2": "logo.txt"})
+
+    def test_editor_and_library_keep_display_and_protect_draft(self):
+        ctl.update_config_values({"per_monitor": True})
+        self.lib.focus_target("DP-2", self.ref)
+        self.lib.open_button.emit("clicked")
+        editor = self.lib._opened_editors[self.ref]
+        self.addCleanup(editor.destroy)
+        editor._commit_canvas_stroke("draft")
+        self.lib.apply_button.emit("clicked")
+        self.assertNotIn("DP-2", ctl.load_config()["monitor_artwork"])
+        editor._save_shortcut()
+        editor._open_library()
+        self.assertEqual(self.lib._target, "DP-2")
+        self.assertEqual(self.lib._selected_reference, self.ref)
+        self.lib.apply_button.emit("clicked")
+        self.assertEqual(ctl.load_config()["monitor_artwork"]["DP-2"], self.ref)
+        self.assertEqual(self.art.read_text(), "draft")
+
+    def test_selection_revealed_after_adding_offscreen_file(self):
+        for i in range(25):
+            (self.art.parent / f"item-{i}.txt").write_text("item")
+        self.lib.set_default_size(390, 535)
+        self.lib._show_added(self.ref)
+        settle()
+        settle()
+        adj = self.lib.list_scroll.get_vadjustment()
+        self.assertGreater(adj.get_value(), 0)
+        valid, rect = self.lib.listbox.get_selected_row().compute_bounds(self.lib.listbox)
+        self.assertTrue(valid)
+        self.assertLessEqual(rect.get_y() + rect.get_height(), adj.get_value() + adj.get_page_size() + 1)

@@ -69,12 +69,10 @@ class EmbeddedPagesTests(unittest.TestCase):
         pages = read_source('preferences_pages.py')
         self.assertIn('def _make_artwork_changer', controls)
         self.assertIn('self._make_artwork_changer()', pages)
-        for action in ('_choose_default_artwork', '_open_artwork_library',
-                       '_edit_default_artwork', '_reset_default_artwork'):
+        for action in ('_open_artwork_library', '_edit_default_artwork', '_reset_default_artwork'):
             self.assertIn(action, controls)
         actions = read_source('preferences_actions.py')
-        for method in ('_choose_default_artwork', '_open_artwork_library',
-                       '_edit_default_artwork', '_reset_default_artwork',
+        for method in ('_open_artwork_library', '_edit_default_artwork', '_reset_default_artwork',
                        '_refresh_artwork_preview'):
             self.assertIn(f'def {method}', actions)
 

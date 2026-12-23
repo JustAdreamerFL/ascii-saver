@@ -25,6 +25,7 @@ class DisplayControllerMixin:
             if not monitors:
                 return
             own_base = ctl.config_dir.resolve()
+            default = self._default_artwork_path()
             capacities = {}
             artwork_by_monitor = {}
             statuses = []
@@ -35,10 +36,10 @@ class DisplayControllerMixin:
                 capacities[key] = (max(1, (rect.width - 24) // glyph_w),
                                    max(1, (rect.height - 24) // glyph_h))
                 selected = self.monitor_artwork_entries.get(key)
-                relative = selected.get_text() if selected and self.per_monitor.get_active() else "logo.txt"
-                path = (own_base / (relative or "logo.txt")).resolve()
+                relative = selected.get_text() if selected and self.per_monitor.get_active() else ""
+                path = (own_base / relative).resolve() if relative else default
                 if not path.is_relative_to(own_base) or not path.is_file():
-                    path = own_base / "logo.txt"
+                    path = default
                 try:
                     artwork_by_monitor[key] = artwork_cells(path.read_text(encoding="utf-8"))
                 except (OSError, UnicodeError):
@@ -85,4 +86,3 @@ class DisplayControllerMixin:
         # Shared colors remain the fallback for previews and new displays.
         self.shared_palette_label.set_visible(True)
         self.shared_palette_widget.set_visible(True)
-

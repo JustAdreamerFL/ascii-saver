@@ -235,8 +235,10 @@ def _apply_config(config: dict, loaded: dict, origin: Path) -> dict:
             k: {"palette": v["palette"]} for k, v in loaded["monitor_visuals"].items()
             if isinstance(k, str) and isinstance(v, dict) and palette_ok(v.get("palette"))
         }
+    from artwork_library import valid_artwork_reference
+    if valid_artwork_reference(loaded.get("default_artwork")):
+        config["default_artwork"] = loaded["default_artwork"]
     if isinstance(loaded.get("monitor_artwork"), dict):
-        from artwork_library import valid_artwork_reference
         config["monitor_artwork"] = {k: v for k, v in loaded["monitor_artwork"].items()
               if isinstance(k, str) and valid_artwork_reference(v)}
     hold = loaded.get("effect_hold_seconds")

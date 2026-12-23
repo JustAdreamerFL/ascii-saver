@@ -504,6 +504,13 @@ class ArtworkEditor(Adw.Window):
 
     def _open_library(self, *_unused):
         from artwork_library_view import ArtworkLibraryWindow
+        parent = self.get_transient_for()
+        if hasattr(parent, "_open_artwork_library"):
+            reference = self.path.resolve().relative_to(self.config_dir.resolve()).as_posix()
+            library = getattr(parent, "_artwork_library_window", None)
+            target = library._target if library and library._selected_reference == reference else None
+            parent._open_artwork_library(target=target, reference=reference)
+            return
         if self._library_window is not None:
             self._library_window.present()
             return
@@ -627,7 +634,11 @@ class ArtworkEditor(Adw.Window):
         self.original_text = content
         self._saved_count += 1
         self._changed()
-        self.toasts.add_toast(Adw.Toast.new(_("Artwork saved.")))
+        toast = Adw.Toast.new(_("Artwork saved."))
+        if hasattr(self.get_transient_for(), "_open_artwork_library"):
+            toast.set_button_label(_("Apply to…"))
+            toast.connect("button-clicked", self._open_library)
+        self.toasts.add_toast(toast)
         for window in Gtk.Window.list_toplevels():
             if window.get_visible() and hasattr(window, "artwork_saved"):
                 window.artwork_saved(self.path)
