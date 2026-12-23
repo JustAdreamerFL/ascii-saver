@@ -158,9 +158,9 @@ class ResponsivePreferencesTests(unittest.TestCase):
     def test_artwork_editor_exposes_both_modes(self):
         editor = source('artwork_editor.py')
         canvas = source('artwork_canvas_view.py')
-        self.assertIn('self.text_mode = Gtk.ToggleButton(label="Text")', editor)
-        self.assertIn('self.text_mode.set_group(self.draw_mode)', editor)
-        self.assertIn('self.draw_mode.set_active(True)', editor)
+        self.assertIn('switcher = Adw.ViewSwitcher(stack=self.editor_pages)', editor)
+        self.assertIn('self.editor_pages.add_titled(scroller, "text", "Text")', editor)
+        self.assertIn('self.editor_pages.add_titled(self.canvas_view, "canvas", "Canvas")', editor)
         self.assertIn("self.editor_pages.set_visible_child_name(\"canvas\")", editor)
         self.assertIn("drag.connect('drag-update', self._drag_update)", canvas)
         self.assertIn("click.connect('released', self._click_released)", canvas)

@@ -4,8 +4,8 @@ from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, Pango, Gdk
-from window_shortcuts import install_close_shortcuts
+from gi.repository import Gtk, Adw, Pango, Gdk, Gio
+from window_shortcuts import install_close_shortcuts, install_save_shortcut
 from artwork_editor_io import read_artwork, save_artwork, editor_close_message
 from artwork_retouch import paint_at, paint_selection, mirror_selection, flip_selection, validate_ink
 from artwork_canvas_view import AsciiCanvas
@@ -37,10 +37,11 @@ class ArtworkEditor(Adw.Window):
         # The built-in editor must not silently discard edits on Escape,
         # Cancel, or the window-manager Close action.
         self.connect("close-request", self._close_requested)
+        self.editor_pages = Adw.ViewStack()
 
         toolbar = Adw.ToolbarView()
         self._build_header(toolbar)
-        self._build_retouch_bar(toolbar)
+        self._build_text_controls(toolbar)
         self._build_canvas_controls(toolbar)
         self.ink_entry.connect("changed", self._sync_popover_ink)
         self.canvas_ink.connect("changed", self._sync_canvas_ink)
@@ -48,63 +49,66 @@ class ArtworkEditor(Adw.Window):
         self.toasts = Adw.ToastOverlay()
         self.toasts.set_child(toolbar)
         self.set_content(self.toasts)
+        install_save_shortcut(self, Gtk, Gdk, self._save_shortcut)
         self._changed()
         self._sync_retouch_history()
         # A visual editor should open as a visual editor, not a hidden text area.
         # Oversized or non-cell-width artwork gracefully remains in Text mode.
-        self.draw_mode.set_active(True)
+        self.editor_pages.set_visible_child_name("canvas")
 
     def _build_header(self, toolbar):
         header = Adw.HeaderBar()
         cancel = Gtk.Button(label=_("Close"))
+        cancel.set_tooltip_text(_("Close the editor"))
         cancel.connect("clicked", lambda *_: self.close())
         header.pack_start(cancel)
-        templates = Gtk.Button(label=_("Explore Styles"))
-        templates.set_tooltip_text(_("Start from an editable, original ASCII template"))
-        templates.connect("clicked", self._open_templates)
-        header.pack_start(templates)
-        photo = Gtk.Button(label=_("Photo to ASCII"))
-        photo.set_tooltip_text(_("Convert an image and compare it with editable ASCII art"))
-        photo.connect("clicked", self._open_photo)
-        header.pack_start(photo)
+        # The switcher names the two views of one artwork and replaces the
+        # window heading, as the HIG prescribes for view switchers.
+        switcher = Adw.ViewSwitcher(stack=self.editor_pages)
+        switcher.set_policy(Adw.ViewSwitcherPolicy.WIDE)
+        header.set_title_widget(switcher)
         self._saved_photo_reference = reference_for_artwork(self.config_dir, self.path)
+        # Secondary actions live in one primary menu instead of crowding the
+        # header with label-only buttons.
+        menu = Gio.Menu()
+        menu.append(_("Explore Styles"), "win.explore-styles")
+        menu.append(_("Photo to ASCII"), "win.photo-to-ascii")
         if self._saved_photo_reference is not None:
-            reopen = Gtk.Button(label=_("Reopen Photo"))
-            reopen.set_tooltip_text(_("Reopen the original image and conversion settings. Export a new variant without overwriting the current art."))
-            reopen.connect("clicked", self._reopen_photo)
-            header.pack_start(reopen)
+            menu.append(_("Reopen Photo"), "win.reopen-photo")
+        menu.append(_("My Artwork"), "win.my-artwork")
+        actions = Gio.SimpleActionGroup()
+        for name, callback in (("explore-styles", self._open_templates),
+                               ("photo-to-ascii", self._open_photo),
+                               ("reopen-photo", self._reopen_photo),
+                               ("my-artwork", self._open_library)):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", callback)
+            actions.add_action(action)
+        self.insert_action_group("win", actions)
+        menu_button = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
+        menu_button.set_tooltip_text(_("Main Menu"))
         save = Gtk.Button(label=_("Save"))
         save.add_css_class("suggested-action")
+        save.set_tooltip_text(_("Save the artwork to its file"))
         save.connect("clicked", self._save)
         self.save_button = save
+        header.pack_end(menu_button)
         header.pack_end(save)
-        library = Gtk.Button(label=_("My Artwork"))
-        library.set_tooltip_text(_("Browse and edit your saved ASCII artworks"))
-        library.connect("clicked", self._open_library)
-        header.pack_start(library)
         toolbar.add_top_bar(header)
 
-    def _build_retouch_bar(self, toolbar):
-        # Retouch lives on a compact secondary bar instead of adding a seventh
-        # action to the already-crowded header.
-        retouch_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        retouch_bar.set_margin_start(10)
-        retouch_bar.set_margin_end(10)
-        retouch_bar.set_margin_top(4)
-        retouch_bar.set_margin_bottom(4)
+    def _build_text_controls(self, toolbar):
+        # Contextual text-editing tools; the canvas has its own bar below.
+        text_controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        text_controls.set_margin_start(12)
+        text_controls.set_margin_end(12)
+        text_controls.set_margin_top(6)
+        text_controls.set_margin_bottom(6)
         retouch = Gtk.MenuButton(label=_("Retouch"))
         retouch.set_tooltip_text(_("Paint or erase a character, mirror selected art and undo edits"))
         retouch.set_popover(self._build_retouch_popover())
-        retouch_bar.append(retouch)
-        self.draw_mode = Gtk.ToggleButton(label=_("Draw"))
-        self.draw_mode.set_tooltip_text(_("Draw directly with mouse drag; deactivate for text editing"))
-        self.draw_mode.connect("toggled", self._toggle_canvas)
-        self.text_mode = Gtk.ToggleButton(label=_("Text"))
-        self.text_mode.set_group(self.draw_mode)
-        self.text_mode.set_active(True)
-        retouch_bar.append(self.text_mode)
-        retouch_bar.append(self.draw_mode)
-        toolbar.add_top_bar(retouch_bar)
+        text_controls.append(retouch)
+        self.text_controls = text_controls
+        toolbar.add_top_bar(text_controls)
 
     def _build_canvas_controls(self, toolbar):
         # FlowBox wraps whole logical control groups on narrow windows, rather
@@ -217,11 +221,10 @@ class ArtworkEditor(Adw.Window):
             on_redo=self._redo_edit,
             on_position=self._canvas_position_changed,
         )
-        self.editor_pages = Gtk.Stack()
-        self.editor_pages.set_transition_type(Gtk.StackTransitionType.NONE)
-        self.editor_pages.add_named(scroller, "text")
-        self.editor_pages.add_named(self.canvas_view, "canvas")
+        self.editor_pages.add_titled(scroller, "text", _("Text"))
+        self.editor_pages.add_titled(self.canvas_view, "canvas", _("Canvas"))
         self.editor_pages.set_visible_child_name("text")
+        self.editor_pages.connect("notify::visible-child", self._view_page_changed)
         toolbar.set_content(self.editor_pages)
         buffer.connect("changed", self._canvas_text_changed)
 
@@ -279,20 +282,19 @@ class ArtworkEditor(Adw.Window):
             self.canvas_columns.set_value(shape.cols)
             self.canvas_rows.set_value(shape.rows)
 
-    def _toggle_canvas(self, button):
-        if button.get_active():
-            if not self.canvas_view.refresh():
-                button.set_active(False)
-                return
-            self.editor_pages.set_visible_child_name("canvas")
-            self.canvas_controls.set_visible(True)
+    def _view_page_changed(self, *_unused):
+        drawing = self.editor_pages.get_visible_child_name() == "canvas"
+        if drawing and not self.canvas_view.refresh():
+            self.editor_pages.set_visible_child_name("text")
+            return
+        self.canvas_controls.set_visible(drawing)
+        self.text_controls.set_visible(not drawing)
+        if drawing:
             self._sync_canvas_dimensions()
             self.canvas_view.canvas.grab_focus()
         else:
             self.canvas_view.cancel_stroke()
             self._canvas_position_changed(None)
-            self.editor_pages.set_visible_child_name("text")
-            self.canvas_controls.set_visible(False)
             self.editor.grab_focus()
 
     def _canvas_error(self, message):
@@ -303,9 +305,9 @@ class ArtworkEditor(Adw.Window):
         # the incomplete buffer in the middle of a grouped canvas edit.
         if self._canvas_commit_in_progress:
             return
-        if self.draw_mode.get_active():
+        if self.editor_pages.get_visible_child_name() == "canvas":
             if not self.canvas_view.refresh():
-                self.draw_mode.set_active(False)
+                self.editor_pages.set_visible_child_name("text")
             else:
                 self._sync_canvas_dimensions()
 
@@ -425,7 +427,7 @@ class ArtworkEditor(Adw.Window):
         self._restore_editing_focus()
 
     def _restore_editing_focus(self):
-        if self.draw_mode.get_active():
+        if self.editor_pages.get_visible_child_name() == "canvas":
             self.canvas_view.canvas.grab_focus()
         else:
             self.editor.grab_focus()
@@ -610,6 +612,10 @@ class ArtworkEditor(Adw.Window):
 
     def _changed(self, *_unused):
         self.save_button.set_sensitive(self._text() != self.original_text)
+
+    def _save_shortcut(self):
+        if self.save_button.get_sensitive():
+            self._save()
 
     def _save(self, *_unused):
         content = self._text()

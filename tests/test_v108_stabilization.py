@@ -125,7 +125,7 @@ class ArtworkEditing(unittest.TestCase):
                        'self.on_commit(updated)'):
             self.assertIn(needle,canvas)
         editor=src('artwork_editor.py')
-        self.assertIn('self.draw_mode.set_active(True)',editor)
+        self.assertIn('self.editor_pages.set_visible_child_name("canvas")',editor)
         self.assertIn('buf.begin_user_action()',editor)
 
 

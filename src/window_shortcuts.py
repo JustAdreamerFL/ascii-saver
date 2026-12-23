@@ -20,3 +20,19 @@ def install_close_shortcuts(window, Gtk, Gdk):
     controller.connect('key-pressed', on_key)
     window.add_controller(controller)
     return controller
+
+
+def install_save_shortcut(window, Gtk, Gdk, save):
+    """Ctrl+S runs the window's primary Save action (HIG standard shortcut)."""
+    controller = Gtk.EventControllerKey()
+    controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+    def on_key(_controller, keyval, _keycode, state):
+        key = (Gdk.keyval_name(keyval) or '').lower()
+        ctrl = bool(state & Gdk.ModifierType.CONTROL_MASK)
+        if ctrl and key == 's':
+            save()
+            return True
+        return False
+    controller.connect('key-pressed', on_key)
+    window.add_controller(controller)
+    return controller

@@ -146,12 +146,12 @@ class CanvasViewBehaviorTests(unittest.TestCase):
         namespace = source_methods(SRC / 'artwork_editor.py', 'ArtworkEditor',
                                    ('_restore_editing_focus',), {})
         focus = []
-        host = SimpleNamespace(draw_mode=SimpleNamespace(get_active=lambda: True),
+        host = SimpleNamespace(editor_pages=SimpleNamespace(get_visible_child_name=lambda: 'canvas'),
                                canvas_view=SimpleNamespace(canvas=SimpleNamespace(
                                    grab_focus=lambda: focus.append('canvas'))),
                                editor=SimpleNamespace(grab_focus=lambda: focus.append('text')))
         namespace['_restore_editing_focus'](host)
-        host.draw_mode = SimpleNamespace(get_active=lambda: False)
+        host.editor_pages = SimpleNamespace(get_visible_child_name=lambda: 'text')
         namespace['_restore_editing_focus'](host)
         self.assertEqual(focus, ['canvas', 'text'])
 

@@ -159,7 +159,7 @@ class CanvasKeyboardWiringTests(unittest.TestCase):
                                  set_tooltip_text=lambda v: setattr(status, 'tooltip', v))
         refreshes = []
         host = SimpleNamespace(canvas_hint=status, _canvas_commit_in_progress=True,
-                               draw_mode=SimpleNamespace(get_active=lambda: True),
+                               editor_pages=SimpleNamespace(get_visible_child_name=lambda: 'canvas'),
                                canvas_view=SimpleNamespace(refresh=lambda: refreshes.append(1) or True),
                                _sync_canvas_dimensions=lambda: None)
         methods['_canvas_position_changed'](host, (4, 8))
@@ -198,7 +198,7 @@ class CanvasIncrementalBufferTests(unittest.TestCase):
         visible_refresh = []
         host = SimpleNamespace(editor=SimpleNamespace(get_buffer=lambda: fake),
                                _text=lambda: fake.text,
-                               draw_mode=SimpleNamespace(get_active=lambda: True),
+                               editor_pages=SimpleNamespace(get_visible_child_name=lambda: 'canvas'),
                                canvas_view=SimpleNamespace(refresh=lambda: visible_refresh.append(fake.text) or True),
                                _canvas_commit_in_progress=False,
                                _sync_canvas_dimensions=lambda: None)
@@ -218,7 +218,7 @@ class CanvasIncrementalBufferTests(unittest.TestCase):
         fake = _FakeBuffer('a\n')
         host = SimpleNamespace(editor=SimpleNamespace(get_buffer=lambda: fake),
                                _text=lambda: fake.text,
-                               draw_mode=SimpleNamespace(get_active=lambda: False),
+                               editor_pages=SimpleNamespace(get_visible_child_name=lambda: 'text'),
                                _canvas_commit_in_progress=False)
         host._canvas_text_changed = lambda: ns['_canvas_text_changed'](host)
         ns['_commit_canvas_stroke'](host, 'a\n  #')

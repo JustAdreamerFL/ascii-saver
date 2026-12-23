@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:49+0100\n"
+"POT-Creation-Date: 2026-12-23 18:05+0100\n"
 "PO-Revision-Date: 2026-12-23 15:00+0100\n"
 "Last-Translator: Slavo <slavouli@gmail.com>\n"
 "Language-Team: Slovak\n"
@@ -26,7 +26,7 @@ msgstr "Klávesové skratky"
 msgid "Help"
 msgstr "Pomocník"
 
-#: src/app_menu.py:23 src/app_menu.py:49
+#: src/app_menu.py:23 src/app_menu.py:49 src/artwork_editor.py:89
 msgid "Main Menu"
 msgstr "Hlavná ponuka"
 
@@ -293,7 +293,7 @@ msgstr "Príliš veľká grafika"
 msgid "Artwork saved. Later unsaved edits discarded."
 msgstr "Grafika uložená. Neskoršie neuložené úpravy zahodené."
 
-#: src/artwork_editor_io.py:36 src/artwork_editor.py:625
+#: src/artwork_editor_io.py:36 src/artwork_editor.py:631
 msgid "Artwork saved."
 msgstr "Grafika uložená."
 
@@ -305,157 +305,141 @@ msgstr "Neuložené úpravy grafiky zahodené."
 msgid "Artwork editor closed without changes."
 msgstr "Editor grafiky zavretý bez zmien."
 
-#: src/artwork_editor.py:59
+#: src/artwork_editor.py:61
 msgid "Close"
 msgstr "Zavrieť"
 
 #: src/artwork_editor.py:62
+msgid "Close the editor"
+msgstr "Zavrieť editor"
+
+#: src/artwork_editor.py:74
 msgid "Explore Styles"
 msgstr "Preskúmať štýly"
 
-#: src/artwork_editor.py:63
-msgid "Start from an editable, original ASCII template"
-msgstr "Začnite upraviteľnou pôvodnou ASCII šablónou"
-
-#: src/artwork_editor.py:66 src/photo_ascii_view.py:27
+#: src/artwork_editor.py:75 src/photo_ascii_view.py:27
 msgid "Photo to ASCII"
 msgstr "Fotografia na ASCII"
 
-#: src/artwork_editor.py:67
-msgid "Convert an image and compare it with editable ASCII art"
-msgstr "Preveďte obrázok a porovnajte ho s upraviteľnou ASCII grafikou"
-
-#: src/artwork_editor.py:72
+#: src/artwork_editor.py:77
 msgid "Reopen Photo"
 msgstr "Znovu otvoriť fotografiu"
 
-#: src/artwork_editor.py:73
-msgid ""
-"Reopen the original image and conversion settings. Export a new variant "
-"without overwriting the current art."
-msgstr ""
-"Znovu otvorí pôvodný obrázok a nastavenia prevodu. Vyexportuje nový variant "
-"bez prepísania aktuálnej grafiky."
-
-#: src/artwork_editor.py:76 src/playlist_editor.py:230
-#: src/preferences_gallery_view.py:246 src/preferences_shell.py:69
-msgid "Save"
-msgstr "Uložiť"
-
-#: src/artwork_editor.py:81 src/artwork_library_view.py:25
+#: src/artwork_editor.py:78 src/artwork_library_view.py:25
 #: src/preferences_controls.py:142
 msgid "My Artwork"
 msgstr "Moja grafika"
 
-#: src/artwork_editor.py:82
-msgid "Browse and edit your saved ASCII artworks"
-msgstr "Prehliadajte a upravujte uloženú ASCII grafiku"
+#: src/artwork_editor.py:90 src/playlist_editor.py:230
+#: src/preferences_gallery_view.py:246 src/preferences_shell.py:69
+msgid "Save"
+msgstr "Uložiť"
 
-#: src/artwork_editor.py:95
+#: src/artwork_editor.py:92
+msgid "Save the artwork to its file"
+msgstr "Uložiť grafiku do jej súboru"
+
+#: src/artwork_editor.py:106
 msgid "Retouch"
 msgstr "Retuš"
 
-#: src/artwork_editor.py:96
+#: src/artwork_editor.py:107
 msgid "Paint or erase a character, mirror selected art and undo edits"
 msgstr "Kreslite alebo mažte znak, zrkadlite vybranú grafiku a vracajte úpravy"
 
-#: src/artwork_editor.py:99
-msgid "Draw"
-msgstr "Kresliť"
-
-#: src/artwork_editor.py:100
-msgid "Draw directly with mouse drag; deactivate for text editing"
-msgstr "Kreslite priamo ťahaním myši, pre úpravu textu vypnite"
-
-#: src/artwork_editor.py:102
-msgid "Text"
-msgstr "Text"
-
-#: src/artwork_editor.py:126
+#: src/artwork_editor.py:130
 msgid "Brush"
 msgstr "Štetec"
 
-#: src/artwork_editor.py:128
+#: src/artwork_editor.py:132
 msgid "One printable ASCII character for mouse drawing"
 msgstr "Jeden tlačiteľný ASCII znak pre kreslenie myšou"
 
-#: src/artwork_editor.py:131 src/artwork_editor.py:370
+#: src/artwork_editor.py:135 src/artwork_editor.py:372
 msgid "Erase"
 msgstr "Mazanie"
 
-#: src/artwork_editor.py:132
+#: src/artwork_editor.py:136
 msgid "Replace painted characters with spaces while dragging"
 msgstr "Pri ťahaní nahrádza nakreslené znaky medzerami"
 
-#: src/artwork_editor.py:135
+#: src/artwork_editor.py:139
 msgid "Zoom"
 msgstr "Priblíženie"
 
-#: src/artwork_editor.py:140
+#: src/artwork_editor.py:144
 msgid "Magnify the character cells without changing the artwork"
 msgstr "Zväčší znakové bunky bez zmeny grafiky"
 
-#: src/artwork_editor.py:144
+#: src/artwork_editor.py:148
 msgid "Grid"
 msgstr "Mriežka"
 
-#: src/artwork_editor.py:146
+#: src/artwork_editor.py:150
 msgid "Show or hide the character-cell guide; never affects exported text"
 msgstr ""
 "Zobrazí alebo skryje vodiace čiary buniek, exportovaný text nikdy nemení"
 
-#: src/artwork_editor.py:151
+#: src/artwork_editor.py:155
 msgid "Work area"
 msgstr "Pracovná plocha"
 
-#: src/artwork_editor.py:153
+#: src/artwork_editor.py:157
 msgid ""
 "Expand the drawing grid without inserting spaces or resizing existing artwork"
 msgstr ""
 "Rozšíri kresliacu mriežku bez vkladania medzier a bez zmeny existujúcej "
 "grafiky"
 
-#: src/artwork_editor.py:158
+#: src/artwork_editor.py:162
 msgid "Drawing work area"
 msgstr "Kresliaca pracovná plocha"
 
-#: src/artwork_editor.py:160
+#: src/artwork_editor.py:164
 msgid "Unpainted cells are not saved. Existing art is never cropped."
 msgstr ""
 "Nenakreslené bunky sa neukladajú. Existujúca grafika sa nikdy neorezáva."
 
-#: src/artwork_editor.py:163
+#: src/artwork_editor.py:167
 msgid "Columns"
 msgstr "Stĺpce"
 
-#: src/artwork_editor.py:167
+#: src/artwork_editor.py:171
 msgid "Rows"
 msgstr "Riadky"
 
-#: src/artwork_editor.py:173
+#: src/artwork_editor.py:177
 msgid "Apply size"
 msgstr "Použiť veľkosť"
 
-#: src/artwork_editor.py:177
+#: src/artwork_editor.py:181
 msgid "Fit to artwork"
 msgstr "Prispôsobiť grafike"
 
-#: src/artwork_editor.py:186 src/artwork_editor.py:239
+#: src/artwork_editor.py:190 src/artwork_editor.py:242
 msgid ""
 "Arrows move; Space paints; Delete erases. Drag or scroll with the mouse."
 msgstr ""
 "Šípky pohybujú, medzerník kreslí, Delete maže. Myšou ťahajte alebo skrolujte."
 
-#: src/artwork_editor.py:245
+#: src/artwork_editor.py:224
+msgid "Text"
+msgstr "Text"
+
+#: src/artwork_editor.py:225
+msgid "Canvas"
+msgstr "Plátno"
+
+#: src/artwork_editor.py:248
 #, python-brace-format
 msgid "Cell {column}, {row} · {help}"
 msgstr "Bunka {column}, {row} · {help}"
 
-#: src/artwork_editor.py:351
+#: src/artwork_editor.py:353
 msgid "Retouch artwork"
 msgstr "Retuš grafiky"
 
-#: src/artwork_editor.py:355
+#: src/artwork_editor.py:357
 msgid ""
 "Place the caret on a character, then Paint or Erase. Select some ASCII lines "
 "to mirror or flip them."
@@ -463,93 +447,97 @@ msgstr ""
 "Umiestnite kurzor na znak a potom kreslite alebo mažte. Označte ASCII riadky "
 "na zrkadlenie alebo prevrátenie."
 
-#: src/artwork_editor.py:362
+#: src/artwork_editor.py:364
 msgid "Ink"
 msgstr "Farba"
 
-#: src/artwork_editor.py:364
+#: src/artwork_editor.py:366
 msgid "One printable ASCII character"
 msgstr "Jeden tlačiteľný ASCII znak"
 
-#: src/artwork_editor.py:366
+#: src/artwork_editor.py:368
 msgid "Paint at Caret"
 msgstr "Kresliť na kurzore"
 
-#: src/artwork_editor.py:383
+#: src/artwork_editor.py:385
 #, python-brace-format
 msgid "Use {glyph} as ink"
 msgstr "Použiť {glyph} ako farbu"
 
-#: src/artwork_editor.py:389
+#: src/artwork_editor.py:391
 msgid "Mirror Selection"
 msgstr "Zrkadliť výber"
 
-#: src/artwork_editor.py:390
+#: src/artwork_editor.py:392
 msgid "Reverse selected lines, including slash and bracket direction"
 msgstr "Obráti vybrané riadky vrátane smeru lomítok a zátvoriek"
 
-#: src/artwork_editor.py:393
+#: src/artwork_editor.py:395
 msgid "Flip Selection"
 msgstr "Prevrátiť výber"
 
-#: src/artwork_editor.py:394
+#: src/artwork_editor.py:396
 msgid "Reverse the order of selected lines"
 msgstr "Obráti poradie vybraných riadkov"
 
-#: src/artwork_editor.py:400
+#: src/artwork_editor.py:402
 msgid "Undo"
 msgstr "Späť"
 
-#: src/artwork_editor.py:402
+#: src/artwork_editor.py:404
 msgid "Redo"
 msgstr "Znovu"
 
-#: src/artwork_editor.py:487
+#: src/artwork_editor.py:489
 msgid "Select artwork text first."
 msgstr "Najprv označte text grafiky."
 
-#: src/artwork_editor.py:564 src/artwork_editor.py:600
+#: src/artwork_editor.py:566 src/artwork_editor.py:602
 msgid "Replace unsaved edits?"
 msgstr "Nahradiť neuložené úpravy?"
 
-#: src/artwork_editor.py:565
+#: src/artwork_editor.py:567
 msgid ""
 "The converted photo will replace your current text. The original image and "
 "artwork file remain unchanged until Save."
-msgstr "Konvertovaná fotografia nahradí aktuálny text. Pôvodný obrázok a súbor grafiky ostanú nezmenené až do uloženia."
+msgstr ""
+"Konvertovaná fotografia nahradí aktuálny text. Pôvodný obrázok a súbor "
+"grafiky ostanú nezmenené až do uloženia."
 
-#: src/artwork_editor.py:567
+#: src/artwork_editor.py:569
 msgid "Use Converted Photo"
 msgstr "Použiť konvertovanú fotku"
 
-#: src/artwork_editor.py:601
+#: src/artwork_editor.py:603
 msgid ""
 "The chosen template will replace the current text. Your file stays unchanged "
 "until Save."
-msgstr "Vybraná šablóna nahradí aktuálny text. Váš súbor ostane nezmenený až do uloženia."
+msgstr ""
+"Vybraná šablóna nahradí aktuálny text. Váš súbor ostane nezmenený až do "
+"uloženia."
 
-#: src/artwork_editor.py:603
+#: src/artwork_editor.py:605
 msgid "Use Template"
 msgstr "Použiť šablónu"
 
-#: src/artwork_editor.py:620
+#: src/artwork_editor.py:626
 #, python-brace-format
 msgid "Could not save artwork: {error}"
 msgstr "Grafiku nešlo uložiť: {error}"
 
-#: src/artwork_editor.py:651
+#: src/artwork_editor.py:657
 msgid "Keep editing"
 msgstr "Pokračovať v úpravách"
 
-#: src/artwork_editor.py:665
+#: src/artwork_editor.py:671
 msgid "Discard unsaved edits?"
 msgstr "Zahodiť neuložené úpravy?"
 
-#: src/artwork_editor.py:666
+#: src/artwork_editor.py:672
 msgid "Changes that were not saved to the artwork file will be lost."
 msgstr "Zmeny, ktoré neboli uložené do súboru grafiky, sa stratia."
 
-#: src/artwork_editor.py:667 src/playlist_editor.py:227
+#: src/artwork_editor.py:673 src/playlist_editor.py:227
 #: src/preferences_gallery_view.py:243 src/preferences_shell.py:67
 msgid "Discard"
 msgstr "Zahodiť"
@@ -2571,3 +2559,25 @@ msgstr "Kontrola aktualizácií..."
 #: src/updates_ui.py:158
 msgid "Install update"
 msgstr "Nainštalovať aktualizáciu"
+
+#~ msgid "Start from an editable, original ASCII template"
+#~ msgstr "Začnite upraviteľnou pôvodnou ASCII šablónou"
+
+#~ msgid "Convert an image and compare it with editable ASCII art"
+#~ msgstr "Preveďte obrázok a porovnajte ho s upraviteľnou ASCII grafikou"
+
+#~ msgid ""
+#~ "Reopen the original image and conversion settings. Export a new variant "
+#~ "without overwriting the current art."
+#~ msgstr ""
+#~ "Znovu otvorí pôvodný obrázok a nastavenia prevodu. Vyexportuje nový "
+#~ "variant bez prepísania aktuálnej grafiky."
+
+#~ msgid "Browse and edit your saved ASCII artworks"
+#~ msgstr "Prehliadajte a upravujte uloženú ASCII grafiku"
+
+#~ msgid "Draw"
+#~ msgstr "Kresliť"
+
+#~ msgid "Draw directly with mouse drag; deactivate for text editing"
+#~ msgstr "Kreslite priamo ťahaním myši, pre úpravu textu vypnite"

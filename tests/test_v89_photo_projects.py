@@ -163,7 +163,7 @@ class PhotoUIContractTests(unittest.TestCase):
         ast.parse(editor)
         ast.parse(view)
         self.assertIn('reference_for_artwork(self.config_dir, self.path)', editor)
-        self.assertIn('reopen = Gtk.Button(label="Reopen Photo")', editor)
+        self.assertIn('menu.append("Reopen Photo", "win.reopen-photo")', editor)
         self.assertIn('def _reopen_photo(', editor)
         self.assertIn('if self._photo_window is not None:', editor)
         self.assertIn('saved_reference=self._saved_photo_reference', editor)

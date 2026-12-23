@@ -90,14 +90,14 @@ class CanvasGtkSourceContracts(unittest.TestCase):
     def test_editor_reuses_one_buffer_and_groups_strokes_for_undo(self):
         source = (SRC / 'artwork_editor.py').read_text(encoding='utf-8')
         ast.parse(source)
-        for phrase in ('Gtk.ToggleButton(label="Draw")',
+        for phrase in ('Adw.ViewSwitcher(stack=self.editor_pages)',
                        'self.canvas_view = AsciiCanvas(',
                        'buffer,',
-                       'self.editor_pages.add_named(scroller, "text")',
-                       'self.editor_pages.add_named(self.canvas_view, "canvas")',
+                       'self.editor_pages.add_titled(scroller, "text", "Text")',
+                       'self.editor_pages.add_titled(self.canvas_view, "canvas", "Canvas")',
                        'buf.begin_user_action()', 'buf.end_user_action()',
-                       'self.draw_mode.set_active(False)',
-                       'self.canvas_controls.set_visible(False)',
+                       'self.editor_pages.set_visible_child_name("text")',
+                       'self.canvas_controls.set_visible(drawing)',
                        'self.canvas_erase.get_active'):
             self.assertIn(phrase, source)
         method = next(n for n in ast.parse(source).body if isinstance(n, ast.ClassDef) and n.name == 'ArtworkEditor'

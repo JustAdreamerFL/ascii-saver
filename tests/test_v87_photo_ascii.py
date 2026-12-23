@@ -145,7 +145,7 @@ class PhotoUIContracts(unittest.TestCase):
         view = (SRC / 'photo_ascii_view.py').read_text()
         for name, source in (('artwork_editor.py', editor), ('photo_ascii_view.py', view)):
             ast.parse(source, filename=name)
-        self.assertIn('photo.connect("clicked", self._open_photo)', editor)
+        self.assertIn('("photo-to-ascii", self._open_photo)', editor)
         self.assertIn('self._confirm_photo_replace(template, window)', editor)
         self.assertIn('def _photo_closed', editor)
         self.assertIn('self._photo_window.close()', editor)

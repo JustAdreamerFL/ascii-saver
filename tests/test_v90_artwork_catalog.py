@@ -129,7 +129,7 @@ class CatalogUIContracts(unittest.TestCase):
         chooser = (SRC / 'artwork_templates_view.py').read_text()
         for source in (editor, gallery, chooser):
             ast.parse(source)
-        for text in ('library = Gtk.Button(label="My Artwork")',
+        for text in ('menu.append("My Artwork", "win.my-artwork")',
                      'self._open_library', 'ArtworkLibraryWindow(self, self.config_dir)'):
             self.assertIn(text, editor)
         for text in ('Gtk.SearchEntry(', 'self.kind = Gtk.DropDown',
