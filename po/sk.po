@@ -1,1694 +1,2573 @@
+#: src/preferences_pages.py:46 src/preferences_pages.py:48
+#: src/preferences_pages.py:49 src/preferences_pages.py:51
 msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver\n"
-"Language: sk\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 17:49+0100\n"
+"PO-Revision-Date: 2026-12-23 15:00+0100\n"
 "Last-Translator: Slavo <slavouli@gmail.com>\n"
 "Language-Team: Slovak\n"
-"PO-Revision-Date: 2026-12-23 15:00+0100\n"
+"Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
 
-msgid "ASCII Saver"
-msgstr "ASCII Saver"
-
-msgid "ASCII Saver · Preview"
-msgstr "ASCII Saver · Ukážka"
-
-msgid "ASCII Saver terminal screensaver for GNOME and KDE Plasma"
-msgstr "Terminálový šetrič obrazovky ASCII Saver pre GNOME a KDE Plasma"
-
-msgid "open one decorated preview window"
-msgstr "otvorí jedno zdobené okno ukážky"
-
-msgid "exit after one animation"
-msgstr "skončí po jednej animácii"
-
+#: src/app_menu.py:20 src/app_menu.py:36
 msgid "Preferences"
 msgstr "Nastavenia"
 
+#: src/app_menu.py:21 src/app_menu.py:37 src/app_menu.py:134
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové skratky"
 
+#: src/app_menu.py:22 src/app_menu.py:38 src/app_menu.py:146
 msgid "Help"
 msgstr "Pomocník"
 
+#: src/app_menu.py:23 src/app_menu.py:49
 msgid "Main Menu"
 msgstr "Hlavná ponuka"
 
+#: src/app_menu.py:24
 msgid "Close Window"
 msgstr "Zavrieť okno"
 
+#: src/app_menu.py:25 src/app_menu.py:42
 msgid "Quit"
 msgstr "Ukončiť"
 
+#: src/app_menu.py:32 src/app_menu.py:156 src/diagnostics_view.py:19
 msgid "System Information & Diagnostics"
 msgstr "Systémové informácie a diagnostika"
 
+#: src/app_menu.py:39
 msgid "About ASCII Saver"
 msgstr "O aplikácii ASCII Saver"
 
+#: src/app_menu.py:104
 msgid "Terminal-effect screensaver for GNOME and KDE Plasma."
 msgstr "Terminálový šetrič obrazovky pre GNOME a KDE Plasma."
 
+#: src/app_menu.py:106
 msgid "Development build from a source installation."
 msgstr "Vývojová zostava z inštalácie zo zdrojov."
 
+#: src/app_menu.py:128 src/app_menu.py:135
 msgid "General"
 msgstr "Všeobecné"
 
+#: src/app_menu.py:148
 msgid "Getting started"
 msgstr "Začíname"
 
+#: src/app_menu.py:149
 msgid "Start Now"
 msgstr "Spustiť teraz"
 
-msgid "Launches the fullscreen screensaver. Move the mouse or press a key to dismiss it."
-msgstr "Spustí šetrič obrazovky na celú obrazovku. Pohybom myši alebo stlačením klávesy ho ukončíte."
+#: src/app_menu.py:149
+msgid ""
+"Launches the fullscreen screensaver. Move the mouse or press a key to "
+"dismiss it."
+msgstr ""
+"Spustí šetrič obrazovky na celú obrazovku. Pohybom myši alebo stlačením "
+"klávesy ho ukončíte."
 
+#: src/app_menu.py:150 src/artwork_library_view.py:112
+#: src/artwork_online_view.py:114 src/artwork_templates_view.py:89
 msgid "Preview"
 msgstr "Ukážka"
 
-msgid "Opens a persistent, resizable window that plays the full effect sequence."
-msgstr "Otvorí pretrvávajúce okno s meniteľnou veľkosťou, ktoré prehráva celú sekvenciu efektov."
+#: src/app_menu.py:150
+msgid ""
+"Opens a persistent, resizable window that plays the full effect sequence."
+msgstr ""
+"Otvorí pretrvávajúce okno s meniteľnou veľkosťou, ktoré prehráva celú "
+"sekvenciu efektov."
 
+#: src/app_menu.py:151 src/preferences_shell.py:16
 msgid "Home"
 msgstr "Domov"
 
-msgid "Shows renderer and idle-watcher status, with activation, appearance, display and animation settings in the same window."
-msgstr "Zobrazuje stav vykresľovača a sledovača nečinnosti, v tom istom okne sú aj nastavenia aktivácie, vzhľadu, displejov a animácií."
+#: src/app_menu.py:151
+msgid ""
+"Shows renderer and idle-watcher status, with activation, appearance, display "
+"and animation settings in the same window."
+msgstr ""
+"Zobrazuje stav vykresľovača a sledovača nečinnosti, v tom istom okne sú aj "
+"nastavenia aktivácie, vzhľadu, displejov a animácií."
 
+#: src/app_menu.py:153
 msgid "Explore"
 msgstr "Preskúmajte"
 
+#: src/app_menu.py:154 src/preferences_gallery_view.py:266
+#: src/preferences_shell.py:21
 msgid "Effect Library"
 msgstr "Knižnica efektov"
 
-msgid "A page of this window: browse all effects, enable or disable them, and preview an individual effect."
-msgstr "Stránka tohto okna: prehliadajte všetky efekty, zapínajte a vypínajte ich a ukážte si jednotlivý efekt."
+#: src/app_menu.py:154
+msgid ""
+"A page of this window: browse all effects, enable or disable them, and "
+"preview an individual effect."
+msgstr ""
+"Stránka tohto okna: prehliadajte všetky efekty, zapínajte a vypínajte ich a "
+"ukážte si jednotlivý efekt."
 
+#: src/app_menu.py:155 src/preferences_pages.py:201 src/preferences_shell.py:22
 msgid "Playlist Editor"
 msgstr "Editor playlistov"
 
+#: src/app_menu.py:155
 msgid "A page of this window: choose which effects run and in what order."
-msgstr "Stránka tohto okna: vyberte, ktoré efekty sa prehrávajú a v akom poradí."
+msgstr ""
+"Stránka tohto okna: vyberte, ktoré efekty sa prehrávajú a v akom poradí."
 
-msgid "Compare installed and running components, and run read-only installation checks."
-msgstr "Porovná nainštalované a bežiace komponenty a spustí inštalačné kontroly len na čítanie."
+#: src/app_menu.py:156
+msgid ""
+"Compare installed and running components, and run read-only installation "
+"checks."
+msgstr ""
+"Porovná nainštalované a bežiace komponenty a spustí inštalačné kontroly len "
+"na čítanie."
 
+#: src/app.py:111
+msgid "ASCII Saver"
+msgstr "ASCII Saver"
+
+#: src/app.py:133 src/app.py:161
+msgid "ASCII Saver · Preview"
+msgstr "ASCII Saver · Ukážka"
+
+#: src/app.py:1116
+msgid "ASCII Saver terminal screensaver for GNOME and KDE Plasma"
+msgstr "Terminálový šetrič obrazovky ASCII Saver pre GNOME a KDE Plasma"
+
+#: src/app.py:1118
+msgid "open one decorated preview window"
+msgstr "otvorí jedno zdobené okno ukážky"
+
+#: src/app.py:1119
+msgid "exit after one animation"
+msgstr "skončí po jednej animácii"
+
+#: src/artwork_canvas.py:27
 msgid "Artwork is too large for the mouse canvas; use Text mode."
 msgstr "Grafika je príliš veľká pre kreslenie myšou, použite režim Text."
 
-msgid "Draw mode needs single-column glyphs; use Text mode for tabs, combining marks or wide glyphs."
-msgstr "Kreslenie potrebuje znaky široké jeden stĺpec, pre tabulátory, kombinované znaky alebo široké glyfy použite režim Text."
+#: src/artwork_canvas.py:37
+msgid ""
+"Draw mode needs single-column glyphs; use Text mode for tabs, combining "
+"marks or wide glyphs."
+msgstr ""
+"Kreslenie potrebuje znaky široké jeden stĺpec, pre tabulátory, kombinované "
+"znaky alebo široké glyfy použite režim Text."
 
+#: src/artwork_canvas.py:41
 msgid "Artwork exceeds the 200-column / 100-row mouse canvas limit."
 msgstr "Grafika presahuje limit kreslenia myšou 200 stĺpcov / 100 riadkov."
 
+#: src/artwork_canvas.py:52
 msgid "Work area must be 48–200 columns by 18–100 rows."
 msgstr "Pracovná plocha musí mať 48-200 stĺpcov a 18-100 riadkov."
 
+#: src/artwork_canvas.py:67
 msgid "Stroke coordinate outside supported limits."
 msgstr "Súradnica ťahu je mimo podporovaných limitov."
 
+#: src/artwork_canvas.py:100
 msgid "Invalid canvas coordinate."
 msgstr "Neplatná súradnica plátna."
 
+#: src/artwork_canvas.py:103
 msgid "Stroke outside the canvas."
 msgstr "Ťah mimo plátna."
 
+#: src/artwork_canvas.py:117
 msgid "Resulting artwork exceeds the canvas safety limit."
 msgstr "Výsledná grafika presahuje bezpečnostný limit plátna."
 
+#: src/artwork_canvas.py:134 src/artwork_canvas.py:152
 msgid "Character-cell dimensions must be positive."
 msgstr "Rozmery znakovej bunky musia byť kladné."
 
+#: src/artwork_canvas.py:150
 msgid "Invalid scroll position."
 msgstr "Neplatná pozícia posunu."
 
+#: src/artwork_canvas.py:168
 msgid "Unsupported drawing direction."
 msgstr "Nepodporovaný smer kreslenia."
 
+#: src/artwork_canvas.py:173
 msgid "Invalid drawing cursor."
 msgstr "Neplatný kurzor kreslenia."
 
+#: src/artwork_canvas.py:186 src/artwork_canvas.py:188
 msgid "Invalid viewport dimensions."
 msgstr "Neplatné rozmery zobrazovanej oblasti."
 
+#: src/artwork_canvas.py:206
 msgid "Invalid scroll viewport."
 msgstr "Neplatná oblasť posunu."
 
-msgid "Drag with the mouse, or use arrow keys to move, Space to paint and Delete to erase. Switch to Text for typing."
-msgstr "Kreslite ťahaním myši, alebo sa pohybujte šípkami, medzerník kreslí a Delete maže. Pre písanie prepnite na Text."
+#: src/artwork_canvas_view.py:55
+msgid ""
+"Drag with the mouse, or use arrow keys to move, Space to paint and Delete to "
+"erase. Switch to Text for typing."
+msgstr ""
+"Kreslite ťahaním myši, alebo sa pohybujte šípkami, medzerník kreslí a Delete "
+"maže. Pre písanie prepnite na Text."
 
+#: src/artwork_canvas_view.py:105
 msgid "Unsupported canvas zoom level."
 msgstr "Nepodporovaná úroveň priblíženia plátna."
 
+#: src/artwork_catalog.py:70
 msgid "Not a managed artwork."
 msgstr "Nie je spravovaná grafika."
 
+#: src/artwork_catalog.py:74
 msgid "Not a regular managed artwork."
 msgstr "Nie je bežná spravovaná grafika."
 
+#: src/artwork_catalog.py:80
 msgid "Expected up to 12 tags."
 msgstr "Očakáva sa najviac 12 štítkov."
 
+#: src/artwork_catalog.py:85
 msgid "Tags must be text."
 msgstr "Štítky musia byť text."
 
+#: src/artwork_catalog.py:89
 msgid "Each tag must be 1–24 characters without commas or controls."
 msgstr "Každý štítok musí mať 1-24 znakov bez čiarok a riadiacich znakov."
 
+#: src/artwork_catalog.py:92
 msgid "Duplicate tag."
 msgstr "Duplicitný štítok."
 
+#: src/artwork_catalog.py:114
 msgid "Expected artwork metadata."
 msgstr "Očakávajú sa metadáta grafiky."
 
+#: src/artwork_catalog.py:120
 msgid "Source URL must be a normal HTTPS link."
 msgstr "Zdrojový odkaz musí byť bežný odkaz HTTPS."
 
+#: src/artwork_catalog.py:134 src/artwork_catalog.py:166
+#: src/artwork_catalog.py:181
 msgid "Artwork metadata cannot be a symlink."
 msgstr "Metadáta grafiky nemôžu byť symbolický odkaz."
 
+#: src/artwork_catalog.py:138
 msgid "Artwork metadata is invalid or oversized."
 msgstr "Metadáta grafiky sú neplatné alebo príliš veľké."
 
+#: src/artwork_catalog.py:142
 msgid "Corrupt artwork metadata."
 msgstr "Poškodené metadáta grafiky."
 
+#: src/artwork_catalog.py:144
 msgid "Unsupported artwork metadata."
 msgstr "Nepodporované metadáta grafiky."
 
+#: src/artwork_catalog.py:147 src/artwork_catalog.py:151
 msgid "Invalid artwork tags."
 msgstr "Neplatné štítky grafiky."
 
+#: src/artwork_catalog.py:154
 msgid "Unsupported artwork metadata version."
 msgstr "Nepodporovaná verzia metadát grafiky."
 
+#: src/artwork_catalog.py:172
 msgid "Artwork metadata is too large."
 msgstr "Metadáta grafiky sú príliš veľké."
 
+#: src/artwork_catalog.py:233
 msgid "Oversized artwork"
 msgstr "Príliš veľká grafika"
 
+#: src/artwork_editor_io.py:35
+msgid "Artwork saved. Later unsaved edits discarded."
+msgstr "Grafika uložená. Neskoršie neuložené úpravy zahodené."
+
+#: src/artwork_editor_io.py:36 src/artwork_editor.py:625
+msgid "Artwork saved."
+msgstr "Grafika uložená."
+
+#: src/artwork_editor_io.py:38
+msgid "Unsaved artwork edits discarded."
+msgstr "Neuložené úpravy grafiky zahodené."
+
+#: src/artwork_editor_io.py:39
+msgid "Artwork editor closed without changes."
+msgstr "Editor grafiky zavretý bez zmien."
+
+#: src/artwork_editor.py:59
 msgid "Close"
 msgstr "Zavrieť"
 
+#: src/artwork_editor.py:62
 msgid "Explore Styles"
 msgstr "Preskúmať štýly"
 
+#: src/artwork_editor.py:63
 msgid "Start from an editable, original ASCII template"
 msgstr "Začnite upraviteľnou pôvodnou ASCII šablónou"
 
-msgid "Retouch"
-msgstr "Retuš"
-
-msgid "Paint or erase a character, mirror selected art and undo edits"
-msgstr "Kreslite alebo mažte znak, zrkadlite vybranú grafiku a vracajte úpravy"
-
+#: src/artwork_editor.py:66 src/photo_ascii_view.py:27
 msgid "Photo to ASCII"
 msgstr "Fotografia na ASCII"
 
+#: src/artwork_editor.py:67
 msgid "Convert an image and compare it with editable ASCII art"
 msgstr "Preveďte obrázok a porovnajte ho s upraviteľnou ASCII grafikou"
 
+#: src/artwork_editor.py:72
 msgid "Reopen Photo"
 msgstr "Znovu otvoriť fotografiu"
 
-msgid "Reopen the original image and conversion settings. Export a new variant without overwriting the current art."
-msgstr "Znovu otvorí pôvodný obrázok a nastavenia prevodu. Vyexportuje nový variant bez prepísania aktuálnej grafiky."
+#: src/artwork_editor.py:73
+msgid ""
+"Reopen the original image and conversion settings. Export a new variant "
+"without overwriting the current art."
+msgstr ""
+"Znovu otvorí pôvodný obrázok a nastavenia prevodu. Vyexportuje nový variant "
+"bez prepísania aktuálnej grafiky."
 
+#: src/artwork_editor.py:76 src/playlist_editor.py:230
+#: src/preferences_gallery_view.py:246 src/preferences_shell.py:69
 msgid "Save"
 msgstr "Uložiť"
 
+#: src/artwork_editor.py:81 src/artwork_library_view.py:25
+#: src/preferences_controls.py:142
 msgid "My Artwork"
 msgstr "Moja grafika"
 
+#: src/artwork_editor.py:82
 msgid "Browse and edit your saved ASCII artworks"
 msgstr "Prehliadajte a upravujte uloženú ASCII grafiku"
 
+#: src/artwork_editor.py:95
+msgid "Retouch"
+msgstr "Retuš"
+
+#: src/artwork_editor.py:96
+msgid "Paint or erase a character, mirror selected art and undo edits"
+msgstr "Kreslite alebo mažte znak, zrkadlite vybranú grafiku a vracajte úpravy"
+
+#: src/artwork_editor.py:99
 msgid "Draw"
 msgstr "Kresliť"
 
+#: src/artwork_editor.py:100
 msgid "Draw directly with mouse drag; deactivate for text editing"
 msgstr "Kreslite priamo ťahaním myši, pre úpravu textu vypnite"
 
+#: src/artwork_editor.py:102
 msgid "Text"
 msgstr "Text"
 
+#: src/artwork_editor.py:126
 msgid "Brush"
 msgstr "Štetec"
 
+#: src/artwork_editor.py:128
 msgid "One printable ASCII character for mouse drawing"
 msgstr "Jeden tlačiteľný ASCII znak pre kreslenie myšou"
 
+#: src/artwork_editor.py:131 src/artwork_editor.py:370
 msgid "Erase"
 msgstr "Mazanie"
 
+#: src/artwork_editor.py:132
 msgid "Replace painted characters with spaces while dragging"
 msgstr "Pri ťahaní nahrádza nakreslené znaky medzerami"
 
+#: src/artwork_editor.py:135
 msgid "Zoom"
 msgstr "Priblíženie"
 
+#: src/artwork_editor.py:140
 msgid "Magnify the character cells without changing the artwork"
 msgstr "Zväčší znakové bunky bez zmeny grafiky"
 
+#: src/artwork_editor.py:144
 msgid "Grid"
 msgstr "Mriežka"
 
+#: src/artwork_editor.py:146
 msgid "Show or hide the character-cell guide; never affects exported text"
-msgstr "Zobrazí alebo skryje vodiace čiary buniek, exportovaný text nikdy nemení"
+msgstr ""
+"Zobrazí alebo skryje vodiace čiary buniek, exportovaný text nikdy nemení"
 
+#: src/artwork_editor.py:151
 msgid "Work area"
 msgstr "Pracovná plocha"
 
-msgid "Expand the drawing grid without inserting spaces or resizing existing artwork"
-msgstr "Rozšíri kresliacu mriežku bez vkladania medzier a bez zmeny existujúcej grafiky"
+#: src/artwork_editor.py:153
+msgid ""
+"Expand the drawing grid without inserting spaces or resizing existing artwork"
+msgstr ""
+"Rozšíri kresliacu mriežku bez vkladania medzier a bez zmeny existujúcej "
+"grafiky"
 
+#: src/artwork_editor.py:158
 msgid "Drawing work area"
 msgstr "Kresliaca pracovná plocha"
 
+#: src/artwork_editor.py:160
 msgid "Unpainted cells are not saved. Existing art is never cropped."
-msgstr "Nenakreslené bunky sa neukladajú. Existujúca grafika sa nikdy neorezáva."
+msgstr ""
+"Nenakreslené bunky sa neukladajú. Existujúca grafika sa nikdy neorezáva."
 
+#: src/artwork_editor.py:163
 msgid "Columns"
 msgstr "Stĺpce"
 
+#: src/artwork_editor.py:167
 msgid "Rows"
 msgstr "Riadky"
 
+#: src/artwork_editor.py:173
 msgid "Apply size"
 msgstr "Použiť veľkosť"
 
+#: src/artwork_editor.py:177
 msgid "Fit to artwork"
 msgstr "Prispôsobiť grafike"
 
-msgid "Arrows move; Space paints; Delete erases. Drag or scroll with the mouse."
-msgstr "Šípky pohybujú, medzerník kreslí, Delete maže. Myšou ťahajte alebo skrolujte."
+#: src/artwork_editor.py:186 src/artwork_editor.py:239
+msgid ""
+"Arrows move; Space paints; Delete erases. Drag or scroll with the mouse."
+msgstr ""
+"Šípky pohybujú, medzerník kreslí, Delete maže. Myšou ťahajte alebo skrolujte."
 
+#: src/artwork_editor.py:245
+#, python-brace-format
+msgid "Cell {column}, {row} · {help}"
+msgstr "Bunka {column}, {row} · {help}"
+
+#: src/artwork_editor.py:351
 msgid "Retouch artwork"
 msgstr "Retuš grafiky"
 
-msgid "Place the caret on a character, then Paint or Erase. Select some ASCII lines to mirror or flip them."
-msgstr "Umiestnite kurzor na znak a potom kreslite alebo mažte. Označte ASCII riadky na zrkadlenie alebo prevrátenie."
+#: src/artwork_editor.py:355
+msgid ""
+"Place the caret on a character, then Paint or Erase. Select some ASCII lines "
+"to mirror or flip them."
+msgstr ""
+"Umiestnite kurzor na znak a potom kreslite alebo mažte. Označte ASCII riadky "
+"na zrkadlenie alebo prevrátenie."
 
+#: src/artwork_editor.py:362
 msgid "Ink"
 msgstr "Farba"
 
+#: src/artwork_editor.py:364
 msgid "One printable ASCII character"
 msgstr "Jeden tlačiteľný ASCII znak"
 
+#: src/artwork_editor.py:366
 msgid "Paint at Caret"
 msgstr "Kresliť na kurzore"
 
+#: src/artwork_editor.py:383
+#, python-brace-format
+msgid "Use {glyph} as ink"
+msgstr "Použiť {glyph} ako farbu"
+
+#: src/artwork_editor.py:389
 msgid "Mirror Selection"
 msgstr "Zrkadliť výber"
 
+#: src/artwork_editor.py:390
 msgid "Reverse selected lines, including slash and bracket direction"
 msgstr "Obráti vybrané riadky vrátane smeru lomítok a zátvoriek"
 
+#: src/artwork_editor.py:393
 msgid "Flip Selection"
 msgstr "Prevrátiť výber"
 
+#: src/artwork_editor.py:394
 msgid "Reverse the order of selected lines"
 msgstr "Obráti poradie vybraných riadkov"
 
+#: src/artwork_editor.py:400
 msgid "Undo"
 msgstr "Späť"
 
+#: src/artwork_editor.py:402
 msgid "Redo"
 msgstr "Znovu"
 
-msgid "Choose a regular .txt artwork file."
-msgstr "Vyberte bežný textový súbor grafiky .txt."
-
-msgid "Artwork is too large (maximum 2 MB)."
-msgstr "Grafika je príliš veľká (maximum 2 MB)."
-
-msgid "Artwork must contain nonempty text without NUL."
-msgstr "Grafika musí obsahovať neprázdny text bez NUL."
-
-msgid "Artwork directory must be inside the configuration folder."
-msgstr "Priečinok grafiky musí byť vnútri konfiguračného priečinka."
-
-msgid "Too many artworks with the same name."
-msgstr "Príliš veľa grafiky s rovnakým názvom."
-
-msgid "From Template"
-msgstr "Zo šablóny"
-
-msgid "Save an original creative template as your own new artwork"
-msgstr "Uložte pôvodnú kreatívnu šablónu ako vlastnú novú grafiku"
-
-msgid "Refresh"
-msgstr "Obnoviť"
-
-msgid "Rescan your locally saved artwork files"
-msgstr "Znovu prehľadá lokálne uložené súbory grafiky"
-
-msgid "Browse Online"
-msgstr "Prehliadať online"
-
-msgid "Explore the community ascii-bin collection; imports are optional"
-msgstr "Preskúmajte komunitnú zbierku ascii-bin, import je len na vás"
-
-msgid "Open Artwork"
-msgstr "Otvoriť grafiku"
-
-msgid "Details"
-msgstr "Podrobnosti"
-
-msgid "Search names, tags, authors and descriptions"
-msgstr "Hľadajte v názvoch, štítkoch, autoroch a popisoch"
-
-msgid "All artwork"
-msgstr "Všetka grafika"
-
-msgid "Recently used"
-msgstr "Nedávno použité"
-
-msgid "All sources"
-msgstr "Všetky zdroje"
-
-msgid "Text artwork"
-msgstr "Textová grafika"
-
-msgid "Photo project"
-msgstr "Projekt fotografie"
-
-msgid "Filter by source type"
-msgstr "Filtrovať podľa typu zdroja"
-
-msgid "All shapes"
-msgstr "Všetky tvary"
-
-msgid "Landscape"
-msgstr "Na šírku"
-
-msgid "Square"
-msgstr "Štvorec"
-
-msgid "Portrait"
-msgstr "Na výšku"
-
-msgid "Filter by character-cell proportions"
-msgstr "Filtrovať podľa pomeru znakových buniek"
-
-msgid "Clear Filters"
-msgstr "Vyčistiť filtre"
-
-msgid "Show every saved artwork"
-msgstr "Zobraziť všetku uloženú grafiku"
-
-msgid "Choose an artwork to see its preview."
-msgstr "Vyberte grafiku na zobrazenie ukážky."
-
-msgid "Artwork Details"
-msgstr "Podrobnosti grafiky"
-
-msgid "Cancel"
-msgstr "Zrušiť"
-
-msgid "Save Details"
-msgstr "Uložiť podrobnosti"
-
-msgid "Save a Copy"
-msgstr "Uložiť kópiu"
-
-msgid "Online collection is invalid or too large."
-msgstr "Online zbierka je neplatná alebo príliš veľká."
-
-msgid "Online collection is not UTF-8 text."
-msgstr "Online zbierka nie je text UTF-8."
-
-msgid "Online collection does not use the expected format."
-msgstr "Online zbierka nemá očakávaný formát."
-
-msgid "Online collection contains no usable ASCII artwork."
-msgstr "Online zbierka neobsahuje použiteľnú ASCII grafiku."
-
-msgid "Online provider redirected to an unexpected address."
-msgstr "Online poskytovateľ presmeroval na neočakávanú adresu."
-
-msgid "Online collection exceeded the safe download size."
-msgstr "Online zbierka presiahla bezpečnú veľkosť stiahnutia."
-
-msgid "Online cache cannot be a symlink."
-msgstr "Online vyrovnávacia pamäť nemôže byť symbolický odkaz."
-
-msgid "No safe cached online collection is available."
-msgstr "Nie je dostupná bezpečná uložená online zbierka."
-
-msgid "Unsupported remote artwork provider."
-msgstr "Nepodporovaný vzdialený poskytovateľ grafiky."
-
-msgid "Remote artwork exceeds safe size limits."
-msgstr "Vzdialená grafika presahuje bezpečné veľkostné limity."
-
-msgid "Unknown artwork sorting mode."
-msgstr "Neznámy spôsob triedenia grafiky."
-
-msgid "Explore Online Artwork"
-msgstr "Preskúmať online grafiku"
-
-msgid "Refresh Online"
-msgstr "Obnoviť online"
-
-msgid "Open ascii-bin on GitHub to read its terms and provenance notice"
-msgstr "Otvorí ascii-bin na GitHube s podmienkami a upozornením o pôvode"
-
-msgid "Import a Copy"
-msgstr "Importovať kópiu"
-
-msgid "Community collection: CC0 is claimed, but rights to individual artworks are not verified. Review the source before reusing or publishing."
-msgstr "Komunitná zbierka: uvádza sa CC0, ale práva na jednotlivé diela nie sú overené. Pred opätovným použitím alebo zverejnením si skontrolujte zdroj."
-
-msgid "Search descriptions and tags"
-msgstr "Hľadať v popisoch a štítkoch"
-
-msgid "All"
-msgstr "Všetko"
-
-msgid "Filter by online artwork tag"
-msgstr "Filtrovať podľa štítka online grafiky"
-
-msgid "Reorder artworks without changing or downloading them"
-msgstr "Zmeňte poradie grafiky bez zmeny alebo sťahovania"
-
-msgid "Surprise Me"
-msgstr "Prekvap ma"
-
-msgid "Discover a different random order of matching artworks"
-msgstr "Objavte iné náhodné poradie vyhovujúcej grafiky"
-
-msgid "Online artwork has not been loaded."
-msgstr "Online grafika ešte nie je načítaná."
-
-msgid "Show More Artwork"
-msgstr "Zobraziť viac grafiky"
-
-msgid "Loading from ascii-bin…"
-msgstr "Načítava sa z ascii-bin…"
-
-msgid "Choose an artwork to preview its content and source."
-msgstr "Vyberte grafiku na ukážku obsahu a zdroja."
-
-msgid "Choose one printable ASCII character (space through ~)."
-msgstr "Vyberte jeden tlačiteľný ASCII znak (od medzery po ~)."
-
-msgid "Caret is outside the artwork."
-msgstr "Kurzor je mimo grafiky."
-
-msgid "Invalid text selection."
-msgstr "Neplatný výber textu."
-
-msgid "Selection is too large to retouch at once."
-msgstr "Výber je príliš veľký na retuš naraz."
-
-msgid "Select ordinary text lines only."
-msgstr "Označte len bežné textové riadky."
-
-msgid "Selection is too large to paint."
-msgstr "Výber je príliš veľký na kreslenie."
-
-msgid "Explore ASCII styles"
-msgstr "Preskúmajte ASCII štýly"
-
-msgid "Choose a creative direction, then make it yours in the editor."
-msgstr "Vyberte si kreatívny smer a v editore si ho prispôsobte."
-
-msgid "Styles"
-msgstr "Štýly"
-
-msgid "Search styles"
-msgstr "Hľadať štýly"
-
-msgid "No matching styles. Try another search."
-msgstr "Žiadne zodpovedajúce štýly. Skúste iné hľadanie."
-
-msgid "Unknown energy pattern"
-msgstr "Neznámy vzor energie"
-
-msgid "Unknown duration preference"
-msgstr "Neznáma preferencia trvania"
-
-msgid "Number of effects per stage must be 1–20"
-msgstr "Počet efektov v etape musí byť 1-20"
-
-msgid "unexpected dashboard playback action"
-msgstr "neočakávaná akcia prehrávania na paneli"
-
-msgid "Clear"
-msgstr "Vymazať"
-
-msgid "Copy results"
-msgstr "Kopírovať výsledky"
-
-msgid "Run checks"
-msgstr "Spustiť kontroly"
-
-msgid "Refresh component status"
-msgstr "Obnoviť stav komponentov"
-
-msgid "Installed components"
-msgstr "Nainštalované komponenty"
-
-msgid "Versions and whether the running watcher matches the installed build."
-msgstr "Verzie a či bežiaci sledovač nečinnosti zodpovedá nainštalovanej zostave."
-
-msgid "Environment"
-msgstr "Prostredie"
-
-msgid "No diagnostic results. Run checks to inspect this installation."
-msgstr "Žiadne výsledky diagnostiky. Spustite kontroly na preskúmanie inštalácie."
-
-msgid "Running installation checks…"
-msgstr "Prebiehajú inštalačné kontroly…"
-
-msgid "Diagnostics could not complete."
-msgstr "Diagnostiku sa nepodarilo dokončiť."
-
-msgid "Installation checks"
-msgstr "Inštalačné kontroly"
-
-msgid "Read-only checks; no settings are changed."
-msgstr "Kontroly len na čítanie, žiadne nastavenia sa nemenia."
-
-msgid "Resolve installation conflict"
-msgstr "Vyriešiť konflikt inštalácií"
-
-msgid "Another ASCII Saver installation shares this user's idle-watcher lock. Stop it and make this build authoritative."
-msgstr "Iná inštalácia ASCII Saver zdieľa zámok sledovača nečinnosti tohto používateľa. Zastavte ju a nastavte túto zostavu ako hlavnú."
-
-msgid "Conflicting idle watcher"
-msgstr "Konfliktný sledovač nečinnosti"
-
-msgid "Resolve"
-msgstr "Vyriešiť"
-
-msgid "Resolving installation conflict…"
-msgstr "Rieši sa konflikt inštalácií…"
-
-msgid "snapshot lengths differ"
-msgstr "dĺžky snímok stavu sa líšia"
-
-msgid "snapshot field index out of bounds"
-msgstr "index poľa snímky stavu je mimo rozsahu"
-
-msgid "unknown filter"
-msgstr "neznámy filter"
-
-msgid "ASCII Saver · Effect preview"
-msgstr "ASCII Saver · Ukážka efektu"
-
-msgid "Effect preview"
-msgstr "Ukážka efektu"
-
-msgid "Replay"
-msgstr "Prehrať znova"
-
-msgid "Run the same effect again"
-msgstr "Spustí ten istý efekt znova"
-
-msgid "No enabled effects"
-msgstr "Žiadne zapnuté efekty"
-
-msgid "All effects are excluded; enable at least one animation"
-msgstr "Všetky efekty sú vylúčené, zapnite aspoň jednu animáciu"
-
-msgid "unknown backup format"
-msgstr "neznámy formát zálohy"
-
-msgid "invalid changes"
-msgstr "neplatné zmeny"
-
-msgid "System language"
-msgstr "Jazyk systému"
-
-msgid "English"
-msgstr "English"
-
-msgid "Slovenčina"
-msgstr "Slovenčina"
-
-msgid "Screensaver status"
-msgstr "Stav šetriča obrazovky"
-
-msgid "Renderer"
-msgstr "Vykresľovač"
-
-msgid "The currently running full-screen animation or preview"
-msgstr "Práve bežiaca celoobrazovková animácia alebo ukážka"
-
-msgid "Idle watcher"
-msgstr "Sledovač nečinnosti"
-
-msgid "Automatic activation service"
-msgstr "Služba automatickej aktivácie"
-
-msgid "Automatic activation"
-msgstr "Automatická aktivácia"
-
-msgid "Configure"
-msgstr "Nastaviť"
-
-msgid "Starts on idle when enabled; independent of the manual controls below"
-msgstr "Pri nečinnosti sa spustí, ak je zapnutá, nezávisle od ručných ovládačov nižšie"
-
-msgid "Playback"
-msgstr "Prehrávanie"
-
-msgid "Manual controls; automatic activation is configured in Playback."
-msgstr "Ručné ovládače, automatická aktivácia sa nastavuje v Prehrávaní."
-
-msgid "Unknown duration category"
-msgstr "Neznáma kategória trvania"
-
-msgid "Effects per stage must be 1–20"
-msgstr "Efekty v etape musia byť 1-20"
-
-msgid "Select Short, Medium, or Long to use measured duration grouping"
-msgstr "Vyberte Krátke, Stredné alebo Dlhé na zoskupenie podľa nameraného trvania"
-
-msgid "Not enough measurements yet. Run at least three successful cycles of several effects."
-msgstr "Zatiaľ málo meraní. Spustite aspoň tri úspešné cykly niekoľkých efektov."
-
-msgid "Measured effect durations"
-msgstr "Namerané trvania efektov"
-
-msgid "No measurements yet"
-msgstr "Zatiaľ žiadne merania"
-
-msgid "Complete an animation to record its duration for each display."
-msgstr "Dokončite animáciu, aby sa zaznamenalo jej trvanie pre každý displej."
-
-msgid "Display"
-msgstr "Displej"
-
-msgid "A palette must contain 1–8 six-digit RGB colors."
-msgstr "Paleta musí obsahovať 1-8 šesťciferných RGB farieb."
-
-msgid "A palette can contain at most 8 colors."
-msgstr "Paleta môže obsahovať najviac 8 farieb."
-
-msgid "A palette must contain at least one color."
-msgstr "Paleta musí obsahovať aspoň jednu farbu."
-
-msgid "seconds must be positive"
-msgstr "sekundy musia byť kladné"
-
-msgid "Screensaver Performance (last 5 minutes)"
-msgstr "Výkon šetriča obrazovky (posledných 5 minút)"
-
-msgid "all"
-msgstr "všetko"
-
-msgid "Resource usage over time"
-msgstr "Využitie zdrojov v čase"
-
-msgid "Rolling five-minute window. Each metric has its own labeled vertical scale."
-msgstr "Posuvné okno piatich minút. Každá metrika má vlastnú označenú zvislú stupnicu."
-
-msgid "CPU: 100% equals one fully busy logical core. RAM: process RSS, not a de-duplicated total. GPU: DRM process-engine busy time (may exceed 100% across engines), not whole-GPU utilization. FPS: ttfx output, not frames presented by the compositor."
-msgstr "CPU: 100 % je jedno plne vyťažené logické jadro. RAM: RSS procesu, nie celková hodnota bez duplicít. GPU: vyťaženie procesného jadra cez DRM (cez viac jadier môže presiahnuť 100 %), nie využitie celej GPU. FPS: výstup ttfx, nie snímky zobrazené kompozítorom."
-
-msgid "No samples yet. Start the screensaver to collect data."
-msgstr "Zatiaľ žiadne vzorky. Spustite šetrič obrazovky na zber údajov."
-
-msgid "Shared GTK/VTE process"
-msgstr "Zdieľaný proces GTK/VTE"
-
-msgid "Application rendering overhead is not attributable to any one display."
-msgstr "Réžia vykresľovania aplikácie sa nedá pripísať jednému displeju."
-
-msgid "GTK/VTE renderer"
-msgstr "Vykresľovač GTK/VTE"
-
-msgid "Per-effect ttfx child process samples (not shared GTK/VTE costs)."
-msgstr "Vzorky podriadených procesov ttfx pre jednotlivé efekty (nie zdieľané náklady GTK/VTE)."
-
-msgid "No performance samples yet"
-msgstr "Zatiaľ žiadne vzorky výkonu"
-
-msgid "Run the screensaver to collect CPU, memory and renderer FPS readings."
-msgstr "Spustite šetrič obrazovky na zber hodnôt CPU, pamäte a FPS vykresľovača."
-
-msgid "Custom ramp needs 2–63 different printable ASCII symbols, darkest first, without spaces. A lightest blank is added automatically."
-msgstr "Vlastná škála potrebuje 2-63 rôznych tlačiteľných ASCII symbolov, od najtmavšieho, bez medzier. Najsvetlejšia medzera sa pridá automaticky."
-
-msgid "ASCII size must be 16–120 columns and 8–60 rows."
-msgstr "Veľkosť ASCII musí byť 16-120 stĺpcov a 8-60 riadkov."
-
-msgid "Fit must be crop or fit."
-msgstr "Režim prispôsobenia musí byť crop alebo fit."
-
-msgid "Brightness or contrast is outside its supported range."
-msgstr "Jas alebo kontrast je mimo podporovaného rozsahu."
-
-msgid "Unknown character ramp."
-msgstr "Neznáma škála znakov."
-
-msgid "Invalid character aspect ratio."
-msgstr "Neplatný pomer strán znaku."
-
-msgid "Gamma must be between 0.5 and 2.5."
-msgstr "Gama musí byť medzi 0.5 a 2.5."
-
-msgid "Edge definition must be between 0 and 100."
-msgstr "Zvýraznenie hrán musí byť medzi 0 a 100."
-
-msgid "Blur must be between 0 and 100."
-msgstr "Rozmazanie musí byť medzi 0 a 100."
-
-msgid "Fine sharpening must be on or off."
-msgstr "Jemné doostrenie musí byť zapnuté alebo vypnuté."
-
-msgid "Dithering must be on or off."
-msgstr "Dithering musí byť zapnutý alebo vypnutý."
-
-msgid "Posterization must be off or 2–8 tones."
-msgstr "Posterizácia musí byť vypnutá alebo 2-8 tónov."
-
-msgid "Transparency background must be white, gray or black."
-msgstr "Pozadie priehľadnosti musí byť biele, sivé alebo čierne."
-
-msgid "Invalid image dimensions."
-msgstr "Neplatné rozmery obrázka."
-
-msgid "Only RGB and RGBA image data are supported."
-msgstr "Podporované sú len obrazové dáta RGB a RGBA."
-
-msgid "Invalid image rowstride."
-msgstr "Neplatný krok riadku obrázka."
-
-msgid "Incomplete image pixel buffer."
-msgstr "Neúplný buffer pixelov obrázka."
-
-msgid "Open Photo"
-msgstr "Otvoriť fotografiu"
-
-msgid "Use in Editor"
-msgstr "Použiť v editore"
-
-msgid "Replace the current editor buffer. Saving there will overwrite that existing artwork."
-msgstr "Nahradí aktuálny obsah editora. Uložením prepíšete existujúcu grafiku."
-
-msgid "Turn a photo into editable ASCII art. Adjust the essentials, then save a new artwork or continue in the editor."
-msgstr "Premeňte fotografiu na upraviteľnú ASCII grafiku. Upravte základné nastavenia a potom uložte novú grafiku alebo pokračujte v editore."
-
-msgid "Original photo"
-msgstr "Pôvodná fotografia"
-
-msgid "Choose a local image to start"
-msgstr "Začnite výberom lokálneho obrázka"
-
-msgid "Live ASCII preview"
-msgstr "Živá ASCII ukážka"
-
-msgid "Start with a creative look"
-msgstr "Začnite kreatívnym vzhľadom"
-
-msgid "Try a style, then make it your own. Applying a look changes the preview, never a saved artwork."
-msgstr "Vyskúšajte štýl a prispôsobte si ho. Použitie vzhľadu mení len ukážku, nikdy uloženú grafiku."
-
-msgid "Look"
-msgstr "Vzhľad"
-
-msgid "Try selected look"
-msgstr "Vyskúšať vybraný vzhľad"
-
-msgid "Apply its photo-to-ASCII settings. You can adjust everything afterward."
-msgstr "Použije jeho nastavenia prevodu fotografie na ASCII. Potom môžete všetko upraviť."
-
-msgid "Apply Look"
-msgstr "Použiť vzhľad"
-
-msgid "My conversion presets"
-msgstr "Moje predvoľby prevodu"
-
-msgid "Save and reuse your favorite settings"
-msgstr "Uložte si obľúbené nastavenia a používajte ich znova"
-
-msgid "New preset name"
-msgstr "Názov novej predvoľby"
-
-msgid "Save current settings"
-msgstr "Uložiť aktuálne nastavenia"
-
-msgid "Save a new personal look, without changing the photo or artwork"
-msgstr "Uloží nový osobný vzhľad bez zmeny fotografie alebo grafiky"
-
-msgid "Save Preset"
-msgstr "Uložiť predvoľbu"
-
-msgid "Remove selected preset"
-msgstr "Odstrániť vybranú predvoľbu"
-
-msgid "Only personal presets can be removed; built-in looks are permanent"
-msgstr "Odstrániť sa dajú len osobné predvoľby, vstavané vzhľady sú trvalé"
-
-msgid "Remove"
-msgstr "Odstrániť"
-
-msgid "Adjust your artwork"
-msgstr "Upravte grafiku"
-
-msgid "Good defaults first. The preview updates as you adjust."
-msgstr "Najprv rozumné predvolené hodnoty. Ukážka sa mení pri každej úprave."
-
-msgid "Width (characters)"
-msgstr "Šírka (znaky)"
-
-msgid "Height (lines)"
-msgstr "Výška (riadky)"
-
-msgid "Framing"
-msgstr "Zarámovanie"
-
-msgid "ASCII style"
-msgstr "ASCII štýl"
-
-msgid "Brightness"
-msgstr "Jas"
-
-msgid "0 is the original brightness"
-msgstr "0 je pôvodný jas"
-
-msgid "Contrast"
-msgstr "Kontrast"
-
-msgid "Invert light and dark"
-msgstr "Prehodiť svetlé a tmavé"
-
-msgid "Advanced image tools"
-msgstr "Pokročilé nástroje obrázka"
-
-msgid "Gamma, detail, custom characters and finishing"
-msgstr "Gama, detail, vlastné znaky a dokončenie"
-
-msgid "Gamma"
-msgstr "Gama"
-
-msgid "1.0 is neutral; higher values brighten midtones"
-msgstr "1.0 je neutrálna hodnota, vyššie hodnoty zosvetľujú stredné tóny"
-
-msgid "Edge definition"
-msgstr "Zvýraznenie hrán"
-
-msgid "Emphasize local detail without changing the photo"
-msgstr "Zvýrazní lokálny detail bez zmeny fotografie"
-
-msgid "Softening blur"
-msgstr "Zmäkčujúce rozmazanie"
-
-msgid "Smooth fine noise before character sampling; 0 is neutral"
-msgstr "Vyhladí jemný šum pred výberom znakov, 0 je neutrálna"
-
-msgid "Fine sharpening"
-msgstr "Jemné doostrenie"
-
-msgid "Diagonal-aware local contrast, distinct from edge definition"
-msgstr "Lokálny kontrast citlivý na diagonály, odlišný od zvýraznenia hrán"
-
-msgid "Dithering"
-msgstr "Dithering"
-
-msgid "Mix different character densities to smooth gradients"
-msgstr "Premieša rôznu hustotu znakov na vyhladenie prechodov"
-
-msgid "Posterization"
-msgstr "Posterizácia"
-
-msgid "Limit tones for bold, graphic shapes"
-msgstr "Obmedzí tóny pre výrazné grafické tvary"
-
-msgid "Transparent pixels"
-msgstr "Priehľadné pixely"
-
-msgid "Background for transparent PNG or WebP images"
-msgstr "Pozadie pre priehľadné obrázky PNG alebo WebP"
-
-msgid "Custom characters: dark to light"
-msgstr "Vlastné znaky: od tmavého po svetlý"
-
-msgid "Character ramp guide"
-msgstr "Sprievodca škálou znakov"
-
-msgid "Type 2–63 different ASCII symbols, darkest first. A blank for highlights is added automatically."
-msgstr "Zadajte 2-63 rôznych ASCII symbolov, od najtmavšieho. Medzera pre svetlá sa pridá automaticky."
-
-msgid "Restore advanced defaults"
-msgstr "Obnoviť predvolené pokročilé hodnoty"
-
-msgid "Neutral gamma, no edge boost, blur or fine sharpening, no dithering or posterization, default symbols, white background"
-msgstr "Neutrálna gama, bez zvýraznenia hrán, rozmazania a doostrenia, bez ditheringu a posterizácie, predvolené znaky, biele pozadie"
-
-msgid "Reset"
-msgstr "Obnoviť"
-
-msgid "Keep your artwork"
-msgstr "Uložte si grafiku"
-
-msgid "Save an editable project containing your original photo, conversion settings and a separate ASCII .txt asset."
-msgstr "Uloží upraviteľný projekt s pôvodnou fotografiou, nastaveniami prevodu a samostatným ASCII súborom .txt."
-
-msgid "Artwork name"
-msgstr "Názov grafiky"
-
-msgid "Save as New Artwork"
-msgstr "Uložiť ako novú grafiku"
-
-msgid "The source photo and settings are stored with each new artwork. Reopen the artwork later to continue converting. Use in Editor changes the open text only after its own Save."
-msgstr "Zdrojová fotografia a nastavenia sa ukladajú s každou novou grafikou. Neskôr ju znovu otvorte a pokračujte v prevode. Použiť v editore zmení otvorený text až po vlastnom uložení."
-
-msgid "No photo loaded"
-msgstr "Žiadna načítaná fotografia"
-
-msgid "Image must be a local file smaller than 25 MB."
-msgstr "Obrázok musí byť lokálny súbor menší ako 25 MB."
-
-msgid "Not a supported image."
-msgstr "Nepodporovaný obrázok."
-
-msgid "Image dimensions are too large."
-msgstr "Rozmery obrázka sú príliš veľké."
-
-msgid "Only PNG, JPEG, WebP and BMP are supported."
-msgstr "Podporované sú len PNG, JPEG, WebP a BMP."
-
-msgid "The photo changed while it was being opened. Retry the import."
-msgstr "Fotografia sa počas otvárania zmenila. Skúste import znova."
-
-msgid "Image must be RGB or RGBA."
-msgstr "Obrázok musí byť RGB alebo RGBA."
-
-msgid "Photo recipe loaded. This artwork also has manual text changes, which are not applied to the photo conversion. Saving a new variant will preserve both."
-msgstr "Recept fotografie načítaný. Táto grafika má aj ručné zmeny textu, ktoré sa na prevod fotografie neaplikujú. Uložením nového variantu sa zachovajú obe."
-
-msgid "Photo recipe reopened. Adjust the conversion, then Save as New Artwork to keep the original."
-msgstr "Recept fotografie znovu otvorený. Upravte prevod a potom ho uložte ako novú grafiku, aby originál zostal nezmenený."
-
-msgid "Preset directory must be a regular directory."
-msgstr "Priečinok predvolieb musí byť bežný priečinok."
-
-msgid "Preset directory is outside the configuration root."
-msgstr "Priečinok predvolieb je mimo konfiguračného koreňa."
-
-msgid "Preset name must be text."
-msgstr "Názov predvoľby musí byť text."
-
-msgid "Enter a preset name (1–60 characters, no controls)."
-msgstr "Zadajte názov predvoľby (1-60 znakov, bez riadiacich znakov)."
-
-msgid "Not a saved custom preset."
-msgstr "Nie je uložená vlastná predvoľba."
-
-msgid "Invalid preset key."
-msgstr "Neplatný kľúč predvoľby."
-
-msgid "Preset file is missing or invalid."
-msgstr "Súbor predvoľby chýba alebo je neplatný."
-
-msgid "Corrupt preset JSON."
-msgstr "Poškodený JSON predvoľby."
-
-msgid "Unsupported preset format."
-msgstr "Nepodporovaný formát predvoľby."
-
-msgid "Invalid photo conversion settings."
-msgstr "Neplatné nastavenia prevodu fotografie."
-
-msgid "That preset name is already in use. Choose another name."
-msgstr "Tento názov predvoľby sa už používa. Vyberte iný."
-
-msgid "The personal preset library is full (100 presets)."
-msgstr "Knižnica osobných predvolieb je plná (100 predvolieb)."
-
-msgid "Preset name must contain letters or digits."
-msgstr "Názov predvoľby musí obsahovať písmená alebo číslice."
-
-msgid "Preset is too large."
-msgstr "Predvoľba je príliš veľká."
-
-msgid "Too many presets with the same name."
-msgstr "Príliš veľa predvolieb s rovnakým názvom."
-
-msgid "Not a managed artwork reference."
-msgstr "Nie je odkaz na spravovanú grafiku."
-
-msgid "Invalid artwork name."
-msgstr "Neplatný názov grafiky."
-
-msgid "Unknown or missing photo settings."
-msgstr "Neznáme alebo chýbajúce nastavenia fotografie."
-
-msgid "Invalid ASCII artwork."
-msgstr "Neplatná ASCII grafika."
-
-msgid "Artwork exceeds 2 MB."
-msgstr "Grafika presahuje 2 MB."
-
-msgid "Source photo is missing or exceeds 25 MB."
-msgstr "Zdrojová fotografia chýba alebo presahuje 25 MB."
-
-msgid "Unsupported image extension."
-msgstr "Nepodporovaná prípona obrázka."
-
-msgid "Invalid conversion settings."
-msgstr "Neplatné nastavenia prevodu."
-
-msgid "Project manifest too large."
-msgstr "Manifest projektu je príliš veľký."
-
-msgid "Too many artworks with that name."
-msgstr "Príliš veľa grafiky s týmto názvom."
-
-msgid "Project library cannot be a symlink."
-msgstr "Knižnica projektov nemôže byť symbolický odkaz."
-
-msgid "Artwork does not have a saved photo project."
-msgstr "Grafika nemá uložený projekt fotografie."
-
-msgid "Project metadata is missing or oversized."
-msgstr "Metadáta projektu chýbajú alebo sú príliš veľké."
-
-msgid "Invalid project metadata."
-msgstr "Neplatné metadáta projektu."
-
-msgid "Unsupported or mismatched project metadata."
-msgstr "Nepodporované alebo nezodpovedajúce metadáta projektu."
-
-msgid "Invalid embedded photo name."
-msgstr "Neplatný názov vloženej fotografie."
-
-msgid "Embedded source photo is missing or oversized."
-msgstr "Vložená zdrojová fotografia chýba alebo je príliš veľká."
-
-msgid "Embedded photo has been modified or damaged."
-msgstr "Vložená fotografia bola zmenená alebo poškodená."
-
-msgid "Invalid project checksum."
-msgstr "Neplatný kontrolný súčet projektu."
-
-msgid "Project artwork is missing or oversized."
-msgstr "Grafika projektu chýba alebo je príliš veľká."
-
-msgid "Playlist order"
-msgstr "Poradie playlistov"
-
-msgid "Playlists run from top to bottom."
-msgstr "Playlisty sa prehrávajú zhora nadol."
-
-msgid "Playlists"
-msgstr "Playlisty"
-
-msgid "Effect gallery"
-msgstr "Galéria efektov"
-
-msgid "Search 37 effects"
-msgstr "Hľadať v 37 efektoch"
-
-msgid "Any duration"
-msgstr "Akékoľvek trvanie"
-
-msgid "Short"
-msgstr "Krátke"
-
-msgid "Medium"
-msgstr "Stredné"
-
-msgid "Long"
-msgstr "Dlhé"
-
-msgid "Any intensity"
-msgstr "Akákoľvek intenzita"
-
-msgid "Gentle"
-msgstr "Jemné"
-
-msgid "Moderate"
-msgstr "Stredné"
-
-msgid "Energetic"
-msgstr "Energické"
-
-msgid "No effects match these filters."
-msgstr "Žiadne efekty nezodpovedajú týmto filtrom."
-
-msgid "Your playlist selection is unchanged."
-msgstr "Výber v playliste zostal nezmenený."
-
-msgid "Clear filters"
-msgstr "Vyčistiť filtre"
-
-msgid "Current playlist"
-msgstr "Aktuálny playlist"
-
-msgid "Playlist name"
-msgstr "Názov playlistu"
-
-msgid "Enabled"
-msgstr "Zapnutý"
-
-msgid "Shuffle effects"
-msgstr "Premiešať efekty"
-
-msgid "Otherwise use the listed order"
-msgstr "Inak sa použije uvedené poradie"
-
-msgid "Automatic playlists"
-msgstr "Automatické playlisty"
-
-msgid "Generate a playlist"
-msgstr "Vygenerovať playlist"
-
-msgid "Replace the unsaved editor sequence"
-msgstr "Nahradí neuloženú sekvenciu v editore"
-
-msgid "Generate"
-msgstr "Vygenerovať"
-
-msgid "Use suggested effect order"
-msgstr "Použiť navrhované poradie efektov"
-
-msgid "Replaces only the unsaved editor contents"
-msgstr "Nahradí len neuložený obsah editora"
-
-msgid "Generate from measurements"
-msgstr "Vygenerovať z meraní"
-
-msgid "Use measured durations"
-msgstr "Použiť namerané trvania"
-
-msgid "Duration estimates from effects you have run"
-msgstr "Odhady trvania z efektov, ktoré ste už spustili"
-
-msgid "Changes apply after Save and the next screensaver launch."
-msgstr "Zmeny sa prejavia po uložení a pri ďalšom spustení šetriča obrazovky."
-
-msgid "Playlist options"
-msgstr "Možnosti playlistu"
-
-msgid "Edit playlist name, shuffle, and automatic generation"
-msgstr "Upraviť názov playlistu, premiešavanie a automatické generovanie"
-
-msgid "Unsaved playlist changes"
-msgstr "Neuložené zmeny playlistu"
-
+#: src/artwork_editor.py:487
+msgid "Select artwork text first."
+msgstr "Najprv označte text grafiky."
+
+#: src/artwork_editor.py:564 src/artwork_editor.py:600
+msgid "Replace unsaved edits?"
+msgstr "Nahradiť neuložené úpravy?"
+
+#: src/artwork_editor.py:565
+msgid ""
+"The converted photo will replace your current text. The original image and "
+"artwork file remain unchanged until Save."
+msgstr "Konvertovaná fotografia nahradí aktuálny text. Pôvodný obrázok a súbor grafiky ostanú nezmenené až do uloženia."
+
+#: src/artwork_editor.py:567
+msgid "Use Converted Photo"
+msgstr "Použiť konvertovanú fotku"
+
+#: src/artwork_editor.py:601
+msgid ""
+"The chosen template will replace the current text. Your file stays unchanged "
+"until Save."
+msgstr "Vybraná šablóna nahradí aktuálny text. Váš súbor ostane nezmenený až do uloženia."
+
+#: src/artwork_editor.py:603
+msgid "Use Template"
+msgstr "Použiť šablónu"
+
+#: src/artwork_editor.py:620
+#, python-brace-format
+msgid "Could not save artwork: {error}"
+msgstr "Grafiku nešlo uložiť: {error}"
+
+#: src/artwork_editor.py:651
+msgid "Keep editing"
+msgstr "Pokračovať v úpravách"
+
+#: src/artwork_editor.py:665
+msgid "Discard unsaved edits?"
+msgstr "Zahodiť neuložené úpravy?"
+
+#: src/artwork_editor.py:666
+msgid "Changes that were not saved to the artwork file will be lost."
+msgstr "Zmeny, ktoré neboli uložené do súboru grafiky, sa stratia."
+
+#: src/artwork_editor.py:667 src/playlist_editor.py:227
+#: src/preferences_gallery_view.py:243 src/preferences_shell.py:67
 msgid "Discard"
 msgstr "Zahodiť"
 
+#: src/artwork_library.py:41 src/preferences_actions.py:65
+msgid "Choose a regular .txt artwork file."
+msgstr "Vyberte bežný textový súbor grafiky .txt."
+
+#: src/artwork_library.py:43 src/artwork_library.py:85
+#: src/preferences_actions.py:67
+msgid "Artwork is too large (maximum 2 MB)."
+msgstr "Grafika je príliš veľká (maximum 2 MB)."
+
+#: src/artwork_library.py:82
+msgid "Artwork must contain nonempty text without NUL."
+msgstr "Grafika musí obsahovať neprázdny text bez NUL."
+
+#: src/artwork_library.py:91
+msgid "Artwork directory must be inside the configuration folder."
+msgstr "Priečinok grafiky musí byť vnútri konfiguračného priečinka."
+
+#: src/artwork_library.py:111
+msgid "Too many artworks with the same name."
+msgstr "Príliš veľa grafiky s rovnakým názvom."
+
+#: src/artwork_library_view.py:41
+msgid "From Template"
+msgstr "Zo šablóny"
+
+#: src/artwork_library_view.py:42
+msgid "Save an original creative template as your own new artwork"
+msgstr "Uložte pôvodnú kreatívnu šablónu ako vlastnú novú grafiku"
+
+#: src/artwork_library_view.py:44
+msgid "Refresh"
+msgstr "Obnoviť"
+
+#: src/artwork_library_view.py:45
+msgid "Rescan your locally saved artwork files"
+msgstr "Znovu prehľadá lokálne uložené súbory grafiky"
+
+#: src/artwork_library_view.py:48
+msgid "Browse Online"
+msgstr "Prehliadať online"
+
+#: src/artwork_library_view.py:49
+msgid "Explore the community ascii-bin collection; imports are optional"
+msgstr "Preskúmajte komunitnú zbierku ascii-bin, import je len na vás"
+
+#: src/artwork_library_view.py:51
+msgid "Open Artwork"
+msgstr "Otvoriť grafiku"
+
+#: src/artwork_library_view.py:56
+msgid "Details"
+msgstr "Podrobnosti"
+
+#: src/artwork_library_view.py:74
+msgid "Search names, tags, authors and descriptions"
+msgstr "Hľadajte v názvoch, štítkoch, autoroch a popisoch"
+
+#: src/artwork_library_view.py:78
+msgid "All artwork"
+msgstr "Všetka grafika"
+
+#: src/artwork_library_view.py:78
+msgid "Recently used"
+msgstr "Nedávno použité"
+
+#: src/artwork_library_view.py:81
+msgid "All sources"
+msgstr "Všetky zdroje"
+
+#: src/artwork_library_view.py:81
+msgid "Text artwork"
+msgstr "Textová grafika"
+
+#: src/artwork_library_view.py:81
+msgid "Photo project"
+msgstr "Projekt fotografie"
+
+#: src/artwork_library_view.py:82
+msgid "Filter by source type"
+msgstr "Filtrovať podľa typu zdroja"
+
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
+msgid "All shapes"
+msgstr "Všetky tvary"
+
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
+msgid "Landscape"
+msgstr "Na šírku"
+
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
+msgid "Square"
+msgstr "Štvorec"
+
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
+msgid "Portrait"
+msgstr "Na výšku"
+
+#: src/artwork_library_view.py:86
+msgid "Filter by character-cell proportions"
+msgstr "Filtrovať podľa pomeru znakových buniek"
+
+#: src/artwork_library_view.py:89 src/artwork_online_view.py:88
+msgid "Clear Filters"
+msgstr "Vyčistiť filtre"
+
+#: src/artwork_library_view.py:90
+msgid "Show every saved artwork"
+msgstr "Zobraziť všetku uloženú grafiku"
+
+#: src/artwork_library_view.py:232
+msgid "Choose an artwork to see its preview."
+msgstr "Vyberte grafiku na zobrazenie ukážky."
+
+#: src/artwork_library_view.py:282
+msgid "Artwork Details"
+msgstr "Podrobnosti grafiky"
+
+#: src/artwork_library_view.py:286
+msgid "Cancel"
+msgstr "Zrušiť"
+
+#: src/artwork_library_view.py:289
+msgid "Save Details"
+msgstr "Uložiť podrobnosti"
+
+#: src/artwork_library_view.py:362
+msgid "Save a Copy"
+msgstr "Uložiť kópiu"
+
+#: src/artwork_online.py:66
+msgid "Online collection is invalid or too large."
+msgstr "Online zbierka je neplatná alebo príliš veľká."
+
+#: src/artwork_online.py:70
+msgid "Online collection is not UTF-8 text."
+msgstr "Online zbierka nie je text UTF-8."
+
+#: src/artwork_online.py:72
+msgid "Online collection does not use the expected format."
+msgstr "Online zbierka nemá očakávaný formát."
+
+#: src/artwork_online.py:108
+msgid "Online collection contains no usable ASCII artwork."
+msgstr "Online zbierka neobsahuje použiteľnú ASCII grafiku."
+
+#: src/artwork_online.py:118
+msgid "Online provider redirected to an unexpected address."
+msgstr "Online poskytovateľ presmeroval na neočakávanú adresu."
+
+#: src/artwork_online.py:121
+msgid "Online collection exceeded the safe download size."
+msgstr "Online zbierka presiahla bezpečnú veľkosť stiahnutia."
+
+#: src/artwork_online.py:134 src/artwork_online.py:143
+msgid "Online cache cannot be a symlink."
+msgstr "Online vyrovnávacia pamäť nemôže byť symbolický odkaz."
+
+#: src/artwork_online.py:152
+msgid "No safe cached online collection is available."
+msgstr "Nie je dostupná bezpečná uložená online zbierka."
+
+#: src/artwork_online.py:201
+msgid "Unsupported remote artwork provider."
+msgstr "Nepodporovaný vzdialený poskytovateľ grafiky."
+
+#: src/artwork_online.py:203
+msgid "Remote artwork exceeds safe size limits."
+msgstr "Vzdialená grafika presahuje bezpečné veľkostné limity."
+
+#: src/artwork_online.py:225
+msgid "Unknown artwork sorting mode."
+msgstr "Neznámy spôsob triedenia grafiky."
+
+#: src/artwork_online_view.py:26
+msgid "Explore Online Artwork"
+msgstr "Preskúmať online grafiku"
+
+#: src/artwork_online_view.py:46
+msgid "Refresh Online"
+msgstr "Obnoviť online"
+
+#: src/artwork_online_view.py:50
+msgid "Open ascii-bin on GitHub to read its terms and provenance notice"
+msgstr "Otvorí ascii-bin na GitHube s podmienkami a upozornením o pôvode"
+
+#: src/artwork_online_view.py:52
+msgid "Import a Copy"
+msgstr "Importovať kópiu"
+
+#: src/artwork_online_view.py:63
+msgid ""
+"Community collection: CC0 is claimed, but rights to individual artworks are "
+"not verified. Review the source before reusing or publishing."
+msgstr ""
+"Komunitná zbierka: uvádza sa CC0, ale práva na jednotlivé diela nie sú "
+"overené. Pred opätovným použitím alebo zverejnením si skontrolujte zdroj."
+
+#: src/artwork_online_view.py:69
+msgid "Search descriptions and tags"
+msgstr "Hľadať v popisoch a štítkoch"
+
+#: src/artwork_online_view.py:73
+msgid "All"
+msgstr "Všetko"
+
+#: src/artwork_online_view.py:74
+msgid "Filter by online artwork tag"
+msgstr "Filtrovať podľa štítka online grafiky"
+
+#: src/artwork_online_view.py:81
+msgid "Reorder artworks without changing or downloading them"
+msgstr "Zmeňte poradie grafiky bez zmeny alebo sťahovania"
+
+#: src/artwork_online_view.py:84
+msgid "Surprise Me"
+msgstr "Prekvap ma"
+
+#: src/artwork_online_view.py:85
+msgid "Discover a different random order of matching artworks"
+msgstr "Objavte iné náhodné poradie vyhovujúcej grafiky"
+
+#: src/artwork_online_view.py:96
+msgid "Online artwork has not been loaded."
+msgstr "Online grafika ešte nie je načítaná."
+
+#: src/artwork_online_view.py:107
+msgid "Show More Artwork"
+msgstr "Zobraziť viac grafiky"
+
+#: src/artwork_online_view.py:149
+msgid "Loading from ascii-bin…"
+msgstr "Načítava sa z ascii-bin…"
+
+#: src/artwork_online_view.py:279
+msgid "Choose an artwork to preview its content and source."
+msgstr "Vyberte grafiku na ukážku obsahu a zdroja."
+
+#: src/artwork_retouch.py:16
+msgid "Choose one printable ASCII character (space through ~)."
+msgstr "Vyberte jeden tlačiteľný ASCII znak (od medzery po ~)."
+
+#: src/artwork_retouch.py:27
+msgid "Caret is outside the artwork."
+msgstr "Kurzor je mimo grafiky."
+
+#: src/artwork_retouch.py:38
+msgid "Invalid text selection."
+msgstr "Neplatný výber textu."
+
+#: src/artwork_retouch.py:40
+msgid "Selection is too large to retouch at once."
+msgstr "Výber je príliš veľký na retuš naraz."
+
+#: src/artwork_retouch.py:42
+msgid "Select ordinary text lines only."
+msgstr "Označte len bežné textové riadky."
+
+#: src/artwork_retouch.py:66
+msgid "Selection is too large to paint."
+msgstr "Výber je príliš veľký na kreslenie."
+
+#: src/artwork_templates_view.py:19
+msgid "Explore ASCII styles"
+msgstr "Preskúmajte ASCII štýly"
+
+#: src/artwork_templates_view.py:40
+msgid "Choose a creative direction, then make it yours in the editor."
+msgstr "Vyberte si kreatívny smer a v editore si ho prispôsobte."
+
+#: src/artwork_templates_view.py:51
+msgid "Styles"
+msgstr "Štýly"
+
+#: src/artwork_templates_view.py:54
+msgid "Search styles"
+msgstr "Hľadať štýly"
+
+#: src/artwork_templates_view.py:134
+msgid "No matching styles. Try another search."
+msgstr "Žiadne zodpovedajúce štýly. Skúste iné hľadanie."
+
+#: src/auto_playlists.py:23 src/measured_playlists.py:18
+msgid "Unknown energy pattern"
+msgstr "Neznámy vzor energie"
+
+#: src/auto_playlists.py:25
+msgid "Unknown duration preference"
+msgstr "Neznáma preferencia trvania"
+
+#: src/auto_playlists.py:27
+msgid "Number of effects per stage must be 1–20"
+msgstr "Počet efektov v etape musí byť 1-20"
+
+#: src/dashboard_playback.py:23
+msgid "unexpected dashboard playback action"
+msgstr "neočakávaná akcia prehrávania na paneli"
+
+#: src/diagnostics_view.py:30
+msgid "Clear"
+msgstr "Vymazať"
+
+#: src/diagnostics_view.py:33
+msgid "Copy results"
+msgstr "Kopírovať výsledky"
+
+#: src/diagnostics_view.py:36
+msgid "Run checks"
+msgstr "Spustiť kontroly"
+
+#: src/diagnostics_view.py:41
+msgid "Refresh component status"
+msgstr "Obnoviť stav komponentov"
+
+#: src/diagnostics_view.py:79
+msgid "Installed components"
+msgstr "Nainštalované komponenty"
+
+#: src/diagnostics_view.py:80
+msgid "Versions and whether the running watcher matches the installed build."
+msgstr ""
+"Verzie a či bežiaci sledovač nečinnosti zodpovedá nainštalovanej zostave."
+
+#: src/diagnostics_view.py:94
+msgid "Environment"
+msgstr "Prostredie"
+
+#: src/diagnostics_view.py:123
+msgid "No diagnostic results. Run checks to inspect this installation."
+msgstr ""
+"Žiadne výsledky diagnostiky. Spustite kontroly na preskúmanie inštalácie."
+
+#: src/diagnostics_view.py:139
+msgid "Running installation checks…"
+msgstr "Prebiehajú inštalačné kontroly…"
+
+#: src/diagnostics_view.py:160
+msgid "Diagnostics could not complete."
+msgstr "Diagnostiku sa nepodarilo dokončiť."
+
+#: src/diagnostics_view.py:168
+msgid "Installation checks"
+msgstr "Inštalačné kontroly"
+
+#: src/diagnostics_view.py:169
+msgid "Read-only checks; no settings are changed."
+msgstr "Kontroly len na čítanie, žiadne nastavenia sa nemenia."
+
+#: src/diagnostics_view.py:191
+msgid "Resolve installation conflict"
+msgstr "Vyriešiť konflikt inštalácií"
+
+#: src/diagnostics_view.py:192
+msgid ""
+"Another ASCII Saver installation shares this user's idle-watcher lock. Stop "
+"it and make this build authoritative."
+msgstr ""
+"Iná inštalácia ASCII Saver zdieľa zámok sledovača nečinnosti tohto "
+"používateľa. Zastavte ju a nastavte túto zostavu ako hlavnú."
+
+#: src/diagnostics_view.py:194
+msgid "Conflicting idle watcher"
+msgstr "Konfliktný sledovač nečinnosti"
+
+#: src/diagnostics_view.py:196 src/preferences_pages.py:190
+msgid "Resolve"
+msgstr "Vyriešiť"
+
+#: src/diagnostics_view.py:206
+msgid "Resolving installation conflict…"
+msgstr "Rieši sa konflikt inštalácií…"
+
+#: src/edit_state.py:28
+msgid "snapshot lengths differ"
+msgstr "dĺžky snímok stavu sa líšia"
+
+#: src/edit_state.py:31
+msgid "snapshot field index out of bounds"
+msgstr "index poľa snímky stavu je mimo rozsahu"
+
+#: src/effect_library.py:11
+msgid "unknown filter"
+msgstr "neznámy filter"
+
+#: src/effect_preview_window.py:28
+msgid "ASCII Saver · Effect preview"
+msgstr "ASCII Saver · Ukážka efektu"
+
+#: src/effect_preview_window.py:45
+msgid "Effect preview"
+msgstr "Ukážka efektu"
+
+#: src/effect_preview_window.py:47
+msgid "Replay"
+msgstr "Prehrať znova"
+
+#: src/effect_preview_window.py:48
+msgid "Run the same effect again"
+msgstr "Spustí ten istý efekt znova"
+
+#: src/effect_rotation.py:15
+msgid "No enabled effects"
+msgstr "Žiadne zapnuté efekty"
+
+#: src/effect_selection.py:12
+msgid "All effects are excluded; enable at least one animation"
+msgstr "Všetky efekty sú vylúčené, zapnite aspoň jednu animáciu"
+
+#: src/gnome_dock.py:146
+msgid "unknown backup format"
+msgstr "neznámy formát zálohy"
+
+#: src/gnome_dock.py:149
+msgid "invalid changes"
+msgstr "neplatné zmeny"
+
+#: src/i18n.py:90
+msgid "System language"
+msgstr "Jazyk systému"
+
+#: src/i18n.py:90
+msgid "English"
+msgstr "English"
+
+#: src/i18n.py:90
+msgid "Slovenčina"
+msgstr "Slovenčina"
+
+#: src/main_view.py:34
+msgid "Screensaver status"
+msgstr "Stav šetriča obrazovky"
+
+#: src/main_view.py:38
+msgid "Renderer"
+msgstr "Vykresľovač"
+
+#: src/main_view.py:39
+msgid "The currently running full-screen animation or preview"
+msgstr "Práve bežiaca celoobrazovková animácia alebo ukážka"
+
+#: src/main_view.py:40
+msgid "Idle watcher"
+msgstr "Sledovač nečinnosti"
+
+#: src/main_view.py:41
+msgid "Automatic activation service"
+msgstr "Služba automatickej aktivácie"
+
+#: src/main_view.py:45 src/preferences_pages.py:22
+msgid "Automatic activation"
+msgstr "Automatická aktivácia"
+
+#: src/main_view.py:45
+msgid "Configure"
+msgstr "Nastaviť"
+
+#: src/main_view.py:47
+msgid "Starts on idle when enabled; independent of the manual controls below"
+msgstr ""
+"Pri nečinnosti sa spustí, ak je zapnutá, nezávisle od ručných ovládačov "
+"nižšie"
+
+#: src/main_view.py:50 src/preferences_shell.py:17
+msgid "Playback"
+msgstr "Prehrávanie"
+
+#: src/main_view.py:51
+msgid "Manual controls; automatic activation is configured in Playback."
+msgstr "Ručné ovládače, automatická aktivácia sa nastavuje v Prehrávaní."
+
+#: src/measured_playlists.py:20
+msgid "Unknown duration category"
+msgstr "Neznáma kategória trvania"
+
+#: src/measured_playlists.py:22
+msgid "Effects per stage must be 1–20"
+msgstr "Efekty v etape musia byť 1-20"
+
+#: src/measured_playlists.py:24
+msgid "Select Short, Medium, or Long to use measured duration grouping"
+msgstr ""
+"Vyberte Krátke, Stredné alebo Dlhé na zoskupenie podľa nameraného trvania"
+
+#: src/measured_playlists.py:37
+msgid ""
+"Not enough measurements yet. Run at least three successful cycles of several "
+"effects."
+msgstr ""
+"Zatiaľ málo meraní. Spustite aspoň tri úspešné cykly niekoľkých efektov."
+
+#: src/measurements_ui.py:31
+msgid "Measured effect durations"
+msgstr "Namerané trvania efektov"
+
+#: src/measurements_ui.py:38
+msgid "No measurements yet"
+msgstr "Zatiaľ žiadne merania"
+
+#: src/measurements_ui.py:39
+msgid "Complete an animation to record its duration for each display."
+msgstr "Dokončite animáciu, aby sa zaznamenalo jej trvanie pre každý displej."
+
+#: src/measurements_ui.py:48 src/performance_ui.py:80
+msgid "Display"
+msgstr "Displej"
+
+#: src/palette_editor_model.py:16
+msgid "A palette must contain 1–8 six-digit RGB colors."
+msgstr "Paleta musí obsahovať 1-8 šesťciferných RGB farieb."
+
+#: src/palette_editor_model.py:22
+msgid "A palette can contain at most 8 colors."
+msgstr "Paleta môže obsahovať najviac 8 farieb."
+
+#: src/palette_editor_model.py:30
+msgid "A palette must contain at least one color."
+msgstr "Paleta musí obsahovať aspoň jednu farbu."
+
+#: src/performance_series.py:18
+msgid "seconds must be positive"
+msgstr "sekundy musia byť kladné"
+
+#: src/performance_ui.py:48
+msgid "Screensaver Performance (last 5 minutes)"
+msgstr "Výkon šetriča obrazovky (posledných 5 minút)"
+
+#: src/performance_ui.py:82 src/performance_ui.py:160
+msgid "all"
+msgstr "všetko"
+
+#: src/performance_ui.py:89
+msgid "Resource usage over time"
+msgstr "Využitie zdrojov v čase"
+
+#: src/performance_ui.py:90
+msgid ""
+"Rolling five-minute window. Each metric has its own labeled vertical scale."
+msgstr ""
+"Posuvné okno piatich minút. Každá metrika má vlastnú označenú zvislú "
+"stupnicu."
+
+#: src/performance_ui.py:104
+msgid ""
+"CPU: 100% equals one fully busy logical core. RAM: process RSS, not a de-"
+"duplicated total. GPU: DRM process-engine busy time (may exceed 100% across "
+"engines), not whole-GPU utilization. FPS: ttfx output, not frames presented "
+"by the compositor."
+msgstr ""
+"CPU: 100 % je jedno plne vyťažené logické jadro. RAM: RSS procesu, nie "
+"celková hodnota bez duplicít. GPU: vyťaženie procesného jadra cez DRM (cez "
+"viac jadier môže presiahnuť 100 %), nie využitie celej GPU. FPS: výstup "
+"ttfx, nie snímky zobrazené kompozítorom."
+
+#: src/performance_ui.py:184
+msgid "No samples yet. Start the screensaver to collect data."
+msgstr "Zatiaľ žiadne vzorky. Spustite šetrič obrazovky na zber údajov."
+
+#: src/performance_ui.py:219
+msgid "Shared GTK/VTE process"
+msgstr "Zdieľaný proces GTK/VTE"
+
+#: src/performance_ui.py:220
+msgid "Application rendering overhead is not attributable to any one display."
+msgstr "Réžia vykresľovania aplikácie sa nedá pripísať jednému displeju."
+
+#: src/performance_ui.py:221
+msgid "GTK/VTE renderer"
+msgstr "Vykresľovač GTK/VTE"
+
+#: src/performance_ui.py:232
+msgid "Per-effect ttfx child process samples (not shared GTK/VTE costs)."
+msgstr ""
+"Vzorky podriadených procesov ttfx pre jednotlivé efekty (nie zdieľané "
+"náklady GTK/VTE)."
+
+#: src/performance_ui.py:245
+msgid "No performance samples yet"
+msgstr "Zatiaľ žiadne vzorky výkonu"
+
+#: src/performance_ui.py:246
+msgid "Run the screensaver to collect CPU, memory and renderer FPS readings."
+msgstr ""
+"Spustite šetrič obrazovky na zber hodnôt CPU, pamäte a FPS vykresľovača."
+
+#: src/photo_ascii.py:30
+msgid ""
+"Custom ramp needs 2–63 different printable ASCII symbols, darkest first, "
+"without spaces. A lightest blank is added automatically."
+msgstr ""
+"Vlastná škála potrebuje 2-63 rôznych tlačiteľných ASCII symbolov, od "
+"najtmavšieho, bez medzier. Najsvetlejšia medzera sa pridá automaticky."
+
+#: src/photo_ascii.py:54
+msgid "ASCII size must be 16–120 columns and 8–60 rows."
+msgstr "Veľkosť ASCII musí byť 16-120 stĺpcov a 8-60 riadkov."
+
+#: src/photo_ascii.py:56
+msgid "Fit must be crop or fit."
+msgstr "Režim prispôsobenia musí byť crop alebo fit."
+
+#: src/photo_ascii.py:58
+msgid "Brightness or contrast is outside its supported range."
+msgstr "Jas alebo kontrast je mimo podporovaného rozsahu."
+
+#: src/photo_ascii.py:60
+msgid "Unknown character ramp."
+msgstr "Neznáma škála znakov."
+
+#: src/photo_ascii.py:63
+msgid "Invalid character aspect ratio."
+msgstr "Neplatný pomer strán znaku."
+
+#: src/photo_ascii.py:65
+msgid "Gamma must be between 0.5 and 2.5."
+msgstr "Gama musí byť medzi 0.5 a 2.5."
+
+#: src/photo_ascii.py:67
+msgid "Edge definition must be between 0 and 100."
+msgstr "Zvýraznenie hrán musí byť medzi 0 a 100."
+
+#: src/photo_ascii.py:69
+msgid "Blur must be between 0 and 100."
+msgstr "Rozmazanie musí byť medzi 0 a 100."
+
+#: src/photo_ascii.py:71
+msgid "Fine sharpening must be on or off."
+msgstr "Jemné doostrenie musí byť zapnuté alebo vypnuté."
+
+#: src/photo_ascii.py:73
+msgid "Dithering must be on or off."
+msgstr "Dithering musí byť zapnutý alebo vypnutý."
+
+#: src/photo_ascii.py:75
+msgid "Posterization must be off or 2–8 tones."
+msgstr "Posterizácia musí byť vypnutá alebo 2-8 tónov."
+
+#: src/photo_ascii.py:77
+msgid "Transparency background must be white, gray or black."
+msgstr "Pozadie priehľadnosti musí byť biele, sivé alebo čierne."
+
+#: src/photo_ascii.py:93
+msgid "Invalid image dimensions."
+msgstr "Neplatné rozmery obrázka."
+
+#: src/photo_ascii.py:95
+msgid "Only RGB and RGBA image data are supported."
+msgstr "Podporované sú len obrazové dáta RGB a RGBA."
+
+#: src/photo_ascii.py:98
+msgid "Invalid image rowstride."
+msgstr "Neplatný krok riadku obrázka."
+
+#: src/photo_ascii.py:100
+msgid "Incomplete image pixel buffer."
+msgstr "Neúplný buffer pixelov obrázka."
+
+#: src/photo_ascii_view.py:42 src/photo_ascii_view.py:394
+msgid "Open Photo"
+msgstr "Otvoriť fotografiu"
+
+#: src/photo_ascii_view.py:45
+msgid "Use in Editor"
+msgstr "Použiť v editore"
+
+#: src/photo_ascii_view.py:46
+msgid ""
+"Replace the current editor buffer. Saving there will overwrite that existing "
+"artwork."
+msgstr "Nahradí aktuálny obsah editora. Uložením prepíšete existujúcu grafiku."
+
+#: src/photo_ascii_view.py:64
+msgid ""
+"Turn a photo into editable ASCII art. Adjust the essentials, then save a new "
+"artwork or continue in the editor."
+msgstr ""
+"Premeňte fotografiu na upraviteľnú ASCII grafiku. Upravte základné "
+"nastavenia a potom uložte novú grafiku alebo pokračujte v editore."
+
+#: src/photo_ascii_view.py:73
+msgid "Original photo"
+msgstr "Pôvodná fotografia"
+
+#: src/photo_ascii_view.py:79
+msgid "Choose a local image to start"
+msgstr "Začnite výberom lokálneho obrázka"
+
+#: src/photo_ascii_view.py:86
+msgid "Live ASCII preview"
+msgstr "Živá ASCII ukážka"
+
+#: src/photo_ascii_view.py:104
+msgid "Start with a creative look"
+msgstr "Začnite kreatívnym vzhľadom"
+
+#: src/photo_ascii_view.py:105
+msgid ""
+"Try a style, then make it your own. Applying a look changes the preview, "
+"never a saved artwork."
+msgstr ""
+"Vyskúšajte štýl a prispôsobte si ho. Použitie vzhľadu mení len ukážku, nikdy "
+"uloženú grafiku."
+
+#: src/photo_ascii_view.py:107
+msgid "Look"
+msgstr "Vzhľad"
+
+#: src/photo_ascii_view.py:109
+msgid "Try selected look"
+msgstr "Vyskúšať vybraný vzhľad"
+
+#: src/photo_ascii_view.py:110
+msgid "Apply its photo-to-ASCII settings. You can adjust everything afterward."
+msgstr ""
+"Použije jeho nastavenia prevodu fotografie na ASCII. Potom môžete všetko "
+"upraviť."
+
+#: src/photo_ascii_view.py:111
+msgid "Apply Look"
+msgstr "Použiť vzhľad"
+
+#: src/photo_ascii_view.py:115
+msgid "My conversion presets"
+msgstr "Moje predvoľby prevodu"
+
+#: src/photo_ascii_view.py:116
+msgid "Save and reuse your favorite settings"
+msgstr "Uložte si obľúbené nastavenia a používajte ich znova"
+
+#: src/photo_ascii_view.py:119
+msgid "New preset name"
+msgstr "Názov novej predvoľby"
+
+#: src/photo_ascii_view.py:121
+msgid "Save current settings"
+msgstr "Uložiť aktuálne nastavenia"
+
+#: src/photo_ascii_view.py:122
+msgid "Save a new personal look, without changing the photo or artwork"
+msgstr "Uloží nový osobný vzhľad bez zmeny fotografie alebo grafiky"
+
+#: src/photo_ascii_view.py:123
+msgid "Save Preset"
+msgstr "Uložiť predvoľbu"
+
+#: src/photo_ascii_view.py:128
+msgid "Remove selected preset"
+msgstr "Odstrániť vybranú predvoľbu"
+
+#: src/photo_ascii_view.py:129
+msgid "Only personal presets can be removed; built-in looks are permanent"
+msgstr "Odstrániť sa dajú len osobné predvoľby, vstavané vzhľady sú trvalé"
+
+#: src/photo_ascii_view.py:130
+msgid "Remove"
+msgstr "Odstrániť"
+
+#: src/photo_ascii_view.py:139
+msgid "Adjust your artwork"
+msgstr "Upravte grafiku"
+
+#: src/photo_ascii_view.py:140
+msgid "Good defaults first. The preview updates as you adjust."
+msgstr "Najprv rozumné predvolené hodnoty. Ukážka sa mení pri každej úprave."
+
+#: src/photo_ascii_view.py:143
+msgid "Width (characters)"
+msgstr "Šírka (znaky)"
+
+#: src/photo_ascii_view.py:148
+msgid "Height (lines)"
+msgstr "Výška (riadky)"
+
+#: src/photo_ascii_view.py:152
+msgid "Framing"
+msgstr "Zarámovanie"
+
+#: src/photo_ascii_view.py:156
+msgid "ASCII style"
+msgstr "ASCII štýl"
+
+#: src/photo_ascii_view.py:160
+msgid "Brightness"
+msgstr "Jas"
+
+#: src/photo_ascii_view.py:162
+msgid "0 is the original brightness"
+msgstr "0 je pôvodný jas"
+
+#: src/photo_ascii_view.py:165
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: src/photo_ascii_view.py:169
+msgid "Invert light and dark"
+msgstr "Prehodiť svetlé a tmavé"
+
+#: src/photo_ascii_view.py:174
+msgid "Advanced image tools"
+msgstr "Pokročilé nástroje obrázka"
+
+#: src/photo_ascii_view.py:175
+msgid "Gamma, detail, custom characters and finishing"
+msgstr "Gama, detail, vlastné znaky a dokončenie"
+
+#: src/photo_ascii_view.py:179
+msgid "Gamma"
+msgstr "Gama"
+
+#: src/photo_ascii_view.py:180
+msgid "1.0 is neutral; higher values brighten midtones"
+msgstr "1.0 je neutrálna hodnota, vyššie hodnoty zosvetľujú stredné tóny"
+
+#: src/photo_ascii_view.py:185
+msgid "Edge definition"
+msgstr "Zvýraznenie hrán"
+
+#: src/photo_ascii_view.py:186
+msgid "Emphasize local detail without changing the photo"
+msgstr "Zvýrazní lokálny detail bez zmeny fotografie"
+
+#: src/photo_ascii_view.py:190
+msgid "Softening blur"
+msgstr "Zmäkčujúce rozmazanie"
+
+#: src/photo_ascii_view.py:191
+msgid "Smooth fine noise before character sampling; 0 is neutral"
+msgstr "Vyhladí jemný šum pred výberom znakov, 0 je neutrálna"
+
+#: src/photo_ascii_view.py:194
+msgid "Fine sharpening"
+msgstr "Jemné doostrenie"
+
+#: src/photo_ascii_view.py:195
+msgid "Diagonal-aware local contrast, distinct from edge definition"
+msgstr "Lokálny kontrast citlivý na diagonály, odlišný od zvýraznenia hrán"
+
+#: src/photo_ascii_view.py:197
+msgid "Dithering"
+msgstr "Dithering"
+
+#: src/photo_ascii_view.py:198
+msgid "Mix different character densities to smooth gradients"
+msgstr "Premieša rôznu hustotu znakov na vyhladenie prechodov"
+
+#: src/photo_ascii_view.py:200
+msgid "Posterization"
+msgstr "Posterizácia"
+
+#: src/photo_ascii_view.py:201
+msgid "Limit tones for bold, graphic shapes"
+msgstr "Obmedzí tóny pre výrazné grafické tvary"
+
+#: src/photo_ascii_view.py:205
+msgid "Transparent pixels"
+msgstr "Priehľadné pixely"
+
+#: src/photo_ascii_view.py:206
+msgid "Background for transparent PNG or WebP images"
+msgstr "Pozadie pre priehľadné obrázky PNG alebo WebP"
+
+#: src/photo_ascii_view.py:210
+msgid "Custom characters: dark to light"
+msgstr "Vlastné znaky: od tmavého po svetlý"
+
+#: src/photo_ascii_view.py:215
+msgid "Character ramp guide"
+msgstr "Sprievodca škálou znakov"
+
+#: src/photo_ascii_view.py:216
+msgid ""
+"Type 2–63 different ASCII symbols, darkest first. A blank for highlights is "
+"added automatically."
+msgstr ""
+"Zadajte 2-63 rôznych ASCII symbolov, od najtmavšieho. Medzera pre svetlá sa "
+"pridá automaticky."
+
+#: src/photo_ascii_view.py:218
+msgid "Restore advanced defaults"
+msgstr "Obnoviť predvolené pokročilé hodnoty"
+
+#: src/photo_ascii_view.py:219
+msgid ""
+"Neutral gamma, no edge boost, blur or fine sharpening, no dithering or "
+"posterization, default symbols, white background"
+msgstr ""
+"Neutrálna gama, bez zvýraznenia hrán, rozmazania a doostrenia, bez "
+"ditheringu a posterizácie, predvolené znaky, biele pozadie"
+
+#: src/photo_ascii_view.py:220
+msgid "Reset"
+msgstr "Obnoviť"
+
+#: src/photo_ascii_view.py:242
+msgid "Keep your artwork"
+msgstr "Uložte si grafiku"
+
+#: src/photo_ascii_view.py:243
+msgid ""
+"Save an editable project containing your original photo, conversion settings "
+"and a separate ASCII .txt asset."
+msgstr ""
+"Uloží upraviteľný projekt s pôvodnou fotografiou, nastaveniami prevodu a "
+"samostatným ASCII súborom .txt."
+
+#: src/photo_ascii_view.py:245
+msgid "Artwork name"
+msgstr "Názov grafiky"
+
+#: src/photo_ascii_view.py:248
+msgid "Save as New Artwork"
+msgstr "Uložiť ako novú grafiku"
+
+#: src/photo_ascii_view.py:253
+msgid ""
+"The source photo and settings are stored with each new artwork. Reopen the "
+"artwork later to continue converting. Use in Editor changes the open text "
+"only after its own Save."
+msgstr ""
+"Zdrojová fotografia a nastavenia sa ukladajú s každou novou grafikou. Neskôr "
+"ju znovu otvorte a pokračujte v prevode. Použiť v editore zmení otvorený "
+"text až po vlastnom uložení."
+
+#: src/photo_ascii_view.py:256
+msgid "No photo loaded"
+msgstr "Žiadna načítaná fotografia"
+
+#: src/photo_ascii_view.py:427
+msgid "Image must be a local file smaller than 25 MB."
+msgstr "Obrázok musí byť lokálny súbor menší ako 25 MB."
+
+#: src/photo_ascii_view.py:430
+msgid "Not a supported image."
+msgstr "Nepodporovaný obrázok."
+
+#: src/photo_ascii_view.py:433
+msgid "Image dimensions are too large."
+msgstr "Rozmery obrázka sú príliš veľké."
+
+#: src/photo_ascii_view.py:437
+msgid "Only PNG, JPEG, WebP and BMP are supported."
+msgstr "Podporované sú len PNG, JPEG, WebP a BMP."
+
+#: src/photo_ascii_view.py:443
+msgid "The photo changed while it was being opened. Retry the import."
+msgstr "Fotografia sa počas otvárania zmenila. Skúste import znova."
+
+#: src/photo_ascii_view.py:445
+msgid "Image must be RGB or RGBA."
+msgstr "Obrázok musí byť RGB alebo RGBA."
+
+#: src/photo_ascii_view.py:460
+msgid ""
+"Photo recipe loaded. This artwork also has manual text changes, which are "
+"not applied to the photo conversion. Saving a new variant will preserve both."
+msgstr ""
+"Recept fotografie načítaný. Táto grafika má aj ručné zmeny textu, ktoré sa "
+"na prevod fotografie neaplikujú. Uložením nového variantu sa zachovajú obe."
+
+#: src/photo_ascii_view.py:462
+msgid ""
+"Photo recipe reopened. Adjust the conversion, then Save as New Artwork to "
+"keep the original."
+msgstr ""
+"Recept fotografie znovu otvorený. Upravte prevod a potom ho uložte ako novú "
+"grafiku, aby originál zostal nezmenený."
+
+#: src/photo_presets.py:74
+msgid "Preset directory must be a regular directory."
+msgstr "Priečinok predvolieb musí byť bežný priečinok."
+
+#: src/photo_presets.py:78
+msgid "Preset directory is outside the configuration root."
+msgstr "Priečinok predvolieb je mimo konfiguračného koreňa."
+
+#: src/photo_presets.py:84
+msgid "Preset name must be text."
+msgstr "Názov predvoľby musí byť text."
+
+#: src/photo_presets.py:88
+msgid "Enter a preset name (1–60 characters, no controls)."
+msgstr "Zadajte názov predvoľby (1-60 znakov, bez riadiacich znakov)."
+
+#: src/photo_presets.py:95
+msgid "Not a saved custom preset."
+msgstr "Nie je uložená vlastná predvoľba."
+
+#: src/photo_presets.py:99
+msgid "Invalid preset key."
+msgstr "Neplatný kľúč predvoľby."
+
+#: src/photo_presets.py:107
+msgid "Preset file is missing or invalid."
+msgstr "Súbor predvoľby chýba alebo je neplatný."
+
+#: src/photo_presets.py:111
+msgid "Corrupt preset JSON."
+msgstr "Poškodený JSON predvoľby."
+
+#: src/photo_presets.py:115
+msgid "Unsupported preset format."
+msgstr "Nepodporovaný formát predvoľby."
+
+#: src/photo_presets.py:144
+msgid "Invalid photo conversion settings."
+msgstr "Neplatné nastavenia prevodu fotografie."
+
+#: src/photo_presets.py:152
+msgid "That preset name is already in use. Choose another name."
+msgstr "Tento názov predvoľby sa už používa. Vyberte iný."
+
+#: src/photo_presets.py:154
+msgid "The personal preset library is full (100 presets)."
+msgstr "Knižnica osobných predvolieb je plná (100 predvolieb)."
+
+#: src/photo_presets.py:157
+msgid "Preset name must contain letters or digits."
+msgstr "Názov predvoľby musí obsahovať písmená alebo číslice."
+
+#: src/photo_presets.py:166
+msgid "Preset is too large."
+msgstr "Predvoľba je príliš veľká."
+
+#: src/photo_presets.py:182
+msgid "Too many presets with the same name."
+msgstr "Príliš veľa predvolieb s rovnakým názvom."
+
+#: src/photo_project.py:57
+msgid "Not a managed artwork reference."
+msgstr "Nie je odkaz na spravovanú grafiku."
+
+#: src/photo_project.py:60
+msgid "Invalid artwork name."
+msgstr "Neplatný názov grafiky."
+
+#: src/photo_project.py:88
+msgid "Unknown or missing photo settings."
+msgstr "Neznáme alebo chýbajúce nastavenia fotografie."
+
+#: src/photo_project.py:118
+msgid "Invalid ASCII artwork."
+msgstr "Neplatná ASCII grafika."
+
+#: src/photo_project.py:121
+msgid "Artwork exceeds 2 MB."
+msgstr "Grafika presahuje 2 MB."
+
+#: src/photo_project.py:123
+msgid "Source photo is missing or exceeds 25 MB."
+msgstr "Zdrojová fotografia chýba alebo presahuje 25 MB."
+
+#: src/photo_project.py:125
+msgid "Unsupported image extension."
+msgstr "Nepodporovaná prípona obrázka."
+
+#: src/photo_project.py:127
+msgid "Invalid conversion settings."
+msgstr "Neplatné nastavenia prevodu."
+
+#: src/photo_project.py:158
+msgid "Project manifest too large."
+msgstr "Manifest projektu je príliš veľký."
+
+#: src/photo_project.py:180
+msgid "Too many artworks with that name."
+msgstr "Príliš veľa grafiky s týmto názvom."
+
+#: src/photo_project.py:188
+msgid "Project library cannot be a symlink."
+msgstr "Knižnica projektov nemôže byť symbolický odkaz."
+
+#: src/photo_project.py:190
+msgid "Artwork does not have a saved photo project."
+msgstr "Grafika nemá uložený projekt fotografie."
+
+#: src/photo_project.py:193
+msgid "Project metadata is missing or oversized."
+msgstr "Metadáta projektu chýbajú alebo sú príliš veľké."
+
+#: src/photo_project.py:197
+msgid "Invalid project metadata."
+msgstr "Neplatné metadáta projektu."
+
+#: src/photo_project.py:203
+msgid "Unsupported or mismatched project metadata."
+msgstr "Nepodporované alebo nezodpovedajúce metadáta projektu."
+
+#: src/photo_project.py:206
+msgid "Invalid embedded photo name."
+msgstr "Neplatný názov vloženej fotografie."
+
+#: src/photo_project.py:209
+msgid "Embedded source photo is missing or oversized."
+msgstr "Vložená zdrojová fotografia chýba alebo je príliš veľká."
+
+#: src/photo_project.py:211
+msgid "Embedded photo has been modified or damaged."
+msgstr "Vložená fotografia bola zmenená alebo poškodená."
+
+#: src/photo_project.py:215
+msgid "Invalid project checksum."
+msgstr "Neplatný kontrolný súčet projektu."
+
+#: src/photo_project.py:219
+msgid "Project artwork is missing or oversized."
+msgstr "Grafika projektu chýba alebo je príliš veľká."
+
+#: src/playlist_editor.py:53
+msgid "Playlist order"
+msgstr "Poradie playlistov"
+
+#: src/playlist_editor.py:54
+msgid "Playlists run from top to bottom."
+msgstr "Playlisty sa prehrávajú zhora nadol."
+
+#: src/playlist_editor.py:80
+msgid "Playlists"
+msgstr "Playlisty"
+
+#: src/playlist_editor.py:91 src/playlist_editor.py:216
+msgid "Effect gallery"
+msgstr "Galéria efektov"
+
+#: src/playlist_editor.py:99 src/preferences_gallery_view.py:134
+msgid "Search 37 effects"
+msgstr "Hľadať v 37 efektoch"
+
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
+msgid "Any duration"
+msgstr "Akékoľvek trvanie"
+
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
+#: src/preferences_gallery_view.py:138
+msgid "Short"
+msgstr "Krátke"
+
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
+#: src/preferences_gallery_view.py:138
+msgid "Medium"
+msgstr "Stredné"
+
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
+#: src/preferences_gallery_view.py:138
+msgid "Long"
+msgstr "Dlhé"
+
+#: src/playlist_editor.py:103
+msgid "Any intensity"
+msgstr "Akákoľvek intenzita"
+
+#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
+msgid "Gentle"
+msgstr "Jemné"
+
+#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
+msgid "Moderate"
+msgstr "Stredné"
+
+#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
+msgid "Energetic"
+msgstr "Energické"
+
+#: src/playlist_editor.py:139
+msgid "No effects match these filters."
+msgstr "Žiadne efekty nezodpovedajú týmto filtrom."
+
+#: src/playlist_editor.py:142
+msgid "Your playlist selection is unchanged."
+msgstr "Výber v playliste zostal nezmenený."
+
+#: src/playlist_editor.py:144 src/preferences_gallery_view.py:226
+msgid "Clear filters"
+msgstr "Vyčistiť filtre"
+
+#: src/playlist_editor.py:156
+msgid "Current playlist"
+msgstr "Aktuálny playlist"
+
+#: src/playlist_editor.py:157
+msgid "Playlist name"
+msgstr "Názov playlistu"
+
+#: src/playlist_editor.py:160
+msgid "Enabled"
+msgstr "Zapnutý"
+
+#: src/playlist_editor.py:163
+msgid "Shuffle effects"
+msgstr "Premiešať efekty"
+
+#: src/playlist_editor.py:163
+msgid "Otherwise use the listed order"
+msgstr "Inak sa použije uvedené poradie"
+
+#: src/playlist_editor.py:168
+msgid "Automatic playlists"
+msgstr "Automatické playlisty"
+
+#: src/playlist_editor.py:169
+msgid "Generate a playlist"
+msgstr "Vygenerovať playlist"
+
+#: src/playlist_editor.py:170
+msgid "Replace the unsaved editor sequence"
+msgstr "Nahradí neuloženú sekvenciu v editore"
+
+#: src/playlist_editor.py:182
+msgid "Generate"
+msgstr "Vygenerovať"
+
+#: src/playlist_editor.py:184
+msgid "Use suggested effect order"
+msgstr "Použiť navrhované poradie efektov"
+
+#: src/playlist_editor.py:185
+msgid "Replaces only the unsaved editor contents"
+msgstr "Nahradí len neuložený obsah editora"
+
+#: src/playlist_editor.py:188
+msgid "Generate from measurements"
+msgstr "Vygenerovať z meraní"
+
+#: src/playlist_editor.py:190
+msgid "Use measured durations"
+msgstr "Použiť namerané trvania"
+
+#: src/playlist_editor.py:191
+msgid "Duration estimates from effects you have run"
+msgstr "Odhady trvania z efektov, ktoré ste už spustili"
+
+#: src/playlist_editor.py:205
+msgid "Changes apply after Save and the next screensaver launch."
+msgstr "Zmeny sa prejavia po uložení a pri ďalšom spustení šetriča obrazovky."
+
+#: src/playlist_editor.py:210
+msgid "Playlist options"
+msgstr "Možnosti playlistu"
+
+#: src/playlist_editor.py:211
+msgid "Edit playlist name, shuffle, and automatic generation"
+msgstr "Upraviť názov playlistu, premiešavanie a automatické generovanie"
+
+#: src/playlist_editor.py:226
+msgid "Unsaved playlist changes"
+msgstr "Neuložené zmeny playlistu"
+
+#: src/playlist_editor.py:307
 msgid "No playlists"
 msgstr "Žiadne playlisty"
 
+#: src/playlist_editor.py:328
 msgid "Changes discarded."
 msgstr "Zmeny zahodené."
 
+#: src/playlist_editor.py:342
 msgid "Generated an editable sequence. Save to apply it."
 msgstr "Vygenerovaná upraviteľná sekvencia. Uložte ju na použitie."
 
+#: src/playlist_editor.py:358
 msgid "Created editable playlists from measured durations. Save to apply."
-msgstr "Vytvorené upraviteľné playlisty z nameraných trvaní. Uložte ich na použitie."
+msgstr ""
+"Vytvorené upraviteľné playlisty z nameraných trvaní. Uložte ich na použitie."
 
+#: src/playlist_editor.py:455 src/preferences_gallery_view.py:77
 msgid "Preview unavailable"
 msgstr "Ukážka nie je dostupná"
 
+#: src/playlist_editor.py:468 src/preferences_gallery_view.py:95
 msgid "Suggested duration and intensity, not measured"
 msgstr "Navrhované trvanie a intenzita, nie namerané"
 
+#: src/playlist_editor.py:508
 msgid "Keep at least one playlist. Disable it if you do not want to use it."
 msgstr "Ponechajte aspoň jeden playlist. Ak ho nechcete používať, vypnite ho."
 
+#: src/playlist_editor.py:527
 msgid "Saved. The next screensaver launch uses these playlists."
 msgstr "Uložené. Ďalšie spustenie šetriča obrazovky použije tieto playlisty."
 
+#: src/playlist_engine.py:44 src/playlist_engine.py:73
 msgid "playlists must be a list with at most 100 entries"
 msgstr "playlisty musia byť zoznam s najviac 100 položkami"
 
+#: src/playlist_engine.py:48 src/playlist_engine.py:77
 msgid "playlist entries must be objects"
 msgstr "položky playlistu musia byť objekty"
 
+#: src/playlist_engine.py:53 src/playlist_engine.py:82
 msgid "each playlist needs a nonempty name (max 80 chars)"
 msgstr "každý playlist potrebuje neprázdny názov (max 80 znakov)"
 
+#: src/playlist_engine.py:55 src/playlist_engine.py:84
 msgid "enabled must be a boolean"
 msgstr "enabled musí byť boolean"
 
+#: src/playlist_engine.py:57
 msgid "order must be sequential or shuffle"
 msgstr "order musí byť sequential alebo shuffle"
 
+#: src/playlist_engine.py:86
 msgid "order must be a string"
 msgstr "order musí byť reťazec"
 
+#: src/preferences_actions.py:33
 msgid "No artwork file"
 msgstr "Žiadny súbor grafiky"
 
+#: src/preferences_actions.py:45 src/preferences_controls.py:532
 msgid "Choose ASCII artwork"
 msgstr "Vyberte ASCII grafiku"
 
+#: src/preferences_actions.py:70
 msgid "Artwork must not contain NUL bytes."
 msgstr "Grafika nesmie obsahovať NUL bajty."
 
-msgid "Start or stop the idle watcher now. Turning it on also enables it for future logins."
-msgstr "Teraz spustí alebo zastaví sledovač nečinnosti. Zapnutím sa povolí aj pri ďalších prihláseniach."
+#: src/preferences_controls.py:35
+msgid ""
+"Start or stop the idle watcher now. Turning it on also enables it for future "
+"logins."
+msgstr ""
+"Teraz spustí alebo zastaví sledovač nečinnosti. Zapnutím sa povolí aj pri "
+"ďalších prihláseniach."
 
-msgid "Don't interrupt video, presentations, games or apps that inhibit idle/power management."
-msgstr "Neprerušovať video, prezentácie, hry ani aplikácie, ktoré blokujú režim nečinnosti alebo správy napájania."
+#: src/preferences_controls.py:40
+msgid ""
+"Don't interrupt video, presentations, games or apps that inhibit idle/power "
+"management."
+msgstr ""
+"Neprerušovať video, prezentácie, hry ani aplikácie, ktoré blokujú režim "
+"nečinnosti alebo správy napájania."
 
-msgid "Keep the screen unlocked while the screensaver is showing. The lock screen still appears if you lock manually."
-msgstr "Ponechá obrazovku odomknutú, kým beží šetrič. Pri ručnom uzamknutí sa uzamknutá obrazovka zobrazí."
+#: src/preferences_controls.py:42
+msgid ""
+"Keep the screen unlocked while the screensaver is showing. The lock screen "
+"still appears if you lock manually."
+msgstr ""
+"Ponechá obrazovku odomknutú, kým beží šetrič. Pri ručnom uzamknutí sa "
+"uzamknutá obrazovka zobrazí."
 
-msgid "Don't start automatically when the foreground window is fullscreen. Requires optional KWin helper on Wayland."
-msgstr "Nespúšťať automaticky, keď je okno v popredí na celú obrazovku. Na Waylande vyžaduje voliteľný pomocník KWin."
+#: src/preferences_controls.py:44
+msgid ""
+"Don't start automatically when the foreground window is fullscreen. Requires "
+"optional KWin helper on Wayland."
+msgstr ""
+"Nespúšťať automaticky, keď je okno v popredí na celú obrazovku. Na Waylande "
+"vyžaduje voliteľný pomocník KWin."
 
+#: src/preferences_controls.py:47
 msgid "Interface language. Applies after restarting ASCII Saver."
 msgstr "Jazyk rozhrania. Prejaví sa po reštarte ASCII Saver."
 
-msgid "Background color of the terminal; affects all monitors unless independently configured"
-msgstr "Farba pozadia terminálu, ovplyvní všetky monitory, ak nemajú vlastné nastavenie"
+#: src/preferences_controls.py:54
+msgid ""
+"Background color of the terminal; affects all monitors unless independently "
+"configured"
+msgstr ""
+"Farba pozadia terminálu, ovplyvní všetky monitory, ak nemajú vlastné "
+"nastavenie"
 
-msgid "Keep the completed logo visible before the next animation. Set 0 for immediate transitions."
-msgstr "Nechá hotové logo viditeľné pred ďalšou animáciou. Hodnota 0 znamená okamžitý prechod."
+#: src/preferences_controls.py:60
+msgid ""
+"Keep the completed logo visible before the next animation. Set 0 for "
+"immediate transitions."
+msgstr ""
+"Nechá hotové logo viditeľné pred ďalšou animáciou. Hodnota 0 znamená "
+"okamžitý prechod."
 
-msgid "Frame pacing multiplier. Lower values slow visual updates; some timed effects may not change total duration."
-msgstr "Násobiteľ tempa snímok. Nižšie hodnoty spomaľujú vizuálne aktualizácie, niektoré časované efekty však nezmenia celkové trvanie."
+#: src/preferences_controls.py:64
+msgid ""
+"Frame pacing multiplier. Lower values slow visual updates; some timed "
+"effects may not change total duration."
+msgstr ""
+"Násobiteľ tempa snímok. Nižšie hodnoty spomaľujú vizuálne aktualizácie, "
+"niektoré časované efekty však nezmenia celkové trvanie."
 
-msgid "Repeat each generated frame at the FPS cap without advancing the animation. 2 means roughly half-speed animation while retaining output cadence. Uses the reference Rust renderer."
-msgstr "Zopakuje každú vygenerovanú snímku pri limitnom FPS bez posunu animácie. Hodnota 2 znamená približne polovičnú rýchlosť animácie pri zachovanom tempe výstupu. Používa referenčný Rust vykresľovač."
+#: src/preferences_controls.py:68
+msgid ""
+"Repeat each generated frame at the FPS cap without advancing the animation. "
+"2 means roughly half-speed animation while retaining output cadence. Uses "
+"the reference Rust renderer."
+msgstr ""
+"Zopakuje každú vygenerovanú snímku pri limitnom FPS bez posunu animácie. "
+"Hodnota 2 znamená približne polovičnú rýchlosť animácie pri zachovanom tempe "
+"výstupu. Používa referenčný Rust vykresľovač."
 
-msgid "Changes the internal clock for effects driven by elapsed time. Does not alter FPS cap. Frame-step-based effects do not respond to this control."
-msgstr "Mení interné hodiny efektov riadených uplynutým časom. Nemení limit FPS. Efekty riadené krokom snímky na tento ovládač nereagujú."
+#: src/preferences_controls.py:71
+msgid ""
+"Changes the internal clock for effects driven by elapsed time. Does not "
+"alter FPS cap. Frame-step-based effects do not respond to this control."
+msgstr ""
+"Mení interné hodiny efektov riadených uplynutým časom. Nemení limit FPS. "
+"Efekty riadené krokom snímky na tento ovládač nereagujú."
 
-msgid "Time dilation of ttfx frame delays. 2× keeps each animation step twice as long; it also lowers actual FPS. This is not independent simulation-time scaling."
-msgstr "Časová dilatácia oneskorení snímok ttfx. 2× zachová každý krok animácie dvakrát dlhší, zároveň zníži skutočné FPS. Nie je to nezávislé škálovanie simulačného času."
+#: src/preferences_controls.py:74
+msgid ""
+"Time dilation of ttfx frame delays. 2× keeps each animation step twice as "
+"long; it also lowers actual FPS. This is not independent simulation-time "
+"scaling."
+msgstr ""
+"Časová dilatácia oneskorení snímok ttfx. 2× zachová každý krok animácie "
+"dvakrát dlhší, zároveň zníži skutočné FPS. Nie je to nezávislé škálovanie "
+"simulačného času."
 
-msgid "Off keeps the animations' original RGB colors; your palette still colors unstyled effects."
-msgstr "Vypnuté zachová pôvodné RGB farby animácií, paleta stále farbí efekty bez vlastných farieb."
+#: src/preferences_controls.py:82
+msgid ""
+"Off keeps the animations' original RGB colors; your palette still colors "
+"unstyled effects."
+msgstr ""
+"Vypnuté zachová pôvodné RGB farby animácií, paleta stále farbí efekty bez "
+"vlastných farieb."
 
-msgid "Go from first to last color and back without jumping from last to first. For palettes with three or more colors."
-msgstr "Prejde od prvej farby po poslednú a späť bez skoku z poslednej na prvú. Pre palety s tromi a viac farbami."
+#: src/preferences_controls.py:85
+msgid ""
+"Go from first to last color and back without jumping from last to first. For "
+"palettes with three or more colors."
+msgstr ""
+"Prejde od prvej farby po poslednú a späť bez skoku z poslednej na prvú. Pre "
+"palety s tromi a viac farbami."
 
-msgid "1 means a different palette color each effect. Higher values interpolate gradually between effects, never during one effect."
-msgstr "1 znamená inú farbu palety pri každom efekte. Vyššie hodnoty plynule prechádzajú medzi efektmi, nikdy počas jedného efektu."
+#: src/preferences_controls.py:87
+msgid ""
+"1 means a different palette color each effect. Higher values interpolate "
+"gradually between effects, never during one effect."
+msgstr ""
+"1 znamená inú farbu palety pri každom efekte. Vyššie hodnoty plynule "
+"prechádzajú medzi efektmi, nikdy počas jedného efektu."
 
-msgid "Fit the artwork in independent or shared monitor mode. Off always restores your saved font size."
-msgstr "Prispôsobí grafiku v nezávislom alebo zdieľanom režime monitorov. Vypnuté vždy obnoví uloženú veľkosť písma."
+#: src/preferences_controls.py:90
+msgid ""
+"Fit the artwork in independent or shared monitor mode. Off always restores "
+"your saved font size."
+msgstr ""
+"Prispôsobí grafiku v nezávislom alebo zdieľanom režime monitorov. Vypnuté "
+"vždy obnoví uloženú veľkosť písma."
 
+#: src/preferences_controls.py:103 src/preferences_controls.py:381
 msgid "Add color"
 msgstr "Pridať farbu"
 
+#: src/preferences_controls.py:105 src/preferences_controls.py:383
 msgid "Remove last"
 msgstr "Odstrániť poslednú"
 
+#: src/preferences_controls.py:108
 msgid "Restore default palette"
 msgstr "Obnoviť predvolenú paletu"
 
+#: src/preferences_controls.py:126
 msgid "Artwork"
 msgstr "Grafika"
 
+#: src/preferences_controls.py:126
 msgid "Default ASCII artwork for displays without their own file."
 msgstr "Predvolená ASCII grafika pre displeje bez vlastného súboru."
 
+#: src/preferences_controls.py:139 src/preferences_controls.py:408
 msgid "Choose…"
 msgstr "Vybrať…"
 
+#: src/preferences_controls.py:140
 msgid "Use another text artwork as the default"
 msgstr "Použiť inú textovú grafiku ako predvolenú"
 
+#: src/preferences_controls.py:143
 msgid "Browse, create and edit every saved artwork"
 msgstr "Prehliadať, vytvárať a upravovať všetku uloženú grafiku"
 
+#: src/preferences_controls.py:145 src/preferences_controls.py:411
 msgid "Edit"
 msgstr "Upraviť"
 
+#: src/preferences_controls.py:146
 msgid "Open the default artwork in the editor"
 msgstr "Otvorí predvolenú grafiku v editore"
 
+#: src/preferences_controls.py:150
 msgid "Restore the artwork shipped with ASCII Saver"
 msgstr "Obnoviť grafiku dodávanú s ASCII Saver"
 
+#: src/preferences_controls.py:159
 msgid "Default artwork"
 msgstr "Predvolená grafika"
 
+#: src/preferences_controls.py:160
 msgid "Text files in ~/.config/ascii-saver/"
 msgstr "Textové súbory v ~/.config/ascii-saver/"
 
+#: src/preferences_controls.py:303
 msgid "No conflicting installation detected; this build is authoritative."
 msgstr "Nezistená žiadna konfliktná inštalácia, táto zostava je hlavná."
 
+#: src/preferences_controls.py:333
 msgid "Separate window"
 msgstr "Samostatné okno"
 
+#: src/preferences_controls.py:334
 msgid "Pinned in library"
 msgstr "Pripnuté v knižnici"
 
-msgid "Separate opens a large window that stays open during keyboard/mouse input. Pinned keeps a compact live terminal below the scrollable effect cards."
-msgstr "Samostatné otvorí veľké okno, ktoré zostane otvorené pri vstupe z klávesnice a myši. Pripnuté drží kompaktný živý terminál pod posúvateľnými kartami efektov."
+#: src/preferences_controls.py:337
+msgid ""
+"Separate opens a large window that stays open during keyboard/mouse input. "
+"Pinned keeps a compact live terminal below the scrollable effect cards."
+msgstr ""
+"Samostatné otvorí veľké okno, ktoré zostane otvorené pri vstupe z klávesnice "
+"a myši. Pripnuté drží kompaktný živý terminál pod posúvateľnými kartami "
+"efektov."
 
-msgid "Play effects in your ordered playlists instead of choosing randomly. Use Playlist Editor to arrange them."
-msgstr "Prehráva efekty v zoradených playlistoch namiesto náhodného výberu. Poradie upravíte v editore playlistov."
+#: src/preferences_controls.py:341
+msgid ""
+"Play effects in your ordered playlists instead of choosing randomly. Use "
+"Playlist Editor to arrange them."
+msgstr ""
+"Prehráva efekty v zoradených playlistoch namiesto náhodného výberu. Poradie "
+"upravíte v editore playlistov."
 
-msgid "Off: same effects and display settings on both screens. On: separate FPS, palette and artwork per monitor, with optional synchronized effects."
-msgstr "Vypnuté: rovnaké efekty a nastavenia displeja na oboch obrazovkách. Zapnuté: samostatné FPS, paleta a grafika pre každý monitor, s voliteľnou synchronizáciou efektov."
+#: src/preferences_controls.py:343
+msgid ""
+"Off: same effects and display settings on both screens. On: separate FPS, "
+"palette and artwork per monitor, with optional synchronized effects."
+msgstr ""
+"Vypnuté: rovnaké efekty a nastavenia displeja na oboch obrazovkách. Zapnuté: "
+"samostatné FPS, paleta a grafika pre každý monitor, s voliteľnou "
+"synchronizáciou efektov."
 
-msgid "Same effect sequence across screens. Waits for slowest monitor between effects; exact frames may differ."
-msgstr "Rovnaká sekvencia efektov na všetkých obrazovkách. Medzi efektmi čaká na najpomalší monitor, presné snímky sa môžu líšiť."
+#: src/preferences_controls.py:345
+msgid ""
+"Same effect sequence across screens. Waits for slowest monitor between "
+"effects; exact frames may differ."
+msgstr ""
+"Rovnaká sekvencia efektov na všetkých obrazovkách. Medzi efektmi čaká na "
+"najpomalší monitor, presné snímky sa môžu líšiť."
 
+#: src/preferences_controls.py:346
 msgid "Per-display frame rates"
 msgstr "Snímková frekvencia jednotlivých displejov"
 
+#: src/preferences_controls.py:347
 msgid "Per-display palettes"
 msgstr "Palety jednotlivých displejov"
 
+#: src/preferences_controls.py:348
 msgid "Per-display artwork"
 msgstr "Grafika jednotlivých displejov"
 
+#: src/preferences_controls.py:367
 msgid "Output FPS cap"
 msgstr "Limit FPS výstupu"
 
+#: src/preferences_controls.py:386
 msgid "Use shared palette colors"
 msgstr "Použiť farby zdieľanej palety"
 
+#: src/preferences_controls.py:409
 msgid "Add or choose a text artwork file"
 msgstr "Pridať alebo vybrať súbor textovej grafiky"
 
+#: src/preferences_controls.py:412
 msgid "Open this monitor's artwork in your text editor"
 msgstr "Otvorí grafiku tohto monitora v textovom editore"
 
+#: src/preferences_controls.py:416
 msgid "Use default artwork"
 msgstr "Použiť predvolenú grafiku"
 
+#: src/preferences_controls.py:438
 msgid "Text files in ~/.config/ascii-saver/artworks/"
 msgstr "Textové súbory v ~/.config/ascii-saver/artworks/"
 
+#: src/preferences_gallery.py:173
 msgid "Preview stopped"
 msgstr "Ukážka zastavená"
 
+#: src/preferences_gallery_view.py:131
 msgid "Enabled animations"
 msgstr "Zapnuté animácie"
 
+#: src/preferences_gallery_view.py:135
 msgid "Filter effects by name without changing which effects are enabled"
 msgstr "Filtruje efekty podľa názvu bez zmeny toho, ktoré sú zapnuté"
 
+#: src/preferences_gallery_view.py:138
 msgid "All durations"
 msgstr "Všetky trvania"
 
+#: src/preferences_gallery_view.py:139
 msgid "Suggested durations, not measured on your computer"
 msgstr "Navrhované trvania, nie namerané na vašom počítači"
 
+#: src/preferences_gallery_view.py:142
 msgid "All intensities"
 msgstr "Všetky intenzity"
 
+#: src/preferences_gallery_view.py:143
 msgid "Qualitative intensity classification"
 msgstr "Kvalitatívne zaradenie intenzity"
 
+#: src/preferences_gallery_view.py:153
 msgid "Play preview:"
 msgstr "Ukážka prehrávania:"
 
+#: src/preferences_gallery_view.py:155
 msgid "Large separate window"
 msgstr "Veľké samostatné okno"
 
+#: src/preferences_gallery_view.py:155
 msgid "Pinned below effect cards"
 msgstr "Pripnuté pod kartami efektov"
 
-msgid "Separate: freely resizable, stays open on input. Pinned: compact preview remains visible while you scroll."
-msgstr "Samostatné: voľne meniteľná veľkosť, zostane otvorené pri vstupe. Pripnuté: kompaktná ukážka zostane viditeľná pri posúvaní."
+#: src/preferences_gallery_view.py:158
+msgid ""
+"Separate: freely resizable, stays open on input. Pinned: compact preview "
+"remains visible while you scroll."
+msgstr ""
+"Samostatné: voľne meniteľná veľkosť, zostane otvorené pri vstupe. Pripnuté: "
+"kompaktná ukážka zostane viditeľná pri posúvaní."
 
+#: src/preferences_gallery_view.py:164
 msgid "Replay last effect"
 msgstr "Prehrať posledný efekt znova"
 
-msgid "Open the last played effect again, including after closing the pinned preview"
-msgstr "Znovu otvorí naposledy prehrávaný efekt, aj po zavretí pripnutej ukážky"
+#: src/preferences_gallery_view.py:167
+msgid ""
+"Open the last played effect again, including after closing the pinned preview"
+msgstr ""
+"Znovu otvorí naposledy prehrávaný efekt, aj po zavretí pripnutej ukážky"
 
+#: src/preferences_gallery_view.py:173
 msgid "Select Play on an effect to preview it"
 msgstr "Vyberte Prehrať pri efekte na zobrazenie ukážky"
 
+#: src/preferences_gallery_view.py:177
 msgid "Close preview"
 msgstr "Zavrieť ukážku"
 
+#: src/preferences_gallery_view.py:224
 msgid "No matching effects"
 msgstr "Žiadne zodpovedajúce efekty"
 
-msgid "Try another search or clear the filters. Your enabled effects are unchanged."
-msgstr "Skúste iné hľadanie alebo vyčistite filtre. Zapnuté efekty zostávajú nezmenené."
+#: src/preferences_gallery_view.py:225
+msgid ""
+"Try another search or clear the filters. Your enabled effects are unchanged."
+msgstr ""
+"Skúste iné hľadanie alebo vyčistite filtre. Zapnuté efekty zostávajú "
+"nezmenené."
 
+#: src/preferences_gallery_view.py:242 src/preferences_shell.py:65
 msgid "Unsaved changes"
 msgstr "Neuložené zmeny"
 
+#: src/preferences_model.py:44
 msgid "Enable at least one playlist before turning on playlist mode."
 msgstr "Pred zapnutím režimu playlistov povoľte aspoň jeden playlist."
 
+#: src/preferences_model.py:47
 msgid "Choose a terminal font."
 msgstr "Vyberte písmo terminálu."
 
+#: src/preferences_model.py:49
 msgid "Background must be a six-digit #RRGGBB color."
 msgstr "Pozadie musí byť šesťciferná farba #RRGGBB."
 
+#: src/preferences_model.py:52
 msgid "Excluded effect names cannot be empty or start with '-'."
 msgstr "Názvy vylúčených efektov nesmú byť prázdne ani začínať na '-'."
 
+#: src/preferences_pages.py:23
 msgid "Respect application inhibitors"
 msgstr "Rešpektovať blokovanie aplikáciami"
 
+#: src/preferences_pages.py:24
 msgid "Inhibit screen lock while running"
 msgstr "Zablokovať uzamknutie obrazovky počas behu"
 
+#: src/preferences_pages.py:25
 msgid "Protect fullscreen apps"
 msgstr "Nezobrazovať cez celoobrazovkové aplikácie"
 
+#: src/preferences_pages.py:26
 msgid "Idle delay (seconds)"
 msgstr "Oneskorenie pri nečinnosti (sekundy)"
 
+#: src/preferences_pages.py:27
 msgid "Interface language"
 msgstr "Jazyk rozhrania"
 
+#: src/preferences_pages.py:28
 msgid "Terminal font"
 msgstr "Písmo terminálu"
 
+#: src/preferences_pages.py:29
 msgid "Background color"
 msgstr "Farba pozadia"
 
+#: src/preferences_pages.py:30
 msgid "Override effect RGB colors"
 msgstr "Prepísať RGB farby efektov"
 
+#: src/preferences_pages.py:31
 msgid "Cycle through palette colors"
 msgstr "Striedať farby palety"
 
+#: src/preferences_pages.py:32
 msgid "Reverse palette at the ends"
 msgstr "Obrátiť paletu na koncoch"
 
+#: src/preferences_pages.py:33
 msgid "Effects per color transition"
 msgstr "Efekty na prechod farby"
 
+#: src/preferences_pages.py:34
 msgid "Shared palette"
 msgstr "Zdieľaná paleta"
 
+#: src/preferences_pages.py:35
 msgid "Different palettes on each display"
 msgstr "Iná paleta pre každý displej"
 
+#: src/preferences_pages.py:36
 msgid "Target output FPS"
 msgstr "Cieľové FPS výstupu"
 
+#: src/preferences_pages.py:37
 msgid "Keep final rendered frame (seconds)"
 msgstr "Ponechať poslednú snímku (sekundy)"
 
+#: src/preferences_pages.py:38
 msgid "Use ordered playlists"
 msgstr "Používať zoradené playlisty"
 
+#: src/preferences_pages.py:39
 msgid "Independent monitor settings"
 msgstr "Samostatné nastavenia monitorov"
 
-msgid "Start the idle watcher at login and show the screensaver when the desktop is idle."
-msgstr "Spustí sledovač nečinnosti pri prihlásení a pri nečinnosti zobrazí šetrič obrazovky."
+#: src/preferences_pages.py:42
+msgid ""
+"Start the idle watcher at login and show the screensaver when the desktop is "
+"idle."
+msgstr ""
+"Spustí sledovač nečinnosti pri prihlásení a pri nečinnosti zobrazí šetrič "
+"obrazovky."
 
+#: src/preferences_pages.py:43
 msgid "Do not interrupt videos, games and presentations."
 msgstr "Neprerušovať videá, hry a prezentácie."
 
-msgid "Keep the animation instead of handing off to the lock screen. A manual lock still ends it."
-msgstr "Ponechá animáciu namiesto prechodu na uzamknutú obrazovku. Ručné uzamknutie ju ukončí."
+#: src/preferences_pages.py:44
+msgid ""
+"Keep the animation instead of handing off to the lock screen. A manual lock "
+"still ends it."
+msgstr ""
+"Ponechá animáciu namiesto prechodu na uzamknutú obrazovku. Ručné uzamknutie "
+"ju ukončí."
 
+#: src/preferences_pages.py:45
 msgid "Avoid launching over fullscreen windows (requires the KWin helper)."
 msgstr "Nespúšťať cez okná na celú obrazovku (vyžaduje pomocník KWin)."
 
+#: src/preferences_pages.py:47
 msgid "Applies after restarting ASCII Saver."
 msgstr "Prejaví sa po reštarte ASCII Saver."
 
+#: src/preferences_pages.py:50
 msgid "Turn off to preserve the original colors generated by each animation."
 msgstr "Vypnutím zachováte pôvodné farby vytvorené animáciami."
 
-msgid "1 = next color each effect; higher values blend gradually between effects."
-msgstr "1 = iná farba pri každom efekte, vyššie hodnoty plynulo prechádzajú medzi efektmi."
+#: src/preferences_pages.py:52
+msgid ""
+"1 = next color each effect; higher values blend gradually between effects."
+msgstr ""
+"1 = iná farba pri každom efekte, vyššie hodnoty plynulo prechádzajú medzi "
+"efektmi."
 
-msgid "Frame-rate limit for shared monitors; not the compositor's presented FPS."
-msgstr "Limit snímkovej frekvencie pre zdieľané monitory, nie zobrazené FPS kompozítora."
+#: src/preferences_pages.py:53
+msgid ""
+"Frame-rate limit for shared monitors; not the compositor's presented FPS."
+msgstr ""
+"Limit snímkovej frekvencie pre zdieľané monitory, nie zobrazené FPS "
+"kompozítora."
 
+#: src/preferences_pages.py:54
 msgid "Preserve the exact terminal frame and its ANSI colors."
 msgstr "Zachová presnú snímku terminálu aj jej ANSI farby."
 
+#: src/preferences_pages.py:55
 msgid "Use Playlist Editor to determine effect order."
 msgstr "Poradie efektov určí editor playlistov."
 
+#: src/preferences_pages.py:56
 msgid "Configure individual FPS, artwork and effect synchronization."
-msgstr "Nastavte samostatné FPS, grafiku a synchronizáciu efektov pre každý monitor."
+msgstr ""
+"Nastavte samostatné FPS, grafiku a synchronizáciu efektov pre každý monitor."
 
+#: src/preferences_pages.py:57
 msgid "Override shared colors for selected displays."
 msgstr "Prepíše zdieľané farby pre vybrané displeje."
 
+#: src/preferences_pages.py:62
 msgid "Color transitions"
 msgstr "Prechody farieb"
 
+#: src/preferences_pages.py:62
 msgid "Direction and blending between effects"
 msgstr "Smer a miešanie medzi efektmi"
 
+#: src/preferences_pages.py:98
 msgid "Restore default background color"
 msgstr "Obnoviť predvolenú farbu pozadia"
 
+#: src/preferences_pages.py:116
 msgid "Palette colors change between effects, never mid-animation."
 msgstr "Farby palety sa menia medzi efektmi, nikdy počas animácie."
 
+#: src/preferences_pages.py:125
 msgid "Advanced"
 msgstr "Pokročilé"
 
+#: src/preferences_pages.py:126
 msgid "Animation timing"
 msgstr "Časovanie animácie"
 
+#: src/preferences_pages.py:127
 msgid "Separate playback pacing from animation simulation; expand for details"
-msgstr "Oddelí tempo prehrávania od simulácie animácie, rozbaľte pre podrobnosti"
+msgstr ""
+"Oddelí tempo prehrávania od simulácie animácie, rozbaľte pre podrobnosti"
 
+#: src/preferences_pages.py:149
 msgid "Auto-fit artwork"
 msgstr "Automaticky prispôsobiť grafiku"
 
-msgid "Independent: fit each display separately. Shared: use the smallest font needed to fit every display. Off: always use configured font."
-msgstr "Nezávislé: prispôsobí každý displej samostatne. Zdieľané: použije najmenšie písmo, ktoré sa zmestí na všetky displeje. Vypnuté: vždy použije nastavené písmo."
+#: src/preferences_pages.py:151
+msgid ""
+"Independent: fit each display separately. Shared: use the smallest font "
+"needed to fit every display. Off: always use configured font."
+msgstr ""
+"Nezávislé: prispôsobí každý displej samostatne. Zdieľané: použije najmenšie "
+"písmo, ktoré sa zmestí na všetky displeje. Vypnuté: vždy použije nastavené "
+"písmo."
 
+#: src/preferences_pages.py:161
 msgid "Independent display behavior"
 msgstr "Správanie samostatných displejov"
 
+#: src/preferences_pages.py:162
 msgid "Synchronize effect order"
 msgstr "Synchronizovať poradie efektov"
 
-msgid "Wait for every monitor to finish its effect and artwork hold before moving on."
-msgstr "Pred ďalším efektom čaká, kým všetky monitory dokončia efekt a pridržanie grafiky."
+#: src/preferences_pages.py:163
+msgid ""
+"Wait for every monitor to finish its effect and artwork hold before moving "
+"on."
+msgstr ""
+"Pred ďalším efektom čaká, kým všetky monitory dokončia efekt a pridržanie "
+"grafiky."
 
+#: src/preferences_pages.py:173 src/preferences_shell.py:23
 msgid "Tools"
 msgstr "Nástroje"
 
+#: src/preferences_pages.py:185
 msgid "Development"
 msgstr "Vývoj"
 
-msgid "Source installation; it cannot share one idle-watcher lock with a release package."
-msgstr "Inštalácia zo zdrojov nemôže zdieľať zámok sledovača nečinnosti s balíčkom vydania."
+#: src/preferences_pages.py:186
+msgid ""
+"Source installation; it cannot share one idle-watcher lock with a release "
+"package."
+msgstr ""
+"Inštalácia zo zdrojov nemôže zdieľať zámok sledovača nečinnosti s balíčkom "
+"vydania."
 
+#: src/preferences_pages.py:189
 msgid "Installation conflicts"
 msgstr "Konflikty inštalácií"
 
+#: src/preferences_pages.py:192
 msgid "Stop another installation's watcher and make this build authoritative."
 msgstr "Zastaví sledovač inej inštalácie a nastaví túto zostavu ako hlavnú."
 
+#: src/preferences_pages.py:209
 msgid "Advanced playlist editing"
 msgstr "Pokročilá úprava playlistov"
 
+#: src/preferences_pages.py:210
 msgid "Raw playlist JSON"
 msgstr "JSON playlistov"
 
+#: src/preferences_pages.py:210
 msgid "Open Editor"
 msgstr "Otvoriť editor"
 
+#: src/preferences_pages.py:212
 msgid "For advanced users; normal playlist editing uses Playlist Editor."
-msgstr "Pre pokročilých, bežná úprava playlistov prebieha v editore playlistov."
+msgstr ""
+"Pre pokročilých, bežná úprava playlistov prebieha v editore playlistov."
 
+#: src/preferences_pages.py:221
 msgid "Playlist JSON"
 msgstr "JSON playlistov"
 
+#: src/preferences_pages.py:226
 msgid "Apply to Preferences"
 msgstr "Použiť v nastaveniach"
 
+#: src/preferences_shell.py:18
 msgid "Appearance"
 msgstr "Vzhľad"
 
+#: src/preferences_shell.py:19
 msgid "Displays"
 msgstr "Displeje"
 
+#: src/preferences_shell.py:20
 msgid "Animations"
 msgstr "Animácie"
 
+#: src/preferences_shell.py:92
 msgid "Choose preferences section"
 msgstr "Vyberte sekciu nastavení"
 
+#: src/preview_asset.py:26
 msgid "preview dimensions or frame count out of bounds"
 msgstr "rozmery alebo počet snímok ukážky sú mimo rozsahu"
 
+#: src/preview_asset.py:28
 msgid "invalid preview frame delays"
 msgstr "neplatné oneskorenia snímok ukážky"
 
+#: src/preview_asset.py:39
 msgid "corrupt preview pixel data"
 msgstr "poškodené pixelové dáta ukážky"
 
+#: src/preview_asset.py:51
 msgid "corrupt preview coverage mask"
 msgstr "poškodená maska pokrytia ukážky"
 
+#: src/preview_tint.py:24
 msgid "RGBA frame size is not a multiple of four"
 msgstr "veľkosť RGBA snímky nie je násobok štyroch"
 
+#: src/spawn_events.py:13
 msgid "successful launch needs a positive PID"
 msgstr "úspešné spustenie potrebuje kladné PID"
 
+#: src/status_model.py:10
 msgid "Paused · Start Now and Preview still work"
 msgstr "Pozastavené · Spustiť teraz a ukážka fungujú"
 
+#: src/status_model.py:12
 msgid "Enabled · idle watcher not detected"
 msgstr "Zapnuté · sledovač nečinnosti sa nenašiel"
 
+#: src/status_model.py:13
 msgid "Enabled · launches the screensaver after the idle delay"
 msgstr "Zapnuté · po oneskorení nečinnosti spustí šetrič"
 
+#: src/status_model.py:23
 msgid "Preview running"
 msgstr "Beží ukážka"
 
+#: src/status_model.py:23
 msgid "Fullscreen running"
 msgstr "Beží na celej obrazovke"
 
+#: src/status_model.py:23
 msgid "Stopped"
 msgstr "Zastavené"
 
+#: src/status_model.py:24
 msgid "Monitoring"
 msgstr "Sleduje"
 
+#: src/status_model.py:24
 msgid "Running (automatic launch disabled)"
 msgstr "Beží (automatické spúšťanie vypnuté)"
 
+#: src/status_model.py:24
 msgid "Not running"
 msgstr "Nebeží"
 
+#: src/updates_ui.py:29
 msgid "Updates"
 msgstr "Aktualizácie"
 
+#: src/updates_ui.py:32
 msgid "Not checked yet"
 msgstr "Zatiaľ neoverené"
 
+#: src/updates_ui.py:35
 msgid "Check for updates automatically"
 msgstr "Automaticky kontrolovať aktualizácie"
 
+#: src/updates_ui.py:36
 msgid "Installs when the app closes."
 msgstr "Nainštaluje sa po zatvorení aplikácie."
 
+#: src/updates_ui.py:38 src/updates_ui.py:162
 msgid "Check for updates"
 msgstr "Skontrolovať aktualizácie"
 
+#: src/updates_ui.py:42
 msgid "Check now"
 msgstr "Skontrolovať teraz"
 
+#: src/updates_ui.py:45
 msgid "Install and restart"
 msgstr "Nainštalovať a reštartovať"
 
+#: src/updates_ui.py:56
 msgid "This build does not update itself"
 msgstr "Táto zostava sa neaktualizuje sama"
 
+#: src/updates_ui.py:119
 msgid "Checking for updates..."
 msgstr "Kontrola aktualizácií..."
 
+#: src/updates_ui.py:158
 msgid "Install update"
 msgstr "Nainštalovať aktualizáciu"

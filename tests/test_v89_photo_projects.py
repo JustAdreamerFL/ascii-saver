@@ -162,7 +162,7 @@ class PhotoUIContractTests(unittest.TestCase):
         view = (SRC / 'photo_ascii_view.py').read_text()
         ast.parse(editor)
         ast.parse(view)
-        self.assertIn('reference_for_artwork(self.config_dir, path)', editor)
+        self.assertIn('reference_for_artwork(self.config_dir, self.path)', editor)
         self.assertIn('reopen = Gtk.Button(label="Reopen Photo")', editor)
         self.assertIn('def _reopen_photo(', editor)
         self.assertIn('if self._photo_window is not None:', editor)

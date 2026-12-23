@@ -15,7 +15,7 @@ from i18n import _
 
 class ArtworkEditor(Adw.Window):
     def __init__(self, parent, path: Path, on_finished=None, config_dir=None):
-        super().__init__(transient_for=parent, title=f"Edit Artwork · {path.name}")
+        super().__init__(transient_for=parent, title=f"{_('Edit Artwork')} · {path.name}")
         install_close_shortcuts(self, Gtk, Gdk)
         self.set_default_size(850, 650)
         self.path = path
@@ -39,6 +39,22 @@ class ArtworkEditor(Adw.Window):
         self.connect("close-request", self._close_requested)
 
         toolbar = Adw.ToolbarView()
+        self._build_header(toolbar)
+        self._build_retouch_bar(toolbar)
+        self._build_canvas_controls(toolbar)
+        self.ink_entry.connect("changed", self._sync_popover_ink)
+        self.canvas_ink.connect("changed", self._sync_canvas_ink)
+        self._build_editor(toolbar)
+        self.toasts = Adw.ToastOverlay()
+        self.toasts.set_child(toolbar)
+        self.set_content(self.toasts)
+        self._changed()
+        self._sync_retouch_history()
+        # A visual editor should open as a visual editor, not a hidden text area.
+        # Oversized or non-cell-width artwork gracefully remains in Text mode.
+        self.draw_mode.set_active(True)
+
+    def _build_header(self, toolbar):
         header = Adw.HeaderBar()
         cancel = Gtk.Button(label=_("Close"))
         cancel.connect("clicked", lambda *_: self.close())
@@ -47,16 +63,11 @@ class ArtworkEditor(Adw.Window):
         templates.set_tooltip_text(_("Start from an editable, original ASCII template"))
         templates.connect("clicked", self._open_templates)
         header.pack_start(templates)
-        retouch = Gtk.MenuButton(label=_("Retouch"))
-        retouch.set_tooltip_text(_("Paint or erase a character, mirror selected art and undo edits"))
-        retouch.set_popover(self._build_retouch_popover())
-        # Keep the already-crowded header at its previous width. Retouch lives
-        # on a compact secondary bar instead of adding a seventh header action.
         photo = Gtk.Button(label=_("Photo to ASCII"))
         photo.set_tooltip_text(_("Convert an image and compare it with editable ASCII art"))
         photo.connect("clicked", self._open_photo)
         header.pack_start(photo)
-        self._saved_photo_reference = reference_for_artwork(self.config_dir, path)
+        self._saved_photo_reference = reference_for_artwork(self.config_dir, self.path)
         if self._saved_photo_reference is not None:
             reopen = Gtk.Button(label=_("Reopen Photo"))
             reopen.set_tooltip_text(_("Reopen the original image and conversion settings. Export a new variant without overwriting the current art."))
@@ -64,17 +75,26 @@ class ArtworkEditor(Adw.Window):
             header.pack_start(reopen)
         save = Gtk.Button(label=_("Save"))
         save.add_css_class("suggested-action")
+        save.connect("clicked", self._save)
+        self.save_button = save
         header.pack_end(save)
         library = Gtk.Button(label=_("My Artwork"))
         library.set_tooltip_text(_("Browse and edit your saved ASCII artworks"))
         library.connect("clicked", self._open_library)
         header.pack_start(library)
         toolbar.add_top_bar(header)
+
+    def _build_retouch_bar(self, toolbar):
+        # Retouch lives on a compact secondary bar instead of adding a seventh
+        # action to the already-crowded header.
         retouch_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         retouch_bar.set_margin_start(10)
         retouch_bar.set_margin_end(10)
         retouch_bar.set_margin_top(4)
         retouch_bar.set_margin_bottom(4)
+        retouch = Gtk.MenuButton(label=_("Retouch"))
+        retouch.set_tooltip_text(_("Paint or erase a character, mirror selected art and undo edits"))
+        retouch.set_popover(self._build_retouch_popover())
         retouch_bar.append(retouch)
         self.draw_mode = Gtk.ToggleButton(label=_("Draw"))
         self.draw_mode.set_tooltip_text(_("Draw directly with mouse drag; deactivate for text editing"))
@@ -85,6 +105,8 @@ class ArtworkEditor(Adw.Window):
         retouch_bar.append(self.text_mode)
         retouch_bar.append(self.draw_mode)
         toolbar.add_top_bar(retouch_bar)
+
+    def _build_canvas_controls(self, toolbar):
         # FlowBox wraps whole logical control groups on narrow windows, rather
         # than clipping the Ink/Zoom/Grid controls at mobile-like widths.
         canvas_controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
@@ -170,10 +192,8 @@ class ArtworkEditor(Adw.Window):
         self.canvas_controls = canvas_controls
         canvas_controls.set_visible(False)
         toolbar.add_top_bar(canvas_controls)
-        self.ink_entry.connect("changed", self._sync_popover_ink)
-        self.canvas_ink.connect("changed", self._sync_canvas_ink)
-        self.save_button = save
 
+    def _build_editor(self, toolbar):
         self.editor = Gtk.TextView(monospace=True, left_margin=18, right_margin=18,
                                    top_margin=18, bottom_margin=18)
         self.editor.set_wrap_mode(Gtk.WrapMode.NONE)
@@ -204,15 +224,6 @@ class ArtworkEditor(Adw.Window):
         self.editor_pages.set_visible_child_name("text")
         toolbar.set_content(self.editor_pages)
         buffer.connect("changed", self._canvas_text_changed)
-        self.toasts = Adw.ToastOverlay()
-        self.toasts.set_child(toolbar)
-        self.set_content(self.toasts)
-        save.connect("clicked", self._save)
-        self._changed()
-        self._sync_retouch_history()
-        # A visual editor should open as a visual editor, not a hidden text area.
-        # Oversized or non-cell-width artwork gracefully remains in Text mode.
-        self.draw_mode.set_active(True)
 
     def _sync_popover_ink(self, *_unused):
         value = self.ink_entry.get_text()
@@ -225,12 +236,14 @@ class ArtworkEditor(Adw.Window):
             self.ink_entry.set_text(value)
 
     def _canvas_position_changed(self, cell):
-        help_text = "Arrows move; Space paints; Delete erases. Drag or scroll with the mouse."
+        help_text = _("Arrows move; Space paints; Delete erases. Drag or scroll with the mouse.")
         if cell is None:
             self.canvas_hint.set_text(help_text)
         else:
             col, row = cell
-            self.canvas_hint.set_text(f"Cell {col + 1}, {row + 1} · {help_text}")
+            self.canvas_hint.set_text(
+                _("Cell {column}, {row} · {help}").format(
+                    column=col + 1, row=row + 1, help=help_text))
         self.canvas_hint.set_tooltip_text(self.canvas_hint.get_text())
 
     def _canvas_zoom_changed(self, _dropdown, _parameter):
@@ -367,7 +380,7 @@ class ArtworkEditor(Adw.Window):
         swatches.set_row_spacing(4)
         for char in '@#*+=:-./\\|':
             button = Gtk.Button(label=char)
-            button.set_tooltip_text(f"Use {char} as ink")
+            button.set_tooltip_text(_("Use {glyph} as ink").format(glyph=char))
             button.connect("clicked", lambda _button, glyph=char: self.ink_entry.set_text(glyph))
             swatches.insert(button, -1)
         panel.append(swatches)
@@ -471,7 +484,7 @@ class ArtworkEditor(Adw.Window):
     def _transform_selection(self, operation):
         buf = self.editor.get_buffer()
         if not buf.get_has_selection():
-            self.toasts.add_toast(Adw.Toast.new("Select artwork text first."))
+            self.toasts.add_toast(Adw.Toast.new(_("Select artwork text first.")))
             return
         has_range, start, end = buf.get_selection_bounds()
         if not has_range:
@@ -547,25 +560,13 @@ class ArtworkEditor(Adw.Window):
         self._replace_with_template(template, window)
 
     def _confirm_photo_replace(self, template, window):
-        heading = "Replace unsaved edits?"
-        detail = "The converted photo will replace your current text. The original image and artwork file remain unchanged until Save."
-        if hasattr(Adw, "AlertDialog"):
-            dialog = Adw.AlertDialog.new(heading, detail)
-            modern = True
-        else:
-            dialog = Adw.MessageDialog.new(self, heading, detail)
-            modern = False
-        dialog.add_response("keep", "Keep editing")
-        dialog.add_response("replace", "Use Converted Photo")
-        dialog.set_default_response("keep")
-        dialog.set_close_response("keep")
-        dialog.set_response_appearance("replace", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.connect("response", lambda _dialog, response: (
-            self._replace_with_template(template, window) if response == "replace" else None))
-        if modern:
-            dialog.present(self)
-        else:
-            dialog.present()
+        self._confirm(
+            _("Replace unsaved edits?"),
+            _("The converted photo will replace your current text. "
+              "The original image and artwork file remain unchanged until Save."),
+            "replace", _("Use Converted Photo"),
+            lambda _dialog, response: (self._replace_with_template(template, window)
+                                       if response == "replace" else None))
 
     def _open_templates(self, *_unused):
         from artwork_templates_view import ArtworkTemplatesWindow
@@ -595,25 +596,13 @@ class ArtworkEditor(Adw.Window):
         self.editor.grab_focus()
 
     def _confirm_template_replace(self, template, picker):
-        heading = "Replace unsaved edits?"
-        detail = "The chosen template will replace the current text. Your file stays unchanged until Save."
-        if hasattr(Adw, "AlertDialog"):
-            dialog = Adw.AlertDialog.new(heading, detail)
-            modern = True
-        else:
-            dialog = Adw.MessageDialog.new(self, heading, detail)
-            modern = False
-        dialog.add_response("keep", "Keep editing")
-        dialog.add_response("replace", "Use Template")
-        dialog.set_default_response("keep")
-        dialog.set_close_response("keep")
-        dialog.set_response_appearance("replace", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.connect("response", lambda _dialog, response: (
-            self._replace_with_template(template, picker) if response == "replace" else None))
-        if modern:
-            dialog.present(self)
-        else:
-            dialog.present()
+        self._confirm(
+            _("Replace unsaved edits?"),
+            _("The chosen template will replace the current text. "
+              "Your file stays unchanged until Save."),
+            "replace", _("Use Template"),
+            lambda _dialog, response: (self._replace_with_template(template, picker)
+                                       if response == "replace" else None))
 
     def _text(self):
         buf = self.editor.get_buffer()
@@ -627,12 +616,13 @@ class ArtworkEditor(Adw.Window):
         try:
             save_artwork(self.path, content)
         except OSError as error:
-            self.toasts.add_toast(Adw.Toast.new(f"Could not save artwork: {error}"))
+            self.toasts.add_toast(Adw.Toast.new(
+                _("Could not save artwork: {error}").format(error=error)))
             return
         self.original_text = content
         self._saved_count += 1
         self._changed()
-        self.toasts.add_toast(Adw.Toast.new("Artwork saved."))
+        self.toasts.add_toast(Adw.Toast.new(_("Artwork saved.")))
 
     def _close_requested(self, *_unused):
         if self._text() != self.original_text and not self._close_confirmed:
@@ -650,29 +640,31 @@ class ArtworkEditor(Adw.Window):
                 self._on_finished(message)
         return False
 
-    def _confirm_discard(self):
-        self._close_dialog_open = True
-        heading = "Discard unsaved edits?"
-        detail = "Changes that were not saved to the artwork file will be lost."
+    def _confirm(self, heading, detail, response_id, response_label, on_response):
+        """Show one destructive confirmation; older libadwaita has no AlertDialog."""
         if hasattr(Adw, "AlertDialog"):
             dialog = Adw.AlertDialog.new(heading, detail)
-            dialog.add_response("keep", "Keep editing")
-            dialog.add_response("discard", "Discard")
-            dialog.set_default_response("keep")
-            dialog.set_close_response("keep")
-            dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
-            dialog.connect("response", self._discard_response)
+            modern = True
+        else:
+            dialog = Adw.MessageDialog.new(self, heading, detail)
+            modern = False
+        dialog.add_response("keep", _("Keep editing"))
+        dialog.add_response(response_id, response_label)
+        dialog.set_default_response("keep")
+        dialog.set_close_response("keep")
+        dialog.set_response_appearance(response_id, Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", on_response)
+        if modern:
             dialog.present(self)
         else:
-            # Older libadwaita releases have MessageDialog instead.
-            dialog = Adw.MessageDialog.new(self, heading, detail)
-            dialog.add_response("keep", "Keep editing")
-            dialog.add_response("discard", "Discard")
-            dialog.set_default_response("keep")
-            dialog.set_close_response("keep")
-            dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
-            dialog.connect("response", self._discard_response)
             dialog.present()
+
+    def _confirm_discard(self):
+        self._close_dialog_open = True
+        self._confirm(
+            _("Discard unsaved edits?"),
+            _("Changes that were not saved to the artwork file will be lost."),
+            "discard", _("Discard"), self._discard_response)
 
     def _discard_response(self, _dialog, response):
         self._close_dialog_open = False

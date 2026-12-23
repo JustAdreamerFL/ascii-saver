@@ -4,6 +4,8 @@ import os
 import tempfile
 from pathlib import Path
 
+from i18n import _
+
 
 def read_artwork(path: Path) -> str:
     return Path(path).read_text(encoding="utf-8")
@@ -30,8 +32,8 @@ def save_artwork(path: Path, text: str) -> None:
 def editor_close_message(saved_count: int, discarded_edits: bool) -> str:
     """Only describe actions that actually happened to the artwork file."""
     if saved_count:
-        return ("Artwork saved. Later unsaved edits discarded."
-                if discarded_edits else "Artwork saved.")
+        return (_("Artwork saved. Later unsaved edits discarded.")
+                if discarded_edits else _("Artwork saved."))
     if discarded_edits:
-        return "Unsaved artwork edits discarded."
-    return "Artwork editor closed without changes."
+        return _("Unsaved artwork edits discarded.")
+    return _("Artwork editor closed without changes.")

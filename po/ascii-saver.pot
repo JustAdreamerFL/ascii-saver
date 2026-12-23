@@ -3,16 +3,14 @@
 # This file is distributed under the same license as the ASCII Saver package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:46
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:48
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:49
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:51
+#: src/preferences_pages.py:46 src/preferences_pages.py:48
+#: src/preferences_pages.py:49 src/preferences_pages.py:51
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: ASCII Saver 0.118.0\n"
+"Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:44+0100\n"
+"POT-Creation-Date: 2026-12-23 17:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,1015 +19,1051 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: /home/server/.hermes/projects/ascii-saver/src/app.py:111
-msgid "ASCII Saver"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/app.py:133
-#: /home/server/.hermes/projects/ascii-saver/src/app.py:161
-msgid "ASCII Saver · Preview"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/app.py:1116
-msgid "ASCII Saver terminal screensaver for GNOME and KDE Plasma"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/app.py:1118
-msgid "open one decorated preview window"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/app.py:1119
-msgid "exit after one animation"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:20
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:36
+#: src/app_menu.py:20 src/app_menu.py:36
 msgid "Preferences"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:21
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:37
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:134
+#: src/app_menu.py:21 src/app_menu.py:37 src/app_menu.py:134
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:22
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:38
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:146
+#: src/app_menu.py:22 src/app_menu.py:38 src/app_menu.py:146
 msgid "Help"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:23
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:49
+#: src/app_menu.py:23 src/app_menu.py:49
 msgid "Main Menu"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:24
+#: src/app_menu.py:24
 msgid "Close Window"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:25
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:42
+#: src/app_menu.py:25 src/app_menu.py:42
 msgid "Quit"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:32
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:156
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:19
+#: src/app_menu.py:32 src/app_menu.py:156 src/diagnostics_view.py:19
 msgid "System Information & Diagnostics"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:39
+#: src/app_menu.py:39
 msgid "About ASCII Saver"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:104
+#: src/app_menu.py:104
 msgid "Terminal-effect screensaver for GNOME and KDE Plasma."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:106
+#: src/app_menu.py:106
 msgid "Development build from a source installation."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:128
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:135
+#: src/app_menu.py:128 src/app_menu.py:135
 msgid "General"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:148
+#: src/app_menu.py:148
 msgid "Getting started"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:149
+#: src/app_menu.py:149
 msgid "Start Now"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:149
+#: src/app_menu.py:149
 msgid ""
 "Launches the fullscreen screensaver. Move the mouse or press a key to "
 "dismiss it."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:150
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:112
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:114
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_templates_view.py:89
+#: src/app_menu.py:150 src/artwork_library_view.py:112
+#: src/artwork_online_view.py:114 src/artwork_templates_view.py:89
 msgid "Preview"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:150
+#: src/app_menu.py:150
 msgid ""
 "Opens a persistent, resizable window that plays the full effect sequence."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:151
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:16
+#: src/app_menu.py:151 src/preferences_shell.py:16
 msgid "Home"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:151
+#: src/app_menu.py:151
 msgid ""
 "Shows renderer and idle-watcher status, with activation, appearance, display "
 "and animation settings in the same window."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:153
+#: src/app_menu.py:153
 msgid "Explore"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:154
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:266
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:21
+#: src/app_menu.py:154 src/preferences_gallery_view.py:266
+#: src/preferences_shell.py:21
 msgid "Effect Library"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:154
+#: src/app_menu.py:154
 msgid ""
 "A page of this window: browse all effects, enable or disable them, and "
 "preview an individual effect."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:155
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:201
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:22
+#: src/app_menu.py:155 src/preferences_pages.py:201 src/preferences_shell.py:22
 msgid "Playlist Editor"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:155
+#: src/app_menu.py:155
 msgid "A page of this window: choose which effects run and in what order."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/app_menu.py:156
+#: src/app_menu.py:156
 msgid ""
 "Compare installed and running components, and run read-only installation "
 "checks."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:27
+#: src/app.py:111
+msgid "ASCII Saver"
+msgstr ""
+
+#: src/app.py:133 src/app.py:161
+msgid "ASCII Saver · Preview"
+msgstr ""
+
+#: src/app.py:1116
+msgid "ASCII Saver terminal screensaver for GNOME and KDE Plasma"
+msgstr ""
+
+#: src/app.py:1118
+msgid "open one decorated preview window"
+msgstr ""
+
+#: src/app.py:1119
+msgid "exit after one animation"
+msgstr ""
+
+#: src/artwork_canvas.py:27
 msgid "Artwork is too large for the mouse canvas; use Text mode."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:37
+#: src/artwork_canvas.py:37
 msgid ""
 "Draw mode needs single-column glyphs; use Text mode for tabs, combining "
 "marks or wide glyphs."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:41
+#: src/artwork_canvas.py:41
 msgid "Artwork exceeds the 200-column / 100-row mouse canvas limit."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:52
+#: src/artwork_canvas.py:52
 msgid "Work area must be 48–200 columns by 18–100 rows."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:67
+#: src/artwork_canvas.py:67
 msgid "Stroke coordinate outside supported limits."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:100
+#: src/artwork_canvas.py:100
 msgid "Invalid canvas coordinate."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:103
+#: src/artwork_canvas.py:103
 msgid "Stroke outside the canvas."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:117
+#: src/artwork_canvas.py:117
 msgid "Resulting artwork exceeds the canvas safety limit."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:134
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:152
+#: src/artwork_canvas.py:134 src/artwork_canvas.py:152
 msgid "Character-cell dimensions must be positive."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:150
+#: src/artwork_canvas.py:150
 msgid "Invalid scroll position."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:168
+#: src/artwork_canvas.py:168
 msgid "Unsupported drawing direction."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:173
+#: src/artwork_canvas.py:173
 msgid "Invalid drawing cursor."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:186
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:188
+#: src/artwork_canvas.py:186 src/artwork_canvas.py:188
 msgid "Invalid viewport dimensions."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas.py:206
+#: src/artwork_canvas.py:206
 msgid "Invalid scroll viewport."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas_view.py:55
+#: src/artwork_canvas_view.py:55
 msgid ""
 "Drag with the mouse, or use arrow keys to move, Space to paint and Delete to "
 "erase. Switch to Text for typing."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_canvas_view.py:105
+#: src/artwork_canvas_view.py:105
 msgid "Unsupported canvas zoom level."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:70
+#: src/artwork_catalog.py:70
 msgid "Not a managed artwork."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:74
+#: src/artwork_catalog.py:74
 msgid "Not a regular managed artwork."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:80
+#: src/artwork_catalog.py:80
 msgid "Expected up to 12 tags."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:85
+#: src/artwork_catalog.py:85
 msgid "Tags must be text."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:89
+#: src/artwork_catalog.py:89
 msgid "Each tag must be 1–24 characters without commas or controls."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:92
+#: src/artwork_catalog.py:92
 msgid "Duplicate tag."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:114
+#: src/artwork_catalog.py:114
 msgid "Expected artwork metadata."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:120
+#: src/artwork_catalog.py:120
 msgid "Source URL must be a normal HTTPS link."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:134
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:166
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:181
+#: src/artwork_catalog.py:134 src/artwork_catalog.py:166
+#: src/artwork_catalog.py:181
 msgid "Artwork metadata cannot be a symlink."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:138
+#: src/artwork_catalog.py:138
 msgid "Artwork metadata is invalid or oversized."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:142
+#: src/artwork_catalog.py:142
 msgid "Corrupt artwork metadata."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:144
+#: src/artwork_catalog.py:144
 msgid "Unsupported artwork metadata."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:147
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:151
+#: src/artwork_catalog.py:147 src/artwork_catalog.py:151
 msgid "Invalid artwork tags."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:154
+#: src/artwork_catalog.py:154
 msgid "Unsupported artwork metadata version."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:172
+#: src/artwork_catalog.py:172
 msgid "Artwork metadata is too large."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_catalog.py:233
+#: src/artwork_catalog.py:233
 msgid "Oversized artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:43
+#: src/artwork_editor_io.py:35
+msgid "Artwork saved. Later unsaved edits discarded."
+msgstr ""
+
+#: src/artwork_editor_io.py:36 src/artwork_editor.py:625
+msgid "Artwork saved."
+msgstr ""
+
+#: src/artwork_editor_io.py:38
+msgid "Unsaved artwork edits discarded."
+msgstr ""
+
+#: src/artwork_editor_io.py:39
+msgid "Artwork editor closed without changes."
+msgstr ""
+
+#: src/artwork_editor.py:59
 msgid "Close"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:46
+#: src/artwork_editor.py:62
 msgid "Explore Styles"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:47
+#: src/artwork_editor.py:63
 msgid "Start from an editable, original ASCII template"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:50
-msgid "Retouch"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:51
-msgid "Paint or erase a character, mirror selected art and undo edits"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:55
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:27
+#: src/artwork_editor.py:66 src/photo_ascii_view.py:27
 msgid "Photo to ASCII"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:56
+#: src/artwork_editor.py:67
 msgid "Convert an image and compare it with editable ASCII art"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:61
+#: src/artwork_editor.py:72
 msgid "Reopen Photo"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:62
+#: src/artwork_editor.py:73
 msgid ""
 "Reopen the original image and conversion settings. Export a new variant "
 "without overwriting the current art."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:65
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:230
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:246
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:69
+#: src/artwork_editor.py:76 src/playlist_editor.py:230
+#: src/preferences_gallery_view.py:246 src/preferences_shell.py:69
 msgid "Save"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:68
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:25
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:142
+#: src/artwork_editor.py:81 src/artwork_library_view.py:25
+#: src/preferences_controls.py:142
 msgid "My Artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:69
+#: src/artwork_editor.py:82
 msgid "Browse and edit your saved ASCII artworks"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:79
+#: src/artwork_editor.py:95
+msgid "Retouch"
+msgstr ""
+
+#: src/artwork_editor.py:96
+msgid "Paint or erase a character, mirror selected art and undo edits"
+msgstr ""
+
+#: src/artwork_editor.py:99
 msgid "Draw"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:80
+#: src/artwork_editor.py:100
 msgid "Draw directly with mouse drag; deactivate for text editing"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:82
+#: src/artwork_editor.py:102
 msgid "Text"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:104
+#: src/artwork_editor.py:126
 msgid "Brush"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:106
+#: src/artwork_editor.py:128
 msgid "One printable ASCII character for mouse drawing"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:109
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:357
+#: src/artwork_editor.py:131 src/artwork_editor.py:370
 msgid "Erase"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:110
+#: src/artwork_editor.py:132
 msgid "Replace painted characters with spaces while dragging"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:113
+#: src/artwork_editor.py:135
 msgid "Zoom"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:118
+#: src/artwork_editor.py:140
 msgid "Magnify the character cells without changing the artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:122
+#: src/artwork_editor.py:144
 msgid "Grid"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:124
+#: src/artwork_editor.py:146
 msgid "Show or hide the character-cell guide; never affects exported text"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:129
+#: src/artwork_editor.py:151
 msgid "Work area"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:131
+#: src/artwork_editor.py:153
 msgid ""
 "Expand the drawing grid without inserting spaces or resizing existing artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:136
+#: src/artwork_editor.py:158
 msgid "Drawing work area"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:138
+#: src/artwork_editor.py:160
 msgid "Unpainted cells are not saved. Existing art is never cropped."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:141
+#: src/artwork_editor.py:163
 msgid "Columns"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:145
+#: src/artwork_editor.py:167
 msgid "Rows"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:151
+#: src/artwork_editor.py:173
 msgid "Apply size"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:155
+#: src/artwork_editor.py:177
 msgid "Fit to artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:164
+#: src/artwork_editor.py:186 src/artwork_editor.py:239
 msgid ""
 "Arrows move; Space paints; Delete erases. Drag or scroll with the mouse."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:338
+#: src/artwork_editor.py:245
+#, python-brace-format
+msgid "Cell {column}, {row} · {help}"
+msgstr ""
+
+#: src/artwork_editor.py:351
 msgid "Retouch artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:342
+#: src/artwork_editor.py:355
 msgid ""
 "Place the caret on a character, then Paint or Erase. Select some ASCII lines "
 "to mirror or flip them."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:349
+#: src/artwork_editor.py:362
 msgid "Ink"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:351
+#: src/artwork_editor.py:364
 msgid "One printable ASCII character"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:353
+#: src/artwork_editor.py:366
 msgid "Paint at Caret"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:376
+#: src/artwork_editor.py:383
+#, python-brace-format
+msgid "Use {glyph} as ink"
+msgstr ""
+
+#: src/artwork_editor.py:389
 msgid "Mirror Selection"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:377
+#: src/artwork_editor.py:390
 msgid "Reverse selected lines, including slash and bracket direction"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:380
+#: src/artwork_editor.py:393
 msgid "Flip Selection"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:381
+#: src/artwork_editor.py:394
 msgid "Reverse the order of selected lines"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:387
+#: src/artwork_editor.py:400
 msgid "Undo"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_editor.py:389
+#: src/artwork_editor.py:402
 msgid "Redo"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library.py:41
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_actions.py:65
+#: src/artwork_editor.py:487
+msgid "Select artwork text first."
+msgstr ""
+
+#: src/artwork_editor.py:564 src/artwork_editor.py:600
+msgid "Replace unsaved edits?"
+msgstr ""
+
+#: src/artwork_editor.py:565
+msgid ""
+"The converted photo will replace your current text. The original image and "
+"artwork file remain unchanged until Save."
+msgstr ""
+
+#: src/artwork_editor.py:567
+msgid "Use Converted Photo"
+msgstr ""
+
+#: src/artwork_editor.py:601
+msgid ""
+"The chosen template will replace the current text. Your file stays unchanged "
+"until Save."
+msgstr ""
+
+#: src/artwork_editor.py:603
+msgid "Use Template"
+msgstr ""
+
+#: src/artwork_editor.py:620
+#, python-brace-format
+msgid "Could not save artwork: {error}"
+msgstr ""
+
+#: src/artwork_editor.py:651
+msgid "Keep editing"
+msgstr ""
+
+#: src/artwork_editor.py:665
+msgid "Discard unsaved edits?"
+msgstr ""
+
+#: src/artwork_editor.py:666
+msgid "Changes that were not saved to the artwork file will be lost."
+msgstr ""
+
+#: src/artwork_editor.py:667 src/playlist_editor.py:227
+#: src/preferences_gallery_view.py:243 src/preferences_shell.py:67
+msgid "Discard"
+msgstr ""
+
+#: src/artwork_library.py:41 src/preferences_actions.py:65
 msgid "Choose a regular .txt artwork file."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library.py:43
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library.py:85
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_actions.py:67
+#: src/artwork_library.py:43 src/artwork_library.py:85
+#: src/preferences_actions.py:67
 msgid "Artwork is too large (maximum 2 MB)."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library.py:82
+#: src/artwork_library.py:82
 msgid "Artwork must contain nonempty text without NUL."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library.py:91
+#: src/artwork_library.py:91
 msgid "Artwork directory must be inside the configuration folder."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library.py:111
+#: src/artwork_library.py:111
 msgid "Too many artworks with the same name."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:41
+#: src/artwork_library_view.py:41
 msgid "From Template"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:42
+#: src/artwork_library_view.py:42
 msgid "Save an original creative template as your own new artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:44
+#: src/artwork_library_view.py:44
 msgid "Refresh"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:45
+#: src/artwork_library_view.py:45
 msgid "Rescan your locally saved artwork files"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:48
+#: src/artwork_library_view.py:48
 msgid "Browse Online"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:49
+#: src/artwork_library_view.py:49
 msgid "Explore the community ascii-bin collection; imports are optional"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:51
+#: src/artwork_library_view.py:51
 msgid "Open Artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:56
+#: src/artwork_library_view.py:56
 msgid "Details"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:74
+#: src/artwork_library_view.py:74
 msgid "Search names, tags, authors and descriptions"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:78
+#: src/artwork_library_view.py:78
 msgid "All artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:78
+#: src/artwork_library_view.py:78
 msgid "Recently used"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:81
+#: src/artwork_library_view.py:81
 msgid "All sources"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:81
+#: src/artwork_library_view.py:81
 msgid "Text artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:81
+#: src/artwork_library_view.py:81
 msgid "Photo project"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:82
+#: src/artwork_library_view.py:82
 msgid "Filter by source type"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:85
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:77
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
 msgid "All shapes"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:85
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:77
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
 msgid "Landscape"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:85
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:77
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
 msgid "Square"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:85
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:77
+#: src/artwork_library_view.py:85 src/artwork_online_view.py:77
 msgid "Portrait"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:86
+#: src/artwork_library_view.py:86
 msgid "Filter by character-cell proportions"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:89
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:88
+#: src/artwork_library_view.py:89 src/artwork_online_view.py:88
 msgid "Clear Filters"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:90
+#: src/artwork_library_view.py:90
 msgid "Show every saved artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:232
+#: src/artwork_library_view.py:232
 msgid "Choose an artwork to see its preview."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:282
+#: src/artwork_library_view.py:282
 msgid "Artwork Details"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:286
+#: src/artwork_library_view.py:286
 msgid "Cancel"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:289
+#: src/artwork_library_view.py:289
 msgid "Save Details"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_library_view.py:362
+#: src/artwork_library_view.py:362
 msgid "Save a Copy"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:66
+#: src/artwork_online.py:66
 msgid "Online collection is invalid or too large."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:70
+#: src/artwork_online.py:70
 msgid "Online collection is not UTF-8 text."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:72
+#: src/artwork_online.py:72
 msgid "Online collection does not use the expected format."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:108
+#: src/artwork_online.py:108
 msgid "Online collection contains no usable ASCII artwork."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:118
+#: src/artwork_online.py:118
 msgid "Online provider redirected to an unexpected address."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:121
+#: src/artwork_online.py:121
 msgid "Online collection exceeded the safe download size."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:134
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:143
+#: src/artwork_online.py:134 src/artwork_online.py:143
 msgid "Online cache cannot be a symlink."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:152
+#: src/artwork_online.py:152
 msgid "No safe cached online collection is available."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:201
+#: src/artwork_online.py:201
 msgid "Unsupported remote artwork provider."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:203
+#: src/artwork_online.py:203
 msgid "Remote artwork exceeds safe size limits."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online.py:225
+#: src/artwork_online.py:225
 msgid "Unknown artwork sorting mode."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:26
+#: src/artwork_online_view.py:26
 msgid "Explore Online Artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:46
+#: src/artwork_online_view.py:46
 msgid "Refresh Online"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:50
+#: src/artwork_online_view.py:50
 msgid "Open ascii-bin on GitHub to read its terms and provenance notice"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:52
+#: src/artwork_online_view.py:52
 msgid "Import a Copy"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:63
+#: src/artwork_online_view.py:63
 msgid ""
 "Community collection: CC0 is claimed, but rights to individual artworks are "
 "not verified. Review the source before reusing or publishing."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:69
+#: src/artwork_online_view.py:69
 msgid "Search descriptions and tags"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:73
+#: src/artwork_online_view.py:73
 msgid "All"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:74
+#: src/artwork_online_view.py:74
 msgid "Filter by online artwork tag"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:81
+#: src/artwork_online_view.py:81
 msgid "Reorder artworks without changing or downloading them"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:84
+#: src/artwork_online_view.py:84
 msgid "Surprise Me"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:85
+#: src/artwork_online_view.py:85
 msgid "Discover a different random order of matching artworks"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:96
+#: src/artwork_online_view.py:96
 msgid "Online artwork has not been loaded."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:107
+#: src/artwork_online_view.py:107
 msgid "Show More Artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:149
+#: src/artwork_online_view.py:149
 msgid "Loading from ascii-bin…"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_online_view.py:279
+#: src/artwork_online_view.py:279
 msgid "Choose an artwork to preview its content and source."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_retouch.py:16
+#: src/artwork_retouch.py:16
 msgid "Choose one printable ASCII character (space through ~)."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_retouch.py:27
+#: src/artwork_retouch.py:27
 msgid "Caret is outside the artwork."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_retouch.py:38
+#: src/artwork_retouch.py:38
 msgid "Invalid text selection."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_retouch.py:40
+#: src/artwork_retouch.py:40
 msgid "Selection is too large to retouch at once."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_retouch.py:42
+#: src/artwork_retouch.py:42
 msgid "Select ordinary text lines only."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_retouch.py:66
+#: src/artwork_retouch.py:66
 msgid "Selection is too large to paint."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_templates_view.py:19
+#: src/artwork_templates_view.py:19
 msgid "Explore ASCII styles"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_templates_view.py:40
+#: src/artwork_templates_view.py:40
 msgid "Choose a creative direction, then make it yours in the editor."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_templates_view.py:51
+#: src/artwork_templates_view.py:51
 msgid "Styles"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_templates_view.py:54
+#: src/artwork_templates_view.py:54
 msgid "Search styles"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/artwork_templates_view.py:134
+#: src/artwork_templates_view.py:134
 msgid "No matching styles. Try another search."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/auto_playlists.py:23
-#: /home/server/.hermes/projects/ascii-saver/src/measured_playlists.py:18
+#: src/auto_playlists.py:23 src/measured_playlists.py:18
 msgid "Unknown energy pattern"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/auto_playlists.py:25
+#: src/auto_playlists.py:25
 msgid "Unknown duration preference"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/auto_playlists.py:27
+#: src/auto_playlists.py:27
 msgid "Number of effects per stage must be 1–20"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/dashboard_playback.py:23
+#: src/dashboard_playback.py:23
 msgid "unexpected dashboard playback action"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:30
+#: src/diagnostics_view.py:30
 msgid "Clear"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:33
+#: src/diagnostics_view.py:33
 msgid "Copy results"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:36
+#: src/diagnostics_view.py:36
 msgid "Run checks"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:41
+#: src/diagnostics_view.py:41
 msgid "Refresh component status"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:79
+#: src/diagnostics_view.py:79
 msgid "Installed components"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:80
+#: src/diagnostics_view.py:80
 msgid "Versions and whether the running watcher matches the installed build."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:94
+#: src/diagnostics_view.py:94
 msgid "Environment"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:123
+#: src/diagnostics_view.py:123
 msgid "No diagnostic results. Run checks to inspect this installation."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:139
+#: src/diagnostics_view.py:139
 msgid "Running installation checks…"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:160
+#: src/diagnostics_view.py:160
 msgid "Diagnostics could not complete."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:168
+#: src/diagnostics_view.py:168
 msgid "Installation checks"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:169
+#: src/diagnostics_view.py:169
 msgid "Read-only checks; no settings are changed."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:191
+#: src/diagnostics_view.py:191
 msgid "Resolve installation conflict"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:192
+#: src/diagnostics_view.py:192
 msgid ""
 "Another ASCII Saver installation shares this user's idle-watcher lock. Stop "
 "it and make this build authoritative."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:194
+#: src/diagnostics_view.py:194
 msgid "Conflicting idle watcher"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:196
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:190
+#: src/diagnostics_view.py:196 src/preferences_pages.py:190
 msgid "Resolve"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/diagnostics_view.py:206
+#: src/diagnostics_view.py:206
 msgid "Resolving installation conflict…"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/edit_state.py:28
+#: src/edit_state.py:28
 msgid "snapshot lengths differ"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/edit_state.py:31
+#: src/edit_state.py:31
 msgid "snapshot field index out of bounds"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/effect_library.py:11
+#: src/effect_library.py:11
 msgid "unknown filter"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/effect_preview_window.py:28
+#: src/effect_preview_window.py:28
 msgid "ASCII Saver · Effect preview"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/effect_preview_window.py:45
+#: src/effect_preview_window.py:45
 msgid "Effect preview"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/effect_preview_window.py:47
+#: src/effect_preview_window.py:47
 msgid "Replay"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/effect_preview_window.py:48
+#: src/effect_preview_window.py:48
 msgid "Run the same effect again"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/effect_rotation.py:15
+#: src/effect_rotation.py:15
 msgid "No enabled effects"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/effect_selection.py:12
+#: src/effect_selection.py:12
 msgid "All effects are excluded; enable at least one animation"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/gnome_dock.py:146
+#: src/gnome_dock.py:146
 msgid "unknown backup format"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/gnome_dock.py:149
+#: src/gnome_dock.py:149
 msgid "invalid changes"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/i18n.py:90
+#: src/i18n.py:90
 msgid "System language"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/i18n.py:90
+#: src/i18n.py:90
 msgid "English"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/i18n.py:90
+#: src/i18n.py:90
 msgid "Slovenčina"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:34
+#: src/main_view.py:34
 msgid "Screensaver status"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:38
+#: src/main_view.py:38
 msgid "Renderer"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:39
+#: src/main_view.py:39
 msgid "The currently running full-screen animation or preview"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:40
+#: src/main_view.py:40
 msgid "Idle watcher"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:41
+#: src/main_view.py:41
 msgid "Automatic activation service"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:45
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:22
+#: src/main_view.py:45 src/preferences_pages.py:22
 msgid "Automatic activation"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:45
+#: src/main_view.py:45
 msgid "Configure"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:47
+#: src/main_view.py:47
 msgid "Starts on idle when enabled; independent of the manual controls below"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:50
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:17
+#: src/main_view.py:50 src/preferences_shell.py:17
 msgid "Playback"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/main_view.py:51
+#: src/main_view.py:51
 msgid "Manual controls; automatic activation is configured in Playback."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measured_playlists.py:20
+#: src/measured_playlists.py:20
 msgid "Unknown duration category"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measured_playlists.py:22
+#: src/measured_playlists.py:22
 msgid "Effects per stage must be 1–20"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measured_playlists.py:24
+#: src/measured_playlists.py:24
 msgid "Select Short, Medium, or Long to use measured duration grouping"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measured_playlists.py:37
+#: src/measured_playlists.py:37
 msgid ""
 "Not enough measurements yet. Run at least three successful cycles of several "
 "effects."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measurements_ui.py:31
+#: src/measurements_ui.py:31
 msgid "Measured effect durations"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measurements_ui.py:38
+#: src/measurements_ui.py:38
 msgid "No measurements yet"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measurements_ui.py:39
+#: src/measurements_ui.py:39
 msgid "Complete an animation to record its duration for each display."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/measurements_ui.py:48
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:80
+#: src/measurements_ui.py:48 src/performance_ui.py:80
 msgid "Display"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/palette_editor_model.py:16
+#: src/palette_editor_model.py:16
 msgid "A palette must contain 1–8 six-digit RGB colors."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/palette_editor_model.py:22
+#: src/palette_editor_model.py:22
 msgid "A palette can contain at most 8 colors."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/palette_editor_model.py:30
+#: src/palette_editor_model.py:30
 msgid "A palette must contain at least one color."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_series.py:18
+#: src/performance_series.py:18
 msgid "seconds must be positive"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:48
+#: src/performance_ui.py:48
 msgid "Screensaver Performance (last 5 minutes)"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:82
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:160
+#: src/performance_ui.py:82 src/performance_ui.py:160
 msgid "all"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:89
+#: src/performance_ui.py:89
 msgid "Resource usage over time"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:90
+#: src/performance_ui.py:90
 msgid ""
 "Rolling five-minute window. Each metric has its own labeled vertical scale."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:104
+#: src/performance_ui.py:104
 msgid ""
 "CPU: 100% equals one fully busy logical core. RAM: process RSS, not a de-"
 "duplicated total. GPU: DRM process-engine busy time (may exceed 100% across "
@@ -1037,1411 +1071,1380 @@ msgid ""
 "by the compositor."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:184
+#: src/performance_ui.py:184
 msgid "No samples yet. Start the screensaver to collect data."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:219
+#: src/performance_ui.py:219
 msgid "Shared GTK/VTE process"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:220
+#: src/performance_ui.py:220
 msgid "Application rendering overhead is not attributable to any one display."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:221
+#: src/performance_ui.py:221
 msgid "GTK/VTE renderer"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:232
+#: src/performance_ui.py:232
 msgid "Per-effect ttfx child process samples (not shared GTK/VTE costs)."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:245
+#: src/performance_ui.py:245
 msgid "No performance samples yet"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/performance_ui.py:246
+#: src/performance_ui.py:246
 msgid "Run the screensaver to collect CPU, memory and renderer FPS readings."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:30
+#: src/photo_ascii.py:30
 msgid ""
 "Custom ramp needs 2–63 different printable ASCII symbols, darkest first, "
 "without spaces. A lightest blank is added automatically."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:54
+#: src/photo_ascii.py:54
 msgid "ASCII size must be 16–120 columns and 8–60 rows."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:56
+#: src/photo_ascii.py:56
 msgid "Fit must be crop or fit."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:58
+#: src/photo_ascii.py:58
 msgid "Brightness or contrast is outside its supported range."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:60
+#: src/photo_ascii.py:60
 msgid "Unknown character ramp."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:63
+#: src/photo_ascii.py:63
 msgid "Invalid character aspect ratio."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:65
+#: src/photo_ascii.py:65
 msgid "Gamma must be between 0.5 and 2.5."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:67
+#: src/photo_ascii.py:67
 msgid "Edge definition must be between 0 and 100."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:69
+#: src/photo_ascii.py:69
 msgid "Blur must be between 0 and 100."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:71
+#: src/photo_ascii.py:71
 msgid "Fine sharpening must be on or off."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:73
+#: src/photo_ascii.py:73
 msgid "Dithering must be on or off."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:75
+#: src/photo_ascii.py:75
 msgid "Posterization must be off or 2–8 tones."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:77
+#: src/photo_ascii.py:77
 msgid "Transparency background must be white, gray or black."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:93
+#: src/photo_ascii.py:93
 msgid "Invalid image dimensions."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:95
+#: src/photo_ascii.py:95
 msgid "Only RGB and RGBA image data are supported."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:98
+#: src/photo_ascii.py:98
 msgid "Invalid image rowstride."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii.py:100
+#: src/photo_ascii.py:100
 msgid "Incomplete image pixel buffer."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:42
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:394
+#: src/photo_ascii_view.py:42 src/photo_ascii_view.py:394
 msgid "Open Photo"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:45
+#: src/photo_ascii_view.py:45
 msgid "Use in Editor"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:46
+#: src/photo_ascii_view.py:46
 msgid ""
 "Replace the current editor buffer. Saving there will overwrite that existing "
 "artwork."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:64
+#: src/photo_ascii_view.py:64
 msgid ""
 "Turn a photo into editable ASCII art. Adjust the essentials, then save a new "
 "artwork or continue in the editor."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:73
+#: src/photo_ascii_view.py:73
 msgid "Original photo"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:79
+#: src/photo_ascii_view.py:79
 msgid "Choose a local image to start"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:86
+#: src/photo_ascii_view.py:86
 msgid "Live ASCII preview"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:104
+#: src/photo_ascii_view.py:104
 msgid "Start with a creative look"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:105
+#: src/photo_ascii_view.py:105
 msgid ""
 "Try a style, then make it your own. Applying a look changes the preview, "
 "never a saved artwork."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:107
+#: src/photo_ascii_view.py:107
 msgid "Look"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:109
+#: src/photo_ascii_view.py:109
 msgid "Try selected look"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:110
+#: src/photo_ascii_view.py:110
 msgid "Apply its photo-to-ASCII settings. You can adjust everything afterward."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:111
+#: src/photo_ascii_view.py:111
 msgid "Apply Look"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:115
+#: src/photo_ascii_view.py:115
 msgid "My conversion presets"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:116
+#: src/photo_ascii_view.py:116
 msgid "Save and reuse your favorite settings"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:119
+#: src/photo_ascii_view.py:119
 msgid "New preset name"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:121
+#: src/photo_ascii_view.py:121
 msgid "Save current settings"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:122
+#: src/photo_ascii_view.py:122
 msgid "Save a new personal look, without changing the photo or artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:123
+#: src/photo_ascii_view.py:123
 msgid "Save Preset"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:128
+#: src/photo_ascii_view.py:128
 msgid "Remove selected preset"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:129
+#: src/photo_ascii_view.py:129
 msgid "Only personal presets can be removed; built-in looks are permanent"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:130
+#: src/photo_ascii_view.py:130
 msgid "Remove"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:139
+#: src/photo_ascii_view.py:139
 msgid "Adjust your artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:140
+#: src/photo_ascii_view.py:140
 msgid "Good defaults first. The preview updates as you adjust."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:143
+#: src/photo_ascii_view.py:143
 msgid "Width (characters)"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:148
+#: src/photo_ascii_view.py:148
 msgid "Height (lines)"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:152
+#: src/photo_ascii_view.py:152
 msgid "Framing"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:156
+#: src/photo_ascii_view.py:156
 msgid "ASCII style"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:160
+#: src/photo_ascii_view.py:160
 msgid "Brightness"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:162
+#: src/photo_ascii_view.py:162
 msgid "0 is the original brightness"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:165
+#: src/photo_ascii_view.py:165
 msgid "Contrast"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:169
+#: src/photo_ascii_view.py:169
 msgid "Invert light and dark"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:174
+#: src/photo_ascii_view.py:174
 msgid "Advanced image tools"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:175
+#: src/photo_ascii_view.py:175
 msgid "Gamma, detail, custom characters and finishing"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:179
+#: src/photo_ascii_view.py:179
 msgid "Gamma"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:180
+#: src/photo_ascii_view.py:180
 msgid "1.0 is neutral; higher values brighten midtones"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:185
+#: src/photo_ascii_view.py:185
 msgid "Edge definition"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:186
+#: src/photo_ascii_view.py:186
 msgid "Emphasize local detail without changing the photo"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:190
+#: src/photo_ascii_view.py:190
 msgid "Softening blur"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:191
+#: src/photo_ascii_view.py:191
 msgid "Smooth fine noise before character sampling; 0 is neutral"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:194
+#: src/photo_ascii_view.py:194
 msgid "Fine sharpening"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:195
+#: src/photo_ascii_view.py:195
 msgid "Diagonal-aware local contrast, distinct from edge definition"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:197
+#: src/photo_ascii_view.py:197
 msgid "Dithering"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:198
+#: src/photo_ascii_view.py:198
 msgid "Mix different character densities to smooth gradients"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:200
+#: src/photo_ascii_view.py:200
 msgid "Posterization"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:201
+#: src/photo_ascii_view.py:201
 msgid "Limit tones for bold, graphic shapes"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:205
+#: src/photo_ascii_view.py:205
 msgid "Transparent pixels"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:206
+#: src/photo_ascii_view.py:206
 msgid "Background for transparent PNG or WebP images"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:210
+#: src/photo_ascii_view.py:210
 msgid "Custom characters: dark to light"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:215
+#: src/photo_ascii_view.py:215
 msgid "Character ramp guide"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:216
+#: src/photo_ascii_view.py:216
 msgid ""
 "Type 2–63 different ASCII symbols, darkest first. A blank for highlights is "
 "added automatically."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:218
+#: src/photo_ascii_view.py:218
 msgid "Restore advanced defaults"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:219
+#: src/photo_ascii_view.py:219
 msgid ""
 "Neutral gamma, no edge boost, blur or fine sharpening, no dithering or "
 "posterization, default symbols, white background"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:220
+#: src/photo_ascii_view.py:220
 msgid "Reset"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:242
+#: src/photo_ascii_view.py:242
 msgid "Keep your artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:243
+#: src/photo_ascii_view.py:243
 msgid ""
 "Save an editable project containing your original photo, conversion settings "
 "and a separate ASCII .txt asset."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:245
+#: src/photo_ascii_view.py:245
 msgid "Artwork name"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:248
+#: src/photo_ascii_view.py:248
 msgid "Save as New Artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:253
+#: src/photo_ascii_view.py:253
 msgid ""
 "The source photo and settings are stored with each new artwork. Reopen the "
 "artwork later to continue converting. Use in Editor changes the open text "
 "only after its own Save."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:256
+#: src/photo_ascii_view.py:256
 msgid "No photo loaded"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:427
+#: src/photo_ascii_view.py:427
 msgid "Image must be a local file smaller than 25 MB."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:430
+#: src/photo_ascii_view.py:430
 msgid "Not a supported image."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:433
+#: src/photo_ascii_view.py:433
 msgid "Image dimensions are too large."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:437
+#: src/photo_ascii_view.py:437
 msgid "Only PNG, JPEG, WebP and BMP are supported."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:443
+#: src/photo_ascii_view.py:443
 msgid "The photo changed while it was being opened. Retry the import."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:445
+#: src/photo_ascii_view.py:445
 msgid "Image must be RGB or RGBA."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:460
+#: src/photo_ascii_view.py:460
 msgid ""
 "Photo recipe loaded. This artwork also has manual text changes, which are "
 "not applied to the photo conversion. Saving a new variant will preserve both."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_ascii_view.py:462
+#: src/photo_ascii_view.py:462
 msgid ""
 "Photo recipe reopened. Adjust the conversion, then Save as New Artwork to "
 "keep the original."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:74
+#: src/photo_presets.py:74
 msgid "Preset directory must be a regular directory."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:78
+#: src/photo_presets.py:78
 msgid "Preset directory is outside the configuration root."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:84
+#: src/photo_presets.py:84
 msgid "Preset name must be text."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:88
+#: src/photo_presets.py:88
 msgid "Enter a preset name (1–60 characters, no controls)."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:95
+#: src/photo_presets.py:95
 msgid "Not a saved custom preset."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:99
+#: src/photo_presets.py:99
 msgid "Invalid preset key."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:107
+#: src/photo_presets.py:107
 msgid "Preset file is missing or invalid."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:111
+#: src/photo_presets.py:111
 msgid "Corrupt preset JSON."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:115
+#: src/photo_presets.py:115
 msgid "Unsupported preset format."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:144
+#: src/photo_presets.py:144
 msgid "Invalid photo conversion settings."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:152
+#: src/photo_presets.py:152
 msgid "That preset name is already in use. Choose another name."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:154
+#: src/photo_presets.py:154
 msgid "The personal preset library is full (100 presets)."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:157
+#: src/photo_presets.py:157
 msgid "Preset name must contain letters or digits."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:166
+#: src/photo_presets.py:166
 msgid "Preset is too large."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_presets.py:182
+#: src/photo_presets.py:182
 msgid "Too many presets with the same name."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:57
+#: src/photo_project.py:57
 msgid "Not a managed artwork reference."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:60
+#: src/photo_project.py:60
 msgid "Invalid artwork name."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:88
+#: src/photo_project.py:88
 msgid "Unknown or missing photo settings."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:118
+#: src/photo_project.py:118
 msgid "Invalid ASCII artwork."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:121
+#: src/photo_project.py:121
 msgid "Artwork exceeds 2 MB."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:123
+#: src/photo_project.py:123
 msgid "Source photo is missing or exceeds 25 MB."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:125
+#: src/photo_project.py:125
 msgid "Unsupported image extension."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:127
+#: src/photo_project.py:127
 msgid "Invalid conversion settings."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:158
+#: src/photo_project.py:158
 msgid "Project manifest too large."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:180
+#: src/photo_project.py:180
 msgid "Too many artworks with that name."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:188
+#: src/photo_project.py:188
 msgid "Project library cannot be a symlink."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:190
+#: src/photo_project.py:190
 msgid "Artwork does not have a saved photo project."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:193
+#: src/photo_project.py:193
 msgid "Project metadata is missing or oversized."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:197
+#: src/photo_project.py:197
 msgid "Invalid project metadata."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:203
+#: src/photo_project.py:203
 msgid "Unsupported or mismatched project metadata."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:206
+#: src/photo_project.py:206
 msgid "Invalid embedded photo name."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:209
+#: src/photo_project.py:209
 msgid "Embedded source photo is missing or oversized."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:211
+#: src/photo_project.py:211
 msgid "Embedded photo has been modified or damaged."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:215
+#: src/photo_project.py:215
 msgid "Invalid project checksum."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/photo_project.py:219
+#: src/photo_project.py:219
 msgid "Project artwork is missing or oversized."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:53
+#: src/playlist_editor.py:53
 msgid "Playlist order"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:54
+#: src/playlist_editor.py:54
 msgid "Playlists run from top to bottom."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:80
+#: src/playlist_editor.py:80
 msgid "Playlists"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:91
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:216
+#: src/playlist_editor.py:91 src/playlist_editor.py:216
 msgid "Effect gallery"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:99
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:134
+#: src/playlist_editor.py:99 src/preferences_gallery_view.py:134
 msgid "Search 37 effects"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:102
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:172
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
 msgid "Any duration"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:102
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:172
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:138
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
+#: src/preferences_gallery_view.py:138
 msgid "Short"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:102
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:172
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:138
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
+#: src/preferences_gallery_view.py:138
 msgid "Medium"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:102
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:172
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:138
+#: src/playlist_editor.py:102 src/playlist_editor.py:172
+#: src/preferences_gallery_view.py:138
 msgid "Long"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:103
+#: src/playlist_editor.py:103
 msgid "Any intensity"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:103
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:142
+#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
 msgid "Gentle"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:103
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:142
+#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
 msgid "Moderate"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:103
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:142
+#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
 msgid "Energetic"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:139
+#: src/playlist_editor.py:139
 msgid "No effects match these filters."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:142
+#: src/playlist_editor.py:142
 msgid "Your playlist selection is unchanged."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:144
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:226
+#: src/playlist_editor.py:144 src/preferences_gallery_view.py:226
 msgid "Clear filters"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:156
+#: src/playlist_editor.py:156
 msgid "Current playlist"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:157
+#: src/playlist_editor.py:157
 msgid "Playlist name"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:160
+#: src/playlist_editor.py:160
 msgid "Enabled"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:163
+#: src/playlist_editor.py:163
 msgid "Shuffle effects"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:163
+#: src/playlist_editor.py:163
 msgid "Otherwise use the listed order"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:168
+#: src/playlist_editor.py:168
 msgid "Automatic playlists"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:169
+#: src/playlist_editor.py:169
 msgid "Generate a playlist"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:170
+#: src/playlist_editor.py:170
 msgid "Replace the unsaved editor sequence"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:182
+#: src/playlist_editor.py:182
 msgid "Generate"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:184
+#: src/playlist_editor.py:184
 msgid "Use suggested effect order"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:185
+#: src/playlist_editor.py:185
 msgid "Replaces only the unsaved editor contents"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:188
+#: src/playlist_editor.py:188
 msgid "Generate from measurements"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:190
+#: src/playlist_editor.py:190
 msgid "Use measured durations"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:191
+#: src/playlist_editor.py:191
 msgid "Duration estimates from effects you have run"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:205
+#: src/playlist_editor.py:205
 msgid "Changes apply after Save and the next screensaver launch."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:210
+#: src/playlist_editor.py:210
 msgid "Playlist options"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:211
+#: src/playlist_editor.py:211
 msgid "Edit playlist name, shuffle, and automatic generation"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:226
+#: src/playlist_editor.py:226
 msgid "Unsaved playlist changes"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:227
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:243
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:67
-msgid "Discard"
-msgstr ""
-
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:307
+#: src/playlist_editor.py:307
 msgid "No playlists"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:328
+#: src/playlist_editor.py:328
 msgid "Changes discarded."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:342
+#: src/playlist_editor.py:342
 msgid "Generated an editable sequence. Save to apply it."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:358
+#: src/playlist_editor.py:358
 msgid "Created editable playlists from measured durations. Save to apply."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:455
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:77
+#: src/playlist_editor.py:455 src/preferences_gallery_view.py:77
 msgid "Preview unavailable"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:468
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:95
+#: src/playlist_editor.py:468 src/preferences_gallery_view.py:95
 msgid "Suggested duration and intensity, not measured"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:508
+#: src/playlist_editor.py:508
 msgid "Keep at least one playlist. Disable it if you do not want to use it."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_editor.py:527
+#: src/playlist_editor.py:527
 msgid "Saved. The next screensaver launch uses these playlists."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:44
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:73
+#: src/playlist_engine.py:44 src/playlist_engine.py:73
 msgid "playlists must be a list with at most 100 entries"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:48
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:77
+#: src/playlist_engine.py:48 src/playlist_engine.py:77
 msgid "playlist entries must be objects"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:53
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:82
+#: src/playlist_engine.py:53 src/playlist_engine.py:82
 msgid "each playlist needs a nonempty name (max 80 chars)"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:55
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:84
+#: src/playlist_engine.py:55 src/playlist_engine.py:84
 msgid "enabled must be a boolean"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:57
+#: src/playlist_engine.py:57
 msgid "order must be sequential or shuffle"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/playlist_engine.py:86
+#: src/playlist_engine.py:86
 msgid "order must be a string"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_actions.py:33
+#: src/preferences_actions.py:33
 msgid "No artwork file"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_actions.py:45
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:532
+#: src/preferences_actions.py:45 src/preferences_controls.py:532
 msgid "Choose ASCII artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_actions.py:70
+#: src/preferences_actions.py:70
 msgid "Artwork must not contain NUL bytes."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:35
+#: src/preferences_controls.py:35
 msgid ""
 "Start or stop the idle watcher now. Turning it on also enables it for future "
 "logins."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:40
+#: src/preferences_controls.py:40
 msgid ""
 "Don't interrupt video, presentations, games or apps that inhibit idle/power "
 "management."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:42
+#: src/preferences_controls.py:42
 msgid ""
 "Keep the screen unlocked while the screensaver is showing. The lock screen "
 "still appears if you lock manually."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:44
+#: src/preferences_controls.py:44
 msgid ""
 "Don't start automatically when the foreground window is fullscreen. Requires "
 "optional KWin helper on Wayland."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:47
+#: src/preferences_controls.py:47
 msgid "Interface language. Applies after restarting ASCII Saver."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:54
+#: src/preferences_controls.py:54
 msgid ""
 "Background color of the terminal; affects all monitors unless independently "
 "configured"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:60
+#: src/preferences_controls.py:60
 msgid ""
 "Keep the completed logo visible before the next animation. Set 0 for "
 "immediate transitions."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:64
+#: src/preferences_controls.py:64
 msgid ""
 "Frame pacing multiplier. Lower values slow visual updates; some timed "
 "effects may not change total duration."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:68
+#: src/preferences_controls.py:68
 msgid ""
 "Repeat each generated frame at the FPS cap without advancing the animation. "
 "2 means roughly half-speed animation while retaining output cadence. Uses "
 "the reference Rust renderer."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:71
+#: src/preferences_controls.py:71
 msgid ""
 "Changes the internal clock for effects driven by elapsed time. Does not "
 "alter FPS cap. Frame-step-based effects do not respond to this control."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:74
+#: src/preferences_controls.py:74
 msgid ""
 "Time dilation of ttfx frame delays. 2× keeps each animation step twice as "
 "long; it also lowers actual FPS. This is not independent simulation-time "
 "scaling."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:82
+#: src/preferences_controls.py:82
 msgid ""
 "Off keeps the animations' original RGB colors; your palette still colors "
 "unstyled effects."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:85
+#: src/preferences_controls.py:85
 msgid ""
 "Go from first to last color and back without jumping from last to first. For "
 "palettes with three or more colors."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:87
+#: src/preferences_controls.py:87
 msgid ""
 "1 means a different palette color each effect. Higher values interpolate "
 "gradually between effects, never during one effect."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:90
+#: src/preferences_controls.py:90
 msgid ""
 "Fit the artwork in independent or shared monitor mode. Off always restores "
 "your saved font size."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:103
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:381
+#: src/preferences_controls.py:103 src/preferences_controls.py:381
 msgid "Add color"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:105
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:383
+#: src/preferences_controls.py:105 src/preferences_controls.py:383
 msgid "Remove last"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:108
+#: src/preferences_controls.py:108
 msgid "Restore default palette"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:126
+#: src/preferences_controls.py:126
 msgid "Artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:126
+#: src/preferences_controls.py:126
 msgid "Default ASCII artwork for displays without their own file."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:139
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:408
+#: src/preferences_controls.py:139 src/preferences_controls.py:408
 msgid "Choose…"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:140
+#: src/preferences_controls.py:140
 msgid "Use another text artwork as the default"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:143
+#: src/preferences_controls.py:143
 msgid "Browse, create and edit every saved artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:145
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:411
+#: src/preferences_controls.py:145 src/preferences_controls.py:411
 msgid "Edit"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:146
+#: src/preferences_controls.py:146
 msgid "Open the default artwork in the editor"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:150
+#: src/preferences_controls.py:150
 msgid "Restore the artwork shipped with ASCII Saver"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:159
+#: src/preferences_controls.py:159
 msgid "Default artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:160
+#: src/preferences_controls.py:160
 msgid "Text files in ~/.config/ascii-saver/"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:303
+#: src/preferences_controls.py:303
 msgid "No conflicting installation detected; this build is authoritative."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:333
+#: src/preferences_controls.py:333
 msgid "Separate window"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:334
+#: src/preferences_controls.py:334
 msgid "Pinned in library"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:337
+#: src/preferences_controls.py:337
 msgid ""
 "Separate opens a large window that stays open during keyboard/mouse input. "
 "Pinned keeps a compact live terminal below the scrollable effect cards."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:341
+#: src/preferences_controls.py:341
 msgid ""
 "Play effects in your ordered playlists instead of choosing randomly. Use "
 "Playlist Editor to arrange them."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:343
+#: src/preferences_controls.py:343
 msgid ""
 "Off: same effects and display settings on both screens. On: separate FPS, "
 "palette and artwork per monitor, with optional synchronized effects."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:345
+#: src/preferences_controls.py:345
 msgid ""
 "Same effect sequence across screens. Waits for slowest monitor between "
 "effects; exact frames may differ."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:346
+#: src/preferences_controls.py:346
 msgid "Per-display frame rates"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:347
+#: src/preferences_controls.py:347
 msgid "Per-display palettes"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:348
+#: src/preferences_controls.py:348
 msgid "Per-display artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:367
+#: src/preferences_controls.py:367
 msgid "Output FPS cap"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:386
+#: src/preferences_controls.py:386
 msgid "Use shared palette colors"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:409
+#: src/preferences_controls.py:409
 msgid "Add or choose a text artwork file"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:412
+#: src/preferences_controls.py:412
 msgid "Open this monitor's artwork in your text editor"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:416
+#: src/preferences_controls.py:416
 msgid "Use default artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_controls.py:438
+#: src/preferences_controls.py:438
 msgid "Text files in ~/.config/ascii-saver/artworks/"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery.py:173
+#: src/preferences_gallery.py:173
 msgid "Preview stopped"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:131
+#: src/preferences_gallery_view.py:131
 msgid "Enabled animations"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:135
+#: src/preferences_gallery_view.py:135
 msgid "Filter effects by name without changing which effects are enabled"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:138
+#: src/preferences_gallery_view.py:138
 msgid "All durations"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:139
+#: src/preferences_gallery_view.py:139
 msgid "Suggested durations, not measured on your computer"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:142
+#: src/preferences_gallery_view.py:142
 msgid "All intensities"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:143
+#: src/preferences_gallery_view.py:143
 msgid "Qualitative intensity classification"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:153
+#: src/preferences_gallery_view.py:153
 msgid "Play preview:"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:155
+#: src/preferences_gallery_view.py:155
 msgid "Large separate window"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:155
+#: src/preferences_gallery_view.py:155
 msgid "Pinned below effect cards"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:158
+#: src/preferences_gallery_view.py:158
 msgid ""
 "Separate: freely resizable, stays open on input. Pinned: compact preview "
 "remains visible while you scroll."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:164
+#: src/preferences_gallery_view.py:164
 msgid "Replay last effect"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:167
+#: src/preferences_gallery_view.py:167
 msgid ""
 "Open the last played effect again, including after closing the pinned preview"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:173
+#: src/preferences_gallery_view.py:173
 msgid "Select Play on an effect to preview it"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:177
+#: src/preferences_gallery_view.py:177
 msgid "Close preview"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:224
+#: src/preferences_gallery_view.py:224
 msgid "No matching effects"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:225
+#: src/preferences_gallery_view.py:225
 msgid ""
 "Try another search or clear the filters. Your enabled effects are unchanged."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_gallery_view.py:242
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:65
+#: src/preferences_gallery_view.py:242 src/preferences_shell.py:65
 msgid "Unsaved changes"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_model.py:44
+#: src/preferences_model.py:44
 msgid "Enable at least one playlist before turning on playlist mode."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_model.py:47
+#: src/preferences_model.py:47
 msgid "Choose a terminal font."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_model.py:49
+#: src/preferences_model.py:49
 msgid "Background must be a six-digit #RRGGBB color."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_model.py:52
+#: src/preferences_model.py:52
 msgid "Excluded effect names cannot be empty or start with '-'."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:23
+#: src/preferences_pages.py:23
 msgid "Respect application inhibitors"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:24
+#: src/preferences_pages.py:24
 msgid "Inhibit screen lock while running"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:25
+#: src/preferences_pages.py:25
 msgid "Protect fullscreen apps"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:26
+#: src/preferences_pages.py:26
 msgid "Idle delay (seconds)"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:27
+#: src/preferences_pages.py:27
 msgid "Interface language"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:28
+#: src/preferences_pages.py:28
 msgid "Terminal font"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:29
+#: src/preferences_pages.py:29
 msgid "Background color"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:30
+#: src/preferences_pages.py:30
 msgid "Override effect RGB colors"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:31
+#: src/preferences_pages.py:31
 msgid "Cycle through palette colors"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:32
+#: src/preferences_pages.py:32
 msgid "Reverse palette at the ends"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:33
+#: src/preferences_pages.py:33
 msgid "Effects per color transition"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:34
+#: src/preferences_pages.py:34
 msgid "Shared palette"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:35
+#: src/preferences_pages.py:35
 msgid "Different palettes on each display"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:36
+#: src/preferences_pages.py:36
 msgid "Target output FPS"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:37
+#: src/preferences_pages.py:37
 msgid "Keep final rendered frame (seconds)"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:38
+#: src/preferences_pages.py:38
 msgid "Use ordered playlists"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:39
+#: src/preferences_pages.py:39
 msgid "Independent monitor settings"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:42
+#: src/preferences_pages.py:42
 msgid ""
 "Start the idle watcher at login and show the screensaver when the desktop is "
 "idle."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:43
+#: src/preferences_pages.py:43
 msgid "Do not interrupt videos, games and presentations."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:44
+#: src/preferences_pages.py:44
 msgid ""
 "Keep the animation instead of handing off to the lock screen. A manual lock "
 "still ends it."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:45
+#: src/preferences_pages.py:45
 msgid "Avoid launching over fullscreen windows (requires the KWin helper)."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:47
+#: src/preferences_pages.py:47
 msgid "Applies after restarting ASCII Saver."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:50
+#: src/preferences_pages.py:50
 msgid "Turn off to preserve the original colors generated by each animation."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:52
+#: src/preferences_pages.py:52
 msgid ""
 "1 = next color each effect; higher values blend gradually between effects."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:53
+#: src/preferences_pages.py:53
 msgid ""
 "Frame-rate limit for shared monitors; not the compositor's presented FPS."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:54
+#: src/preferences_pages.py:54
 msgid "Preserve the exact terminal frame and its ANSI colors."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:55
+#: src/preferences_pages.py:55
 msgid "Use Playlist Editor to determine effect order."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:56
+#: src/preferences_pages.py:56
 msgid "Configure individual FPS, artwork and effect synchronization."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:57
+#: src/preferences_pages.py:57
 msgid "Override shared colors for selected displays."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:62
+#: src/preferences_pages.py:62
 msgid "Color transitions"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:62
+#: src/preferences_pages.py:62
 msgid "Direction and blending between effects"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:98
+#: src/preferences_pages.py:98
 msgid "Restore default background color"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:116
+#: src/preferences_pages.py:116
 msgid "Palette colors change between effects, never mid-animation."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:125
+#: src/preferences_pages.py:125
 msgid "Advanced"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:126
+#: src/preferences_pages.py:126
 msgid "Animation timing"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:127
+#: src/preferences_pages.py:127
 msgid "Separate playback pacing from animation simulation; expand for details"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:149
+#: src/preferences_pages.py:149
 msgid "Auto-fit artwork"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:151
+#: src/preferences_pages.py:151
 msgid ""
 "Independent: fit each display separately. Shared: use the smallest font "
 "needed to fit every display. Off: always use configured font."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:161
+#: src/preferences_pages.py:161
 msgid "Independent display behavior"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:162
+#: src/preferences_pages.py:162
 msgid "Synchronize effect order"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:163
+#: src/preferences_pages.py:163
 msgid ""
 "Wait for every monitor to finish its effect and artwork hold before moving "
 "on."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:173
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:23
+#: src/preferences_pages.py:173 src/preferences_shell.py:23
 msgid "Tools"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:185
+#: src/preferences_pages.py:185
 msgid "Development"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:186
+#: src/preferences_pages.py:186
 msgid ""
 "Source installation; it cannot share one idle-watcher lock with a release "
 "package."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:189
+#: src/preferences_pages.py:189
 msgid "Installation conflicts"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:192
+#: src/preferences_pages.py:192
 msgid "Stop another installation's watcher and make this build authoritative."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:209
+#: src/preferences_pages.py:209
 msgid "Advanced playlist editing"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:210
+#: src/preferences_pages.py:210
 msgid "Raw playlist JSON"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:210
+#: src/preferences_pages.py:210
 msgid "Open Editor"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:212
+#: src/preferences_pages.py:212
 msgid "For advanced users; normal playlist editing uses Playlist Editor."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:221
+#: src/preferences_pages.py:221
 msgid "Playlist JSON"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_pages.py:226
+#: src/preferences_pages.py:226
 msgid "Apply to Preferences"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:18
+#: src/preferences_shell.py:18
 msgid "Appearance"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:19
+#: src/preferences_shell.py:19
 msgid "Displays"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:20
+#: src/preferences_shell.py:20
 msgid "Animations"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preferences_shell.py:92
+#: src/preferences_shell.py:92
 msgid "Choose preferences section"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preview_asset.py:26
+#: src/preview_asset.py:26
 msgid "preview dimensions or frame count out of bounds"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preview_asset.py:28
+#: src/preview_asset.py:28
 msgid "invalid preview frame delays"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preview_asset.py:39
+#: src/preview_asset.py:39
 msgid "corrupt preview pixel data"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preview_asset.py:51
+#: src/preview_asset.py:51
 msgid "corrupt preview coverage mask"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/preview_tint.py:24
+#: src/preview_tint.py:24
 msgid "RGBA frame size is not a multiple of four"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/spawn_events.py:13
+#: src/spawn_events.py:13
 msgid "successful launch needs a positive PID"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:10
+#: src/status_model.py:10
 msgid "Paused · Start Now and Preview still work"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:12
+#: src/status_model.py:12
 msgid "Enabled · idle watcher not detected"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:13
+#: src/status_model.py:13
 msgid "Enabled · launches the screensaver after the idle delay"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:23
+#: src/status_model.py:23
 msgid "Preview running"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:23
+#: src/status_model.py:23
 msgid "Fullscreen running"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:23
+#: src/status_model.py:23
 msgid "Stopped"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:24
+#: src/status_model.py:24
 msgid "Monitoring"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:24
+#: src/status_model.py:24
 msgid "Running (automatic launch disabled)"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/status_model.py:24
+#: src/status_model.py:24
 msgid "Not running"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:29
+#: src/updates_ui.py:29
 msgid "Updates"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:32
+#: src/updates_ui.py:32
 msgid "Not checked yet"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:35
+#: src/updates_ui.py:35
 msgid "Check for updates automatically"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:36
+#: src/updates_ui.py:36
 msgid "Installs when the app closes."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:38
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:162
+#: src/updates_ui.py:38 src/updates_ui.py:162
 msgid "Check for updates"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:42
+#: src/updates_ui.py:42
 msgid "Check now"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:45
+#: src/updates_ui.py:45
 msgid "Install and restart"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:56
+#: src/updates_ui.py:56
 msgid "This build does not update itself"
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:119
+#: src/updates_ui.py:119
 msgid "Checking for updates..."
 msgstr ""
 
-#: /home/server/.hermes/projects/ascii-saver/src/updates_ui.py:158
+#: src/updates_ui.py:158
 msgid "Install update"
 msgstr ""
