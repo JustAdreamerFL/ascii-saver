@@ -88,6 +88,16 @@ class ShouldRunTests(unittest.TestCase):
 
 
 class PlatformHelperTests(unittest.TestCase):
+    def test_raise_fullscreen_without_changing_monitor_bounds(self):
+        import platform_support as platform
+        with patch.object(platform, 'IS_WINDOWS', True), patch.object(platform, '_user32') as lib:
+            platform.raise_saver_window(123, primary=True)
+            api = lib.return_value
+            api.SetWindowPos.assert_called_once_with(123, -1, 0, 0, 0, 0, 0x13)
+            api.SetForegroundWindow.assert_called_once_with(123)
+            platform.raise_saver_window(456, primary=False)
+            api.SetForegroundWindow.assert_called_once_with(123)
+
     def test_idle_seconds_is_zero_without_windows(self) -> None:
         import platform_support
         if platform_support.IS_WINDOWS:

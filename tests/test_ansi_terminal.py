@@ -31,6 +31,15 @@ class AnsiTerminalTests(unittest.TestCase):
     def row_text(self, index: int) -> str:
         return "".join(cell[0] for cell in self.terminal._rows_data[index]).rstrip()
 
+    def test_short_frame_reaches_gtk_without_waiting_for_a_full_pipe_buffer(self):
+        from unittest.mock import Mock, patch
+        pipe = Mock()
+        pipe.read.side_effect = AssertionError("buffered read can stall small frames")
+        pipe.read1.side_effect = [b"ASCII", b""]
+        with patch.object(GLib, "idle_add") as dispatch:
+            self.terminal._pump(pipe, True)
+            dispatch.assert_called_once_with(self.terminal.feed, b"ASCII")
+
     def test_plain_text_lands_in_the_grid(self) -> None:
         self.terminal.feed(b"HELLO")
         self.assertEqual(self.row_text(0), "HELLO")

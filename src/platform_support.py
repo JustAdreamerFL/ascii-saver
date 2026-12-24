@@ -43,6 +43,21 @@ def _kernel32():
     return ctypes.windll.kernel32
 
 
+def raise_saver_window(handle: int, *, primary: bool) -> None:
+    """Keep the mapped saver above the taskbar without moving it off its output."""
+    if not IS_WINDOWS:
+        return
+    from ctypes import wintypes
+    api = _user32()
+    api.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.INT, wintypes.INT,
+                                 wintypes.INT, wintypes.INT, wintypes.UINT]
+    # HWND_TOPMOST, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE.
+    api.SetWindowPos(handle, -1, 0, 0, 0, 0, 0x13)
+    if primary:
+        api.SetForegroundWindow.argtypes = [wintypes.HWND]
+        api.SetForegroundWindow(handle)
+
+
 def session_locked() -> bool:
     """Whether the workstation is locked or on the secure desktop.
 

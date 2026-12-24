@@ -22,6 +22,10 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Gdk", "4.0")
+if sys.platform == "win32":
+    # Load the Win32 GI type before GTK wraps the first native toplevel.
+    gi.require_version("GdkWin32", "4.0")
+    from gi.repository import GdkWin32  # noqa: E402
 # VTE is Unix-only (it needs a PTY). On Windows the renderer paints the
 # ttfx stream itself with ansi_terminal.AnsiTerminal.
 try:
@@ -239,6 +243,8 @@ class SaverWindow(Adw.ApplicationWindow):
             self.terminal.connect("realize", self._on_mapped_for_cursor)
             self._hide_cursor()
         self.present()
+        if not windowed and sys.platform == "win32":
+            GLib.idle_add(self._raise_windows_saver, keyboard_surface)
         if not windowed:
             # Cover the already-realized case without relying on a timer.
             self._hide_cursor()
@@ -252,6 +258,14 @@ class SaverWindow(Adw.ApplicationWindow):
             # resizing from a placeholder.
             self._fit_preview_window()
         GLib.idle_add(self._arm)
+
+    def _raise_windows_saver(self, primary):
+        # A watcher launched at login cannot rely on present() acquiring focus.
+        from platform_support import raise_saver_window
+        surface = self.get_surface()
+        if self.get_mapped() and isinstance(surface, GdkWin32.Win32Surface):
+            raise_saver_window(GdkWin32.Win32Surface.get_handle(surface), primary=primary)
+        return GLib.SOURCE_REMOVE
 
     def _on_pointer_enter(self, *_args) -> None:
         # In Wayland, the compositor changes the cursor only for the surface

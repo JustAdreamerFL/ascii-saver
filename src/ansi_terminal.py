@@ -660,7 +660,7 @@ class AnsiTerminal(Gtk.DrawingArea):
     def _pump(self, stream, is_stdout: bool) -> None:
         while True:
             try:
-                data = stream.read(4096)
+                data = stream.read1(65536)
             except (OSError, ValueError):
                 data = b""
             if not data:
