@@ -2,6 +2,8 @@
 
 [the website](https://justadreamerfl.github.io/ascii-saver/)
 
+> **V120 (experimental, 2026-12-24):** Choose artwork and background colors per display, move selections on the canvas, and preview effects while editing playlists. Windows playback is fixed and in-app updates now verify signed checksums. See [RELEASE-V120.md](docs/releases/RELEASE-V120.md).
+
 > **V119 (experimental, 2026-12-23):** Runs on Windows with a self-contained Inno Setup installer, and adds the "Inhibit screen lock while running" preference for Linux and Windows. The Release workflow now builds the Windows installer too. See [RELEASE-V119.md](docs/releases/RELEASE-V119.md).
 
 > **V118 (experimental, 2026-12-14):** Performance History and Measured Durations windows are now reused instead of stacked, Preferences closes its transient tool windows cleanly, and closing Preferences respects the artwork editor unsaved-edit confirmation. See [RELEASE-V118.md](docs/releases/RELEASE-V118.md).

@@ -1,2 +1,2 @@
 """Build identity for the GUI and renderer."""
-BUILD_VERSION = "0.119.0"
+BUILD_VERSION = "0.120.0"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:11+0100\n"
+"POT-Creation-Date: 2026-12-24 01:47+0100\n"
 "PO-Revision-Date: 2026-12-23 15:00+0100\n"
 "Last-Translator: Slavo <slavouli@gmail.com>\n"
 "Language-Team: Slovak\n"
@@ -142,23 +142,23 @@ msgstr ""
 "Porovná nainštalované a bežiace komponenty a spustí inštalačné kontroly len "
 "na čítanie."
 
-#: src/app.py:112
+#: src/app.py:116
 msgid "ASCII Saver"
 msgstr "ASCII Saver"
 
-#: src/app.py:134 src/app.py:163
+#: src/app.py:138 src/app.py:167
 msgid "ASCII Saver · Preview"
 msgstr "ASCII Saver · Ukážka"
 
-#: src/app.py:1126
+#: src/app.py:1150
 msgid "ASCII Saver terminal screensaver for GNOME and KDE Plasma"
 msgstr "Terminálový šetrič obrazovky ASCII Saver pre GNOME a KDE Plasma"
 
-#: src/app.py:1128
+#: src/app.py:1152
 msgid "open one decorated preview window"
 msgstr "otvorí jedno zdobené okno ukážky"
 
-#: src/app.py:1129
+#: src/app.py:1153
 msgid "exit after one animation"
 msgstr "skončí po jednej animácii"
 

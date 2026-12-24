@@ -8,9 +8,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: ASCII Saver 0.119.0\n"
+"Project-Id-Version: ASCII Saver 0.120.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:11+0100\n"
+"POT-Creation-Date: 2026-12-24 01:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -136,23 +136,23 @@ msgid ""
 "checks."
 msgstr ""
 
-#: src/app.py:112
+#: src/app.py:116
 msgid "ASCII Saver"
 msgstr ""
 
-#: src/app.py:134 src/app.py:163
+#: src/app.py:138 src/app.py:167
 msgid "ASCII Saver · Preview"
 msgstr ""
 
-#: src/app.py:1126
+#: src/app.py:1150
 msgid "ASCII Saver terminal screensaver for GNOME and KDE Plasma"
 msgstr ""
 
-#: src/app.py:1128
+#: src/app.py:1152
 msgid "open one decorated preview window"
 msgstr ""
 
-#: src/app.py:1129
+#: src/app.py:1153
 msgid "exit after one animation"
 msgstr ""
 

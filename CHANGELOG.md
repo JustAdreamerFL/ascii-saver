@@ -5,6 +5,14 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 **Historical dates:** These are development milestones reconstructed from dated project conversations and surviving release notes, not claims that every experimental version was publicly published on that date. The label `(estimated)` means the day is approximate. V22 and V30 have no surviving release-note entries and have not been invented.
 
 
+## 0.120.0 (experimental) - 2026-12-24
+- Choose a graphic on the new Artwork page, preview it, then apply it as the default or to a specific display. Each display can also have its own background color.
+- Select and move parts of a drawing with the mouse or keyboard. Brush strokes now reach the edge of the grid without shifting characters.
+- Fix black Photo to ASCII previews and let you select and delete a saved style even when it matches a built-in preset.
+- Preview effects without changing your selection or playlist order in the redesigned Effect Library and Playlist Editor.
+- Fix Windows playback from Settings and after idle, show the sidebar on startup when space allows, and clarify the English and Slovak installer text.
+- Verify signed updates on Windows and per-user Linux installations. System packages still update through the package manager.
+
 ## 0.119.0 (experimental) - 2026-12-23
 - Run on Windows: MSYS2 UCRT64 build with a GTK4 ANSI surface in place of VTE,
   a Windows idle watcher, Win32 platform hooks, Windows launcher and autostart,
