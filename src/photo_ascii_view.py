@@ -164,7 +164,7 @@ class PhotoAsciiWindow(Adw.Window):
         self.rows.set_value(28)
         basic.add(self.rows)
         self.fit = Adw.ComboRow(title=_('Framing'))
-        fit_model = Gtk.StringList.new([_('Crop to fill'), _('Fit entire photo')])
+        fit_model = Gtk.StringList.new([_('Fit entire photo'), _('Crop to fill')])
         self.fit.set_model(fit_model)
         basic.add(self.fit)
         self.ramp = Adw.ComboRow(title=_('ASCII style'))
@@ -351,7 +351,7 @@ class PhotoAsciiWindow(Adw.Window):
         try:
             self.columns.set_value(settings.columns)
             self.rows.set_value(settings.rows)
-            self.fit.set_selected(0 if settings.fit == 'crop' else 1)
+            self.fit.set_selected(0 if settings.fit == 'fit' else 1)
             self.custom_ramp.set_text(settings.custom_ramp)
             self.ramp.set_selected(AVAILABLE_RAMPS.index(settings.ramp))
             self.custom_ramp.set_sensitive(settings.ramp == CUSTOM_RAMP_NAME)
@@ -543,7 +543,7 @@ class PhotoAsciiWindow(Adw.Window):
                 custom = DEFAULT_CUSTOM_RAMP
         return PhotoSettings(columns=int(self.columns.get_value()),
                              rows=int(self.rows.get_value()),
-                             fit='crop' if self.fit.get_selected() == 0 else 'fit',
+                             fit='fit' if self.fit.get_selected() == 0 else 'crop',
                              brightness=int(self.brightness.get_value()),
                              contrast=int(self.contrast.get_value()),
                              invert=self.invert.get_active(),

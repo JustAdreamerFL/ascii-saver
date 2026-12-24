@@ -35,6 +35,29 @@ class PhotoDialogTests(unittest.TestCase):
         w._image_chosen(SimpleNamespace(open_finish=lambda result: SimpleNamespace(
             get_path=lambda: str(self.source))), None)
 
+    def test_new_photo_preserves_all_edges_and_crop_remains_opt_in(self):
+        for width, height in ((1800, 300), (300, 1800)):
+            with self.subTest(width=width, height=height):
+                pix = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, width, height)
+                pix.fill(0xffffffff)
+                for x in (0, width - width // 5):
+                    for y in (0, height - height // 5):
+                        pix.new_subpixbuf(x, y, width // 5, height // 5).fill(0x000000ff)
+                pix.savev(str(self.source), 'png', [], [])
+                self.load()
+                rows = [row for row in self.win._artwork.splitlines() if row.strip()]
+                self.assertTrue(rows, 'all four corner markers were lost')
+                for row in (rows[0], rows[-1]):
+                    self.assertIn('@', row[:len(row) // 2])
+                    self.assertIn('@', row[len(row) // 2:])
+                self.assertEqual(self.win._settings().fit, 'fit')
+                self.win.fit.set_selected(1)
+                settle()
+                self.assertEqual(self.win._settings().fit, 'crop')
+                self.assertFalse(self.win._artwork.strip())
+                self.win.fit.set_selected(0)
+                settle()
+
     def test_neutral_first_conversion_matches_classic_preset(self):
         self.load()
         self.assertEqual(self.win._settings(), PhotoSettings())

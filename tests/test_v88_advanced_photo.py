@@ -72,7 +72,9 @@ class AdvancedConversionTests(unittest.TestCase):
         baseline = photo_to_ascii(self.mid_gray, 32, 32, settings=self.settings)
         self.assertEqual(baseline, photo_to_ascii(
             self.mid_gray, 32, 32, settings=replace(self.settings, blur=0)))
-        checker = gray_image(32, 32, lambda x, y: 240 if (x + y) % 2 else 20)
+        # A single-pixel checker averages to flat gray when two source rows
+        # map to one character. Keep the pattern visible before blurring.
+        checker = gray_image(32, 32, lambda x, y: 240 if (x // 2 + y // 2) % 2 else 20)
         sharp = photo_to_ascii(checker, 32, 32, settings=self.settings)
         soft = photo_to_ascii(checker, 32, 32, settings=replace(self.settings, blur=100))
         self.assertNotEqual(sharp, soft)

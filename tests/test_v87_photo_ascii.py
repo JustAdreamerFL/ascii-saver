@@ -47,6 +47,12 @@ class PhotoConversionTests(unittest.TestCase):
             self.assertEqual({len(x) for x in art.splitlines()}, {16})
             self.assertTrue(all(set(line) <= set(RAMPS[name]) for line in art.splitlines()))
 
+    def test_very_thin_photos_still_get_a_cell_in_each_dimension(self):
+        for width, height in ((4096, 8), (8, 4096)):
+            pixels = bytes(width * height * 3)
+            result = photo_to_ascii(pixels, width, height, settings=self.opts)
+            self.assertEqual(result.count('@'), 16 if width > height else 8)
+
     def test_crop_versus_fit_and_aspect_ratio(self):
         # Very wide photo: padded fit introduces actual blank lines; centered
         # crop fills the target canvas without padding.

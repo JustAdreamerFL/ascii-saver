@@ -34,7 +34,7 @@ def validate_custom_ramp(ramp: str) -> None:
 class PhotoSettings:
     columns: int = 70
     rows: int = 28
-    fit: str = 'crop'  # 'crop' or 'fit' (with whitespace padding)
+    fit: str = 'fit'  # 'crop' or 'fit' (with whitespace padding)
     brightness: int = 0  # percentage points, -100..100
     contrast: int = 100  # percentage: 0..200
     invert: bool = False
@@ -102,18 +102,20 @@ def photo_to_ascii(pixels: bytes, width: int, height: int, *,
     target_aspect = (opts.columns * opts.cell_aspect) / opts.rows
     source_aspect = width / height
 
+    def bounds(fraction, cells):
+        # A strip narrower than one cell can fall between both sample points.
+        if fraction * cells < 1:
+            return (cells // 2) / cells, 1 / cells
+        return (1 - fraction) / 2, fraction
+
+    left, span_x = bounds(min(1, source_aspect / target_aspect), opts.columns)
+    top, span_y = bounds(min(1, target_aspect / source_aspect), opts.rows)
+
     def source_position(u: float, v: float):
         if opts.fit == 'fit':
-            if source_aspect > target_aspect:
-                fraction = target_aspect / source_aspect
-                if not (0 <= (v - (1 - fraction) / 2) < fraction):
-                    return None
-                v = (v - (1 - fraction) / 2) / fraction
-            else:
-                fraction = source_aspect / target_aspect
-                if not (0 <= (u - (1 - fraction) / 2) < fraction):
-                    return None
-                u = (u - (1 - fraction) / 2) / fraction
+            u, v = (u - left) / span_x, (v - top) / span_y
+            if not (0 <= u < 1 and 0 <= v < 1):
+                return None
         elif source_aspect > target_aspect:
             fraction = target_aspect / source_aspect
             u = (1 - fraction) / 2 + u * fraction
