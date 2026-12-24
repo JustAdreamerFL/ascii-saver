@@ -12,6 +12,7 @@ class ApplicationActionsMixin:
             'preferences': lambda: self.open_preferences('general'),
             'shortcuts': lambda: show_shortcuts(self._parent_window()),
             'help': lambda: show_help(self._parent_window()),
+            'release-notes': lambda: self._ensure_window().show_release_notes(),
             'about': lambda: show_about(self._parent_window()),
             'components': lambda: show_components(self._parent_window()),
             'edit-artwork': self._edit_default_artwork,

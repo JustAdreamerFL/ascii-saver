@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:06+0100\n"
+"POT-Creation-Date: 2026-12-24 11:25+0100\n"
 "PO-Revision-Date: 2026-12-23 15:00+0100\n"
 "Last-Translator: Slavo <slavouli@gmail.com>\n"
 "Language-Team: Slovak\n"
@@ -27,15 +27,15 @@ msgstr "Zamknúť tento ovládací prvok proti nechceným zmenám"
 msgid "Preferences"
 msgstr "Nastavenia"
 
-#: src/app_menu.py:21 src/app_menu.py:37 src/app_menu.py:134
+#: src/app_menu.py:21 src/app_menu.py:37 src/app_menu.py:135
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové skratky"
 
-#: src/app_menu.py:22 src/app_menu.py:38 src/app_menu.py:146
+#: src/app_menu.py:22 src/app_menu.py:38 src/app_menu.py:147
 msgid "Help"
 msgstr "Pomocník"
 
-#: src/app_menu.py:23 src/app_menu.py:49 src/artwork_editor.py:107
+#: src/app_menu.py:23 src/app_menu.py:50 src/artwork_editor.py:107
 msgid "Main Menu"
 msgstr "Hlavná ponuka"
 
@@ -43,39 +43,43 @@ msgstr "Hlavná ponuka"
 msgid "Close Window"
 msgstr "Zavrieť okno"
 
-#: src/app_menu.py:25 src/app_menu.py:42
+#: src/app_menu.py:25 src/app_menu.py:43
 msgid "Quit"
 msgstr "Ukončiť"
 
-#: src/app_menu.py:32 src/app_menu.py:155 src/diagnostics_view.py:19
+#: src/app_menu.py:32 src/app_menu.py:156 src/diagnostics_view.py:19
 msgid "System Information & Diagnostics"
 msgstr "Systémové informácie a diagnostika"
 
 #: src/app_menu.py:39
+msgid "What’s New"
+msgstr "Novinky"
+
+#: src/app_menu.py:40
 msgid "About ASCII Saver"
 msgstr "O aplikácii ASCII Saver"
 
-#: src/app_menu.py:104
+#: src/app_menu.py:105
 msgid "Terminal-effect screensaver for GNOME and KDE Plasma."
 msgstr "Terminálový šetrič obrazovky pre GNOME a KDE Plasma."
 
-#: src/app_menu.py:106
+#: src/app_menu.py:107
 msgid "Development build from a source installation."
 msgstr "Vývojová zostava z inštalácie zo zdrojov."
 
-#: src/app_menu.py:128 src/app_menu.py:135
+#: src/app_menu.py:129 src/app_menu.py:136
 msgid "General"
 msgstr "Všeobecné"
 
-#: src/app_menu.py:148
+#: src/app_menu.py:149
 msgid "Getting started"
 msgstr "Začíname"
 
-#: src/app_menu.py:149 src/main_view.py:54
+#: src/app_menu.py:150 src/main_view.py:54
 msgid "Start Now"
 msgstr "Spustiť teraz"
 
-#: src/app_menu.py:149
+#: src/app_menu.py:150
 msgid ""
 "Launches the fullscreen screensaver. Move the mouse or press a key to "
 "dismiss it."
@@ -83,24 +87,24 @@ msgstr ""
 "Spustí šetrič obrazovky na celú obrazovku. Pohybom myši alebo stlačením "
 "klávesy ho ukončíte."
 
-#: src/app_menu.py:150 src/artwork_online_view.py:114
+#: src/app_menu.py:151 src/artwork_online_view.py:114
 #: src/artwork_templates_view.py:90 src/main_view.py:56 src/main_view.py:93
 #: src/preferences_gallery_view.py:90
 msgid "Preview"
 msgstr "Ukážka"
 
-#: src/app_menu.py:150
+#: src/app_menu.py:151
 msgid ""
 "Opens a persistent, resizable window that plays the full effect sequence."
 msgstr ""
 "Otvorí pretrvávajúce okno s meniteľnou veľkosťou, ktoré prehráva celú "
 "sekvenciu efektov."
 
-#: src/app_menu.py:151 src/preferences_shell.py:17
+#: src/app_menu.py:152 src/preferences_shell.py:17
 msgid "Home"
 msgstr "Domov"
 
-#: src/app_menu.py:151
+#: src/app_menu.py:152
 msgid ""
 "Shows renderer and idle-watcher status, with activation, appearance, display "
 "and animation settings in the same window."
@@ -108,16 +112,16 @@ msgstr ""
 "Zobrazuje stav vykresľovača a sledovača nečinnosti, v tom istom okne sú aj "
 "nastavenia aktivácie, vzhľadu, displejov a animácií."
 
-#: src/app_menu.py:153
+#: src/app_menu.py:154
 msgid "Explore"
 msgstr "Preskúmajte"
 
-#: src/app_menu.py:154 src/preferences_gallery_view.py:270
+#: src/app_menu.py:155 src/preferences_gallery_view.py:270
 #: src/preferences_shell.py:23
 msgid "Effect Library"
 msgstr "Knižnica efektov"
 
-#: src/app_menu.py:154
+#: src/app_menu.py:155
 msgid ""
 "Preview effects for each display, choose effects for random playback and "
 "arrange playlists."
@@ -125,7 +129,7 @@ msgstr ""
 "Pozri si náhľady pre každý displej, vyber efekty na náhodné prehrávanie a "
 "uprav playlisty."
 
-#: src/app_menu.py:155
+#: src/app_menu.py:156
 msgid ""
 "Compare installed and running components, and run read-only installation "
 "checks."
@@ -772,7 +776,7 @@ msgstr "Ak chcete použiť grafiku, otvorte položku Moja grafika v nastaveniach
 msgid "The display was disconnected. Choose another display."
 msgstr "Displej sa odpojil. Vyberte iný displej."
 
-#: src/artwork_library_view.py:374 src/preferences_actions.py:125
+#: src/artwork_library_view.py:374 src/preferences_actions.py:122
 #: src/preferences_controls.py:520
 msgid "Artwork file not found."
 msgstr "Súbor grafiky sa nenašiel."
@@ -1402,7 +1406,7 @@ msgstr "Vyriešiť"
 msgid "Resolving installation conflict…"
 msgstr "Rieši sa konflikt inštalácií…"
 
-#: src/diagnostics_view.py:212 src/preferences_actions.py:216
+#: src/diagnostics_view.py:212 src/preferences_actions.py:213
 #, python-brace-format
 msgid "Could not resolve installation conflict: {error}"
 msgstr "Konflikt inštalácií nešlo vyriešiť: {error}"
@@ -2670,33 +2674,33 @@ msgstr "Pôvodný súbor nahradí aktuálnu grafiku."
 msgid "Restore"
 msgstr "Obnoviť"
 
-#: src/preferences_actions.py:99
+#: src/preferences_actions.py:96
 msgid "Shipped artwork not found."
 msgstr "Dodaná grafika sa nenašla."
 
-#: src/preferences_actions.py:106
+#: src/preferences_actions.py:103
 #, python-brace-format
 msgid "Cannot restore artwork: {error}"
 msgstr "Grafiku nešlo obnoviť: {error}"
 
-#: src/preferences_actions.py:112
+#: src/preferences_actions.py:109
 msgid "Shipped artwork restored."
 msgstr "Dodaná grafika obnovená."
 
-#: src/preferences_actions.py:143 src/preferences_controls.py:538
+#: src/preferences_actions.py:140 src/preferences_controls.py:538
 #, python-brace-format
 msgid "Cannot open artwork: {error}"
 msgstr "Grafiku nešlo otvoriť: {error}"
 
-#: src/preferences_actions.py:188
+#: src/preferences_actions.py:185
 msgid "Action failed"
 msgstr "Akcia zlyhala"
 
-#: src/preferences_actions.py:188
+#: src/preferences_actions.py:185
 msgid "Done"
 msgstr "Hotovo"
 
-#: src/preferences_actions.py:236
+#: src/preferences_actions.py:233
 #, python-brace-format
 msgid "Running {command}…"
 msgstr "Spúšťa sa {command}…"
@@ -3592,7 +3596,74 @@ msgstr "poškodená maska pokrytia ukážky"
 msgid "RGBA frame size is not a multiple of four"
 msgstr "veľkosť RGBA snímky nie je násobok štyroch"
 
-#: src/settings.py:75
+#: src/release_notes.py:10
+msgid "Playlists in the Effect Library"
+msgstr "Playlisty v knižnici efektov"
+
+#: src/release_notes.py:11
+msgid ""
+"Choose a playlist above the grid. Add effects and rearrange them without "
+"leaving the library."
+msgstr "Nad mriežkou si vyber playlist. Efekty môžeš pridávať aj meniť ich poradie priamo v knižnici."
+
+#: src/release_notes.py:12
+msgid "Previews for each display"
+msgstr "Náhľady pre každý monitor"
+
+#: src/release_notes.py:13
+msgid ""
+"Switch displays to see each effect on the artwork you chose for that screen."
+msgstr "Prepni monitor a uvidíš, ako vyzerajú efekty na grafike, ktorú si preň vybral."
+
+#: src/release_notes.py:14
+msgid "The whole photo in ASCII"
+msgstr "Celá fotka v ASCII"
+
+#: src/release_notes.py:15
+msgid "The converter now fits the entire photo unless you choose to crop it."
+msgstr "Konvertor teraz spracuje celú fotku. Oreže ju len vtedy, keď si to zvolíš."
+
+#: src/release_notes.py:16
+msgid "Christmas artwork"
+msgstr "Vianočná grafika"
+
+#: src/release_notes.py:17
+msgid ""
+"New installations start with two Christmas trees. Your saved artwork stays "
+"in place."
+msgstr "Pri novej inštalácii ťa privítajú dva vianočné stromčeky. Tvoja uložená grafika zostane nezmenená."
+
+#: src/release_notes.py:18
+msgid "Background colors"
+msgstr "Farby pozadia"
+
+#: src/release_notes.py:19
+msgid "You can save a background color even if you have no active playlist."
+msgstr "Farbu pozadia môžeš uložiť aj bez aktívneho playlistu."
+
+#: src/release_notes.py:29
+#, python-brace-format
+msgid "ASCII Saver {version} is here!"
+msgstr "ASCII Saver {version} je tu!"
+
+#: src/release_notes.py:30
+msgid "See What’s New"
+msgstr "Pozrieť novinky"
+
+#: src/release_notes.py:55
+#, python-brace-format
+msgid "What’s New in {version}?"
+msgstr "Čo je nové vo verzii {version}?"
+
+#: src/release_notes.py:66
+msgid "Released December 24, 2026"
+msgstr "Vydané 24. decembra 2026"
+
+#: src/release_notes.py:77
+msgid "Full Release Notes"
+msgstr "Všetky zmeny vo verzii"
+
+#: src/settings.py:78
 #, python-brace-format
 msgid "{displays}. Configure each display independently if needed."
 msgstr "{displays}. Ak treba, nastavte každý displej samostatne."

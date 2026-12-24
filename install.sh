@@ -795,6 +795,7 @@ install -m 0644 "$py_src/component_versions.py" "$staged_app/component_versions.
 install -m 0644 "$py_src/gnome_dock.py" "$staged_app/gnome_dock.py"
 install -m 0644 "$py_src/gnome_cursor_bridge.py" "$staged_app/gnome_cursor_bridge.py"
 install -m 0644 "$py_src/app_menu.py" "$staged_app/app_menu.py"
+install -m 0644 "$py_src/release_notes.py" "$staged_app/release_notes.py"
 install -m 0644 "$py_src/application_actions.py" "$staged_app/application_actions.py"
 printf "%s\n" "$backend" > "$staged_app/watcher-backend"
 

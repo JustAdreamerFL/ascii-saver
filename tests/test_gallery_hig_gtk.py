@@ -44,12 +44,16 @@ def button(widget, label):
                 if isinstance(child, Gtk.Button) and child.get_label() == label)
 
 
-class GalleryHigTests(unittest.TestCase):
+class GalleryHarness:
+    """Shared GTK setup; not a TestCase so subclasses can use their own app id."""
+
+    application_id = "org.example.AsciiSaverGalleryTest"
+
     @classmethod
     def setUpClass(cls):
         Adw.init()
         cls.app = SettingsApplication()
-        cls.app.set_application_id("org.example.AsciiSaverGalleryTest")
+        cls.app.set_application_id(cls.application_id)
         cls.app.set_flags(Gio.ApplicationFlags.NON_UNIQUE)
         cls.app.register()
 
@@ -69,6 +73,9 @@ class GalleryHigTests(unittest.TestCase):
         self.win.set_default_size(840, 650)
         self.win.show_section("library")
         settle()
+
+
+class GalleryHigTests(GalleryHarness, unittest.TestCase):
 
     def visible_effects(self):
         return [name for name, card in self.win.effect_cells.items() if card.get_parent().get_child_visible()]

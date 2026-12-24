@@ -36,6 +36,7 @@ def primary_menu() -> Gio.Menu:
     standard.append(_('Preferences'), 'app.preferences')
     standard.append(_('Keyboard Shortcuts'), 'app.shortcuts')
     standard.append(_('Help'), 'app.help')
+    standard.append(_('What’s New'), 'app.release-notes')
     standard.append(_('About ASCII Saver'), 'app.about')
     menu.append_section(None, standard)
     session = Gio.Menu()

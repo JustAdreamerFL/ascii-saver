@@ -216,6 +216,9 @@ class ShellBuilderMixin:
         header.pack_end(self.main_menu_button)
         toolbar_view = Adw.ToolbarView()
         toolbar_view.add_top_bar(header)
+        import ctl
+        from release_notes import install_banner
+        install_banner(self, toolbar_view, ctl.config_dir)
         self.toast_overlay = Adw.ToastOverlay()
         self.toast_overlay.set_child(self.nav_layout)
         toolbar_view.set_content(self.toast_overlay)

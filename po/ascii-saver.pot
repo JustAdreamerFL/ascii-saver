@@ -8,9 +8,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: ASCII Saver 0.120.0\n"
+"Project-Id-Version: ASCII Saver 0.121.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:06+0100\n"
+"POT-Creation-Date: 2026-12-24 11:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,15 +32,15 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: src/app_menu.py:21 src/app_menu.py:37 src/app_menu.py:134
+#: src/app_menu.py:21 src/app_menu.py:37 src/app_menu.py:135
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: src/app_menu.py:22 src/app_menu.py:38 src/app_menu.py:146
+#: src/app_menu.py:22 src/app_menu.py:38 src/app_menu.py:147
 msgid "Help"
 msgstr ""
 
-#: src/app_menu.py:23 src/app_menu.py:49 src/artwork_editor.py:107
+#: src/app_menu.py:23 src/app_menu.py:50 src/artwork_editor.py:107
 msgid "Main Menu"
 msgstr ""
 
@@ -48,81 +48,85 @@ msgstr ""
 msgid "Close Window"
 msgstr ""
 
-#: src/app_menu.py:25 src/app_menu.py:42
+#: src/app_menu.py:25 src/app_menu.py:43
 msgid "Quit"
 msgstr ""
 
-#: src/app_menu.py:32 src/app_menu.py:155 src/diagnostics_view.py:19
+#: src/app_menu.py:32 src/app_menu.py:156 src/diagnostics_view.py:19
 msgid "System Information & Diagnostics"
 msgstr ""
 
 #: src/app_menu.py:39
+msgid "What’s New"
+msgstr ""
+
+#: src/app_menu.py:40
 msgid "About ASCII Saver"
 msgstr ""
 
-#: src/app_menu.py:104
+#: src/app_menu.py:105
 msgid "Terminal-effect screensaver for GNOME and KDE Plasma."
 msgstr ""
 
-#: src/app_menu.py:106
+#: src/app_menu.py:107
 msgid "Development build from a source installation."
 msgstr ""
 
-#: src/app_menu.py:128 src/app_menu.py:135
+#: src/app_menu.py:129 src/app_menu.py:136
 msgid "General"
 msgstr ""
 
-#: src/app_menu.py:148
+#: src/app_menu.py:149
 msgid "Getting started"
 msgstr ""
 
-#: src/app_menu.py:149 src/main_view.py:54
+#: src/app_menu.py:150 src/main_view.py:54
 msgid "Start Now"
 msgstr ""
 
-#: src/app_menu.py:149
+#: src/app_menu.py:150
 msgid ""
 "Launches the fullscreen screensaver. Move the mouse or press a key to "
 "dismiss it."
 msgstr ""
 
-#: src/app_menu.py:150 src/artwork_online_view.py:114
+#: src/app_menu.py:151 src/artwork_online_view.py:114
 #: src/artwork_templates_view.py:90 src/main_view.py:56 src/main_view.py:93
 #: src/preferences_gallery_view.py:90
 msgid "Preview"
 msgstr ""
 
-#: src/app_menu.py:150
+#: src/app_menu.py:151
 msgid ""
 "Opens a persistent, resizable window that plays the full effect sequence."
 msgstr ""
 
-#: src/app_menu.py:151 src/preferences_shell.py:17
+#: src/app_menu.py:152 src/preferences_shell.py:17
 msgid "Home"
 msgstr ""
 
-#: src/app_menu.py:151
+#: src/app_menu.py:152
 msgid ""
 "Shows renderer and idle-watcher status, with activation, appearance, display "
 "and animation settings in the same window."
 msgstr ""
 
-#: src/app_menu.py:153
+#: src/app_menu.py:154
 msgid "Explore"
 msgstr ""
 
-#: src/app_menu.py:154 src/preferences_gallery_view.py:270
+#: src/app_menu.py:155 src/preferences_gallery_view.py:270
 #: src/preferences_shell.py:23
 msgid "Effect Library"
 msgstr ""
 
-#: src/app_menu.py:154
+#: src/app_menu.py:155
 msgid ""
 "Preview effects for each display, choose effects for random playback and "
 "arrange playlists."
 msgstr ""
 
-#: src/app_menu.py:155
+#: src/app_menu.py:156
 msgid ""
 "Compare installed and running components, and run read-only installation "
 "checks."
@@ -755,7 +759,7 @@ msgstr ""
 msgid "The display was disconnected. Choose another display."
 msgstr ""
 
-#: src/artwork_library_view.py:374 src/preferences_actions.py:125
+#: src/artwork_library_view.py:374 src/preferences_actions.py:122
 #: src/preferences_controls.py:520
 msgid "Artwork file not found."
 msgstr ""
@@ -1371,7 +1375,7 @@ msgstr ""
 msgid "Resolving installation conflict…"
 msgstr ""
 
-#: src/diagnostics_view.py:212 src/preferences_actions.py:216
+#: src/diagnostics_view.py:212 src/preferences_actions.py:213
 #, python-brace-format
 msgid "Could not resolve installation conflict: {error}"
 msgstr ""
@@ -2607,33 +2611,33 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: src/preferences_actions.py:99
+#: src/preferences_actions.py:96
 msgid "Shipped artwork not found."
 msgstr ""
 
-#: src/preferences_actions.py:106
+#: src/preferences_actions.py:103
 #, python-brace-format
 msgid "Cannot restore artwork: {error}"
 msgstr ""
 
-#: src/preferences_actions.py:112
+#: src/preferences_actions.py:109
 msgid "Shipped artwork restored."
 msgstr ""
 
-#: src/preferences_actions.py:143 src/preferences_controls.py:538
+#: src/preferences_actions.py:140 src/preferences_controls.py:538
 #, python-brace-format
 msgid "Cannot open artwork: {error}"
 msgstr ""
 
-#: src/preferences_actions.py:188
+#: src/preferences_actions.py:185
 msgid "Action failed"
 msgstr ""
 
-#: src/preferences_actions.py:188
+#: src/preferences_actions.py:185
 msgid "Done"
 msgstr ""
 
-#: src/preferences_actions.py:236
+#: src/preferences_actions.py:233
 #, python-brace-format
 msgid "Running {command}…"
 msgstr ""
@@ -3473,7 +3477,74 @@ msgstr ""
 msgid "RGBA frame size is not a multiple of four"
 msgstr ""
 
-#: src/settings.py:75
+#: src/release_notes.py:10
+msgid "Playlists in the Effect Library"
+msgstr ""
+
+#: src/release_notes.py:11
+msgid ""
+"Choose a playlist above the grid. Add effects and rearrange them without "
+"leaving the library."
+msgstr ""
+
+#: src/release_notes.py:12
+msgid "Previews for each display"
+msgstr ""
+
+#: src/release_notes.py:13
+msgid ""
+"Switch displays to see each effect on the artwork you chose for that screen."
+msgstr ""
+
+#: src/release_notes.py:14
+msgid "The whole photo in ASCII"
+msgstr ""
+
+#: src/release_notes.py:15
+msgid "The converter now fits the entire photo unless you choose to crop it."
+msgstr ""
+
+#: src/release_notes.py:16
+msgid "Christmas artwork"
+msgstr ""
+
+#: src/release_notes.py:17
+msgid ""
+"New installations start with two Christmas trees. Your saved artwork stays "
+"in place."
+msgstr ""
+
+#: src/release_notes.py:18
+msgid "Background colors"
+msgstr ""
+
+#: src/release_notes.py:19
+msgid "You can save a background color even if you have no active playlist."
+msgstr ""
+
+#: src/release_notes.py:29
+#, python-brace-format
+msgid "ASCII Saver {version} is here!"
+msgstr ""
+
+#: src/release_notes.py:30
+msgid "See What’s New"
+msgstr ""
+
+#: src/release_notes.py:55
+#, python-brace-format
+msgid "What’s New in {version}?"
+msgstr ""
+
+#: src/release_notes.py:66
+msgid "Released December 24, 2026"
+msgstr ""
+
+#: src/release_notes.py:77
+msgid "Full Release Notes"
+msgstr ""
+
+#: src/settings.py:78
 #, python-brace-format
 msgid "{displays}. Configure each display independently if needed."
 msgstr ""

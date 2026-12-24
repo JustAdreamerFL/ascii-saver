@@ -5,6 +5,14 @@ ASCII Saver release history, newest first. Experimental source-level fixes still
 **Historical dates:** These are development milestones reconstructed from dated project conversations and surviving release notes, not claims that every experimental version was publicly published on that date. The label `(estimated)` means the day is approximate. V22 and V30 have no surviving release-note entries and have not been invented.
 
 
+## 0.121.0 (experimental) - 2026-12-24
+- Manage playlists directly in the Effect Library. Choose a playlist above the grid, add or remove effects, change their order and save. The separate playlist editor is gone.
+- Switch displays to preview all 37 effects on the artwork assigned to each screen. Previews regenerate when you edit or replace the artwork.
+- Photo to ASCII now fits the whole image by default, including very tall and wide photos. Cropping is optional.
+- Save a background color without having to enable a playlist first.
+- New installations start with a Christmas drawing made in the ASCII Saver editor. Updates keep your existing artwork and display assignments.
+- Open **What’s New** from the main menu to read the highlights offline. The Home banner disappears once you read them.
+
 ## 0.120.0 (experimental) - 2026-12-24
 - Choose a graphic on the new Artwork page, preview it, then apply it as the default or to a specific display. Each display can also have its own background color.
 - Select and move parts of a drawing with the mouse or keyboard. Brush strokes now reach the edge of the grid without shifting characters.
