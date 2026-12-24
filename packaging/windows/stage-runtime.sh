@@ -97,6 +97,8 @@ fi
 # in the UCRT64 prefix (system DLLs stay on the system).
 roots=(
     "$prefix/bin/python.exe"
+    "$prefix/bin/openssl.exe"
+    "$prefix"/lib/python$pyver/lib-dynload/*.pyd
     "$prefix/bin/python3${pyver//./}.dll"
     "$prefix"/bin/python3*.dll
     "$prefix"/lib/python$pyver/site-packages/gi/_gi*.pyd
@@ -159,6 +161,10 @@ for module in "$source_dir"/src/*.py; do
     cp "$module" "$app/"
 done
 cp "$ttfx" "$app/ttfx.exe"
+cp "$source_dir/VERSION" "$app/"
+cp -a "$source_dir/src/locale" "$app/"
+cp "$prefix/bin/openssl.exe" "$stage/bin/"
+cp "$source_dir/packaging/windows/apply-update.ps1" "$stage/windows/"
 mkdir -p "$app/effects"
 shopt -s nullglob
 for pack in "$source_dir"/preview-packs/*.aspr; do
@@ -212,7 +218,7 @@ rem Only python and ttfx processes are touched, never the installer or
 rem uninstaller, whose own command line also mentions this directory.
 set "ROOT=%~dp0.."
 for %%I in ("%ROOT%") do set "ROOT=%%~fI"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$root = '%ROOT%'; Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('python.exe','pythonw.exe','ttfx.exe') -and $_.CommandLine -and $_.CommandLine -like ('*' + $root + '*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+powershell -NoProfile -Command "$bins = @('bin\python.exe','bin\pythonw.exe','app\ttfx.exe') | ForEach-Object { Join-Path $env:ROOT $_ }; Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -in $bins } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
 exit /b 0
 EOF
 cat > "$stage/bin/ascii-saver.cmd" <<'EOF'

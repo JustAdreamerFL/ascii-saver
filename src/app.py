@@ -8,6 +8,7 @@ import os
 import signal
 import sys
 from pathlib import Path
+from platform_support import spawn_terminal
 from frame_report import parse_frame_report
 import time
 from performance_logger import ProcessSampler, JsonlRecorder
@@ -49,7 +50,7 @@ from preview_sequence import PreviewSequence
 from effect_selection import select_effect, effect_args
 from artwork_selection import resolve_artwork_path, resolve_preview_artwork
 from artwork_fit import artwork_cells, choose_artwork_font_sizes, preview_window_size
-from palette_engine import palette_color_for_round
+from palette_engine import background_for_monitor, palette_color_for_round
 
 from helpers import (  # noqa: E402
     TTE_MAX_FAILURES,
@@ -142,7 +143,8 @@ class SaverWindow(Adw.ApplicationWindow):
         # Keep VTE's insertion cursor hidden before the child has emitted a
         # first frame and after it exits. Renderer suppresses cursor restore.
         self.terminal.feed(b"\x1b[?25l")
-        background = parse_color(str(app.config["background"]), "#000000")
+        background = parse_color(background_for_monitor(
+            app.config, None if windowed else self.monitor_id), "#000000")
         foreground = parse_color("#f2f2f2", "#ffffff")
         self.terminal.set_colors(foreground, background, [])
         self.terminal.connect("child-exited", self._on_child_exited)
@@ -418,14 +420,14 @@ class SaverWindow(Adw.ApplicationWindow):
         executable = Path(os.environ.get("ASCII_SAVER_TTFX", default_ttfx))
         if not executable.exists():
             executable = Path("ttfx")
-        background = str(self.app.config["background"]).lstrip("#")
+        background = background_for_monitor(self.app.config, None if self.windowed else self.monitor_id)
         # Fullscreen monitors advance in the *same* synchronization round.
         # Retries must reuse its color, and preview must have a separate clock.
         palette_round = self.palette_tick if self.windowed else self.app.shared_round
         text_color = palette_color_for_round(
             self.app.config, None if self.windowed else self.monitor_id, palette_round,
         )
-        self.terminal.set_colors(parse_color(text_color, "#f2f2f2"), parse_color(self.app.config["background"], "#000000"), [])
+        self.terminal.set_colors(parse_color(text_color, "#f2f2f2"), parse_color(background, "#000000"), [])
         artwork = self._artwork_path()
         fps = self.app.config["frame_rate"]
         if self.app.config.get("per_monitor") and self.monitor is not None:
@@ -457,7 +459,7 @@ class SaverWindow(Adw.ApplicationWindow):
             "--anchor-text",
             "c",
             "--terminal-background-color",
-            background,
+            background.lstrip("#"),
             "--no-eol",
             "--no-restore-cursor",
         ]
@@ -504,7 +506,7 @@ class SaverWindow(Adw.ApplicationWindow):
             "fps_cap": self.effective_fps_cap,
             "speed_multiplier": float(self.app.config.get("speed", 1.0)),
         }
-        self.terminal.spawn_async(
+        spawn_terminal(terminal=self.terminal,
             pty_flags=Vte.PtyFlags.DEFAULT if _VTE_AVAILABLE else None,
             working_directory=str(Path.home()),
             argv=argv,
@@ -767,6 +769,12 @@ class SaverApplication(Gtk.Application):
         if self.pid_file is None:
             try:
                 self.pid_file = write_pid_file(pid_file_path(), os.getpid())
+                if sys.platform == "win32":
+                    marker = self.pid_file.with_suffix(".preview")
+                    if self.windowed:
+                        marker.write_text(str(os.getpid()), encoding="ascii")
+                    else:
+                        marker.unlink(missing_ok=True)
             except (OSError, RuntimeError) as error:
                 print(f"ascii-saver: {error}", file=sys.stderr)
                 self.quit()
@@ -1106,6 +1114,8 @@ class SaverApplication(Gtk.Application):
         if path is not None:
             try:
                 if path.read_text(encoding="ascii").strip() == str(os.getpid()):
+                    if sys.platform == "win32":
+                        path.with_suffix(".preview").unlink(missing_ok=True)
                     path.unlink(missing_ok=True)
             except OSError:
                 pass

@@ -33,15 +33,18 @@ class UpdatesUiMixin:
         )
         self.update_auto_row = Adw.SwitchRow(
             title=_("Check for updates automatically"),
-            subtitle=_("Installs when the app closes."),
+            subtitle=_("Download updates at startup and install them when you close the app."),
         )
         self.update_row = Adw.ActionRow(title=_("Check for updates"))
         self.update_spinner = Gtk.Spinner()
         self.update_spinner.set_visible(False)
+        self.update_row.set_use_markup(False)
+        self.updates_expander.set_use_markup(False)
         self.update_spinner.set_valign(Gtk.Align.CENTER)
         self.update_button = Gtk.Button(label=_("Check now"))
         self.update_button.set_valign(Gtk.Align.CENTER)
-        self.update_button.connect("clicked", lambda _button: self._start_update_check())
+        self._download_offer = False
+        self.update_button.connect("clicked", lambda _button: self._start_update_check(self._download_offer))
         self.install_button = Gtk.Button(label=_("Install and restart"))
         self.install_button.set_valign(Gtk.Align.CENTER)
         self.install_button.set_visible(False)
@@ -66,6 +69,12 @@ class UpdatesUiMixin:
         self._updates_availability = found
         if found.ready:
             settings = UpdateSettings.load()
+            if updater.WINDOWS:
+                failed = updater.state_dir() / "apply-failed"
+                if failed.exists():
+                    settings.record(FAILED, settings.offered_version, _("Installation failed. Try again or check the update log."))
+                elif settings.offered_version and not updater.is_newer(settings.offered_version, updater.current_version(found.root)):
+                    settings.record(UP_TO_DATE, updater.current_version(found.root))
             # Set the switch before connecting, so writing the stored value
             # back does not look like a user action.
             self.update_auto_row.set_active(settings.auto)
@@ -106,22 +115,25 @@ class UpdatesUiMixin:
         if toast_overlay is not None and not getattr(self, "_closed", True):
             toast_overlay.add_toast(Adw.Toast.new(message[:350]))
 
-    def _start_update_check(self) -> None:
+    def _start_update_check(self, download=False, *, background=False) -> None:
         if self._update_check_busy or getattr(self, "_updates_availability", None) is None:
             return
         if not self._updates_availability.ready:
             return
         self._update_check_busy = True
         self.update_spinner.set_visible(True)
+        self.update_spinner.start()
+        self.update_auto_row.set_sensitive(False)
         self.update_button.set_sensitive(False)
         self.install_button.set_sensitive(False)
-        self.updates_expander.set_expanded(True)
+        if not background:
+            self.updates_expander.set_expanded(True)
         self.updates_expander.set_subtitle(_("Checking for updates..."))
         self.update_row.set_subtitle("")
 
         def worker() -> None:
             try:
-                report = updater.check_now()
+                report = updater.check_now(stage=download, progress=self._update_progress)
             except Exception as error:
                 report = updater.Report(
                     FAILED, BUILD_VERSION, message=_("update check failed: {error}").format(error=error)
@@ -131,7 +143,9 @@ class UpdatesUiMixin:
                 self._update_check_busy = False
                 if getattr(self, "_closed", False):
                     return GLib.SOURCE_REMOVE
+                self.update_spinner.stop()
                 self.update_spinner.set_visible(False)
+                self.update_auto_row.set_sensitive(True)
                 self.update_button.set_sensitive(True)
                 self.install_button.set_sensitive(True)
                 self.updates_expander.set_title(_("Version {version}").format(version=report.current))
@@ -142,6 +156,16 @@ class UpdatesUiMixin:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def _update_progress(self, received, total):
+        def show():
+            if self._update_check_busy and not self._closed:
+                text = _("Downloading update…")
+                if total:
+                    text += f" {received * 100 // total}%"
+                self.updates_expander.set_subtitle(text)
+            return GLib.SOURCE_REMOVE
+        GLib.idle_add(show)
+
     def _render_updates(self) -> None:
         found = getattr(self, "_updates_availability", None)
         if found is None or not found.ready:
@@ -151,15 +175,20 @@ class UpdatesUiMixin:
         pending = updater.pending_version()
         # One action per row. While an update waits, the check button gives
         # way to the install button instead of sitting next to it.
+        self._download_offer = bool(not pending and settings.last_result == AVAILABLE
+                                    and settings.offered_version and updater.is_newer(
+                                        settings.offered_version, updater.current_version(found.root)))
+        self.update_button.set_label(_("Download") if self._download_offer else _("Check now"))
         self.update_button.set_visible(pending is None)
         self.install_button.set_visible(pending is not None)
         if pending is not None:
             self.updates_expander.set_subtitle(_("Version {version} is available").format(version=pending))
             self.update_row.set_title(_("Install update"))
-            self.update_row.set_subtitle("")
+            self.update_row.set_subtitle(_("Installs when the app closes.") if settings.last_result != FAILED
+                                         else _("Installation failed. Try again or check the update log."))
             self.updates_expander.set_expanded(True)
             return
-        self.update_row.set_title(_("Check for updates"))
+        self.update_row.set_title(_("Download update") if self._download_offer else _("Check for updates"))
         self.update_row.set_subtitle("")
         if settings.last_result == UP_TO_DATE:
             state = _("Current version")
@@ -177,7 +206,10 @@ class UpdatesUiMixin:
     def _install_update(self) -> None:
         if self._update_check_busy:
             return
-        if getattr(self, "_pending_changes", False):
+        editor = getattr(self, "playlist_editor", None)
+        if (getattr(self, "_pending_changes", False) or self.library_unsaved_banner.get_reveal_child()
+                or (editor and editor.draft_bar.get_revealed())
+                or any(w.get_transient_for() == self and w.get_visible() for w in Gtk.Window.list_toplevels())):
             self._notice(
                 _("Save or discard your Preferences changes before installing the update."),
                 error=True,
@@ -185,7 +217,8 @@ class UpdatesUiMixin:
             return
         try:
             updater.request_install_and_restart()
-        except OSError as error:
+            self._update_restarting = True
+        except Exception as error:
             self._notice(_("Could not start the update: {error}").format(error=error), error=True)
             return
         # The running process cannot replace its own files. The detached
@@ -201,17 +234,14 @@ class UpdatesUiMixin:
         if getattr(self, "_closed", True) or not updater.auto_check_due():
             return GLib.SOURCE_REMOVE
 
-        def worker() -> None:
-            try:
-                updater.check_now()
-            except Exception:
-                pass
-            GLib.idle_add(self._render_updates_once)
-
-        threading.Thread(target=worker, daemon=True).start()
+        if not (updater.state_dir() / "apply-failed").exists():
+            self._start_update_check(True, background=True)
         return GLib.SOURCE_REMOVE
 
-    def _render_updates_once(self) -> bool:
-        if not getattr(self, "_closed", False):
-            self._render_updates()
-        return GLib.SOURCE_REMOVE
+    def _apply_update_on_close(self):
+        if getattr(self, "_update_restarting", False):
+            return
+        try:
+            updater.install_on_exit()
+        except Exception as error:
+            updater.CappedLog(updater.state_dir()).write("ERROR", str(error))

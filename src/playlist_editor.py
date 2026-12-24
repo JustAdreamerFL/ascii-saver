@@ -1,259 +1,269 @@
 #!/usr/bin/env python3
 """GTK4 editor for ordered ttfx playlists. Saves only on explicit Save."""
+import os
 import sys
 from pathlib import Path
+
 import gi
-gi.require_version('Gtk','4.0')
-gi.require_version('Adw','1')
-from gi.repository import Gtk, GLib, Adw, Gdk, Pango
+gi.require_version('Gtk', '4.0')
+gi.require_version('Adw', '1')
+from gi.repository import Adw, GLib, Gtk
+
 import ctl
-from helpers import load_config
-from playlist_engine import EFFECTS, DEFAULT_PLAYLISTS, group, validate_preserving
+from animated_preview import AnimatedPreview
+from adwaita_ui import center_string_dropdown
 from auto_playlists import PATTERNS, generate
-from measured_playlists import generate_from_measurements
-from animated_preview import AnimatedPreview, update_visible_previews
-from palette_engine import palette_color_for_round
-from effect_preview_window import EffectPreviewWindow
-from adwaita_ui import make_group
 from edit_state import EditBaseline
-from playlist_gallery_model import visible_effects, selection_caption
 from effect_metadata import effect_caption
+from effect_preview_window import EffectPreviewWindow
+from helpers import load_config
 from i18n import _, N_
+from measured_playlists import generate_from_measurements
+from palette_engine import palette_color_for_round
+from playlist_engine import DEFAULT_PLAYLISTS, EFFECTS, validate_preserving
+from playlist_gallery_model import visible_effects
+
+
+DURATION_KEYS = ('any', 'short', 'medium', 'long')
+DURATION_LABELS = (N_('Any duration'), N_('Short'), N_('Medium'), N_('Long'))
+INTENSITY_KEYS = ('any', 'gentle', 'moderate', 'energetic')
+INTENSITY_LABELS = (N_('Any intensity'), N_('Gentle'), N_('Moderate'), N_('Energetic'))
+
+
+def _icon_button(icon, label, callback, *args):
+    button = Gtk.Button(icon_name=icon, tooltip_text=label, valign=Gtk.Align.CENTER)
+    button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+    button.connect('clicked', callback, *args)
+    return button
+
+
+def _remove_rows(box):
+    while row := box.get_row_at_index(0):
+        box.remove(row)
+
 
 class PlaylistEditor(Adw.BreakpointBin):
     """Ordered-playlist editor embedded as a page of the main window."""
 
     def __init__(self, host):
-        super().__init__()
+        super().__init__(width_request=320, height_request=320)
         self.host = host
-        raw=load_config(ctl.config_file)
+        raw = load_config(ctl.config_file)
         self.thumbnail_foreground = palette_color_for_round(raw, None, 0)
         self.thumbnail_background = raw.get('background', '#000000')
-        # Edit the file as written so entries with effects or fields from a
-        # newer version are not dropped before the editor even opens.
-        raw_playlists=ctl.load_raw_config().get('playlists')
-        source_playlists=raw_playlists if isinstance(raw_playlists, list) and raw_playlists else raw.get('playlists')
-        self.items=[dict(p, effects=list(p['effects'])) if isinstance(p, dict) and isinstance(p.get('effects'), list) else dict(p) for p in (source_playlists or DEFAULT_PLAYLISTS)]
+        # Read the file as written so future effects and fields survive editing.
+        raw_playlists = ctl.load_raw_config().get('playlists')
+        source = raw_playlists if isinstance(raw_playlists, list) and raw_playlists else raw.get('playlists')
+        self.items = [dict(p, effects=list(p['effects'])) for p in (source or DEFAULT_PLAYLISTS)]
         self._playlist_baseline = EditBaseline(self.items)
-        self.current=0
-        self.loading=False
+        self.current = 0
+        self.loading = False
+        self._closed = False
+        self._filter_update_suspended = False
+        self._notice = None
         self.live_preview_window = None
-        self._install_editor_styles()
-        columns = Adw.NavigationSplitView()
-        columns.set_vexpand(True)
-        self.columns = columns
-
-        # Playlist order is a real sidebar, not part of the effect gallery.
-        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        left.set_size_request(225, -1)
-        left.set_margin_top(14)
-        left.set_margin_bottom(14)
-        left.set_margin_start(12)
-        left.set_margin_end(12)
-        left.append(Gtk.Label(label=_('Playlist order'), xalign=0, css_classes=['heading']))
-        left.append(Gtk.Label(label=_('Playlists run from top to bottom.'),
-                              xalign=0, wrap=True, css_classes=['dim-label']))
-        self.chooser = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
-        self.chooser.add_css_class('navigation-sidebar')
-        self.chooser.connect('row-selected', self.select)
-        ls = Gtk.ScrolledWindow(min_content_height=280)
-        ls.set_vexpand(True)
-        ls.set_child(self.chooser)
-        left.append(ls)
-        buttons = Gtk.Box(spacing=6)
-        for icon, callback, tip in [
-            ('list-add-symbolic', self.add, N_('Add playlist')),
-            ('list-remove-symbolic', self.remove, N_('Remove playlist')),
-            ('go-up-symbolic', lambda _: self.move(-1), N_('Move playlist up')),
-            ('go-down-symbolic', lambda _: self.move(1), N_('Move playlist down')),
-        ]:
-            button = Gtk.Button.new_from_icon_name(icon)
-            button.set_tooltip_text(_(tip))
-            button.update_property([Gtk.AccessibleProperty.LABEL], [_(tip)])
-            button.set_hexpand(True)
-            button.connect('clicked', callback)
-            buttons.append(button)
-        left.append(buttons)
-        sidebar_toolbar = Adw.ToolbarView()
-        sidebar_toolbar.add_top_bar(Adw.HeaderBar())
-        sidebar_toolbar.set_content(left)
-        columns.set_sidebar(Adw.NavigationPage(child=sidebar_toolbar, title=_("Playlists")))
-
-        # The entire spare height goes to the effect gallery, not configuration.
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        right.set_vexpand(True)
-        right.set_hexpand(True)
-        right.set_margin_top(12)
-        right.set_margin_bottom(12)
-        right.set_margin_start(14)
-        right.set_margin_end(14)
-        heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        heading.append(Gtk.Label(label=_('Effect gallery'), xalign=0, css_classes=['title-2']))
-        self.selection_summary = Gtk.Label(xalign=0, css_classes=['dim-label'])
-        self.selection_summary.set_ellipsize(Pango.EllipsizeMode.END)
-        heading.append(self.selection_summary)
-        right.append(heading)
-
-        filters = Gtk.Box(spacing=8)
-        self.search = Gtk.SearchEntry(hexpand=True)
-        self.search.set_placeholder_text(_('Search 37 effects'))
-        self.search.connect('search-changed', self.refresh_effects)
-        filters.append(self.search)
-        self.duration = Gtk.DropDown.new_from_strings([_('Any duration'), _('Short'), _('Medium'), _('Long')])
-        self.intensity = Gtk.DropDown.new_from_strings([_('Any intensity'), _('Gentle'), _('Moderate'), _('Energetic')])
-        from adwaita_ui import center_string_dropdown
-        for dropdown in (self.duration, self.intensity):
-            center_string_dropdown(dropdown)
-        self.duration.connect('notify::selected', self.refresh_effects)
-        self.intensity.connect('notify::selected', self.refresh_effects)
-        filters.append(self.duration)
-        filters.append(self.intensity)
-        right.append(filters)
-
-        self.effects_box = Gtk.FlowBox()
-        self.effects_box.set_selection_mode(Gtk.SelectionMode.NONE)
-        self.effects_box.set_min_children_per_line(1)
-        self.effects_box.set_max_children_per_line(3)
-        self.effects_box.set_homogeneous(True)
-        self.effects_box.set_hexpand(True)
-        self.effects_box.set_valign(Gtk.Align.START)
-        self.effects_box.set_row_spacing(12)
-        self.effects_box.set_column_spacing(12)
-        for name in ('set_margin_top', 'set_margin_bottom',
-                     'set_margin_start', 'set_margin_end'):
-            getattr(self.effects_box, name)(8)
-        scroll = Gtk.ScrolledWindow(vexpand=True, hexpand=True, min_content_height=300)
-        self.effect_scroller = scroll
         self.preview_entries = []
-        scroll.get_vadjustment().connect('value-changed', self._sync_effect_previews)
-        scroll.get_vadjustment().connect('changed', self._queue_effect_sync)
-        scroll.connect('map', self._queue_effect_sync)
-        scroll.set_child(self.effects_box)
-        self.gallery_stack = Gtk.Stack()
-        self.gallery_stack.set_vexpand(True)
-        self.gallery_stack.set_hexpand(True)
-        self.gallery_stack.add_named(scroll, 'gallery')
-        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        empty.set_valign(Gtk.Align.CENTER)
-        empty.set_halign(Gtk.Align.CENTER)
-        empty.append(Gtk.Label(label=_('No effects match these filters.'),
-                               wrap=True, justify=Gtk.Justification.CENTER,
-                               css_classes=['title-3']))
-        empty.append(Gtk.Label(label=_('Your playlist selection is unchanged.'),
-                               wrap=True, css_classes=['dim-label']))
-        clear_filters = Gtk.Button(label=_('Clear filters'))
-        clear_filters.add_css_class('suggested-action')
-        clear_filters.connect('clicked', self._clear_effect_filters)
-        clear_filters.set_halign(Gtk.Align.CENTER)
-        empty.append(clear_filters)
-        self.gallery_stack.add_named(empty, 'empty')
-        right.append(self.gallery_stack)
 
-        # Secondary actions stay collapsed by default. Even when opened they
-        # scroll inside a bounded panel, rather than shrinking the gallery to a
-        # narrow strip at ordinary window heights.
-        options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        details = make_group(_('Current playlist'))
-        self.name = Adw.EntryRow(title=_("Playlist name"))
-        self.name.connect('changed', self.modify)
-        details.add(self.name)
-        self.enabled = Adw.SwitchRow(title=_("Enabled"))
-        self.enabled.connect('notify::active', self.modify)
-        details.add(self.enabled)
-        self.shuffle = Adw.SwitchRow(title=_('Shuffle effects'), subtitle=_('Otherwise use the listed order'))
-        self.shuffle.connect('notify::active', self.modify)
-        details.add(self.shuffle)
-        options.append(details)
+        self.columns = Adw.NavigationSplitView(vexpand=True, show_content=False,
+                                                min_sidebar_width=190, max_sidebar_width=250)
+        self.columns.set_sidebar(self._build_sidebar())
+        self.columns.set_content(self._build_detail())
+        self.options_dialog = self._build_options()
+        self.effects_dialog = self._build_effect_picker()
+        self.generator_dialog = self._build_generator()
 
-        generator_group = make_group(_('Automatic playlists'))
-        generator = Adw.ExpanderRow(title=_('Generate a playlist'),
-                                   subtitle=_('Replace the unsaved editor sequence'))
-        self.pattern = Gtk.DropDown.new_from_strings(list(PATTERNS))
-        self.duration_pref = Gtk.DropDown.new_from_strings([_('Any duration'), _('Short'), _('Medium'), _('Long')])
-        self.stage_size = Gtk.SpinButton.new_with_range(1, 12, 1)
-        self.stage_size.set_value(4)
-        for title, widget in ((N_('Energy pattern'), self.pattern),
-                              (N_('Preferred duration'), self.duration_pref),
-                              (N_('Effects per stage'), self.stage_size)):
-            row = Adw.ActionRow(title=_(title))
-            widget.set_valign(Gtk.Align.CENTER)
-            row.add_suffix(widget)
-            generator.add_row(row)
-        go = Gtk.Button(label=_('Generate'))
-        go.connect('clicked', self.generate_playlists)
-        row = Adw.ActionRow(title=_('Use suggested effect order'),
-                            subtitle=_('Replaces only the unsaved editor contents'))
-        row.add_suffix(go)
-        generator.add_row(row)
-        measured = Gtk.Button(label=_('Generate from measurements'))
-        measured.connect('clicked', self.generate_measured_playlists)
-        row = Adw.ActionRow(title=_('Use measured durations'),
-                            subtitle=_('Duration estimates from effects you have run'))
-        row.add_suffix(measured)
-        generator.add_row(row)
-        generator_group.add(generator)
-        options.append(generator_group)
-        options_scroll = Gtk.ScrolledWindow()
-        options_scroll.set_max_content_height(200)
-        options_scroll.set_propagate_natural_height(True)
-        options_scroll.set_child(options)
-        self.options_revealer = Gtk.Revealer()
-        self.options_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_UP)
-        self.options_revealer.set_child(options_scroll)
-        right.append(self.options_revealer)
-
-        self.status = Gtk.Label(label=_('Changes apply after Save and the next screensaver launch.'),
-                                xalign=0, hexpand=True, wrap=True, css_classes=['dim-label'])
-        right.append(self.status)
-        content_toolbar = Adw.ToolbarView()
-        content_header = Adw.HeaderBar()
-        self.options_button = Gtk.ToggleButton(label=_('Playlist options'))
-        self.options_button.set_tooltip_text(_('Edit playlist name, shuffle, and automatic generation'))
-        self.options_button.connect('toggled', self._toggle_playlist_options)
-        content_header.pack_end(self.options_button)
-        content_toolbar.add_top_bar(content_header)
-        content_toolbar.set_content(right)
-        columns.set_content(Adw.NavigationPage(child=content_toolbar, title=_("Effect gallery")))
-        # The same Save/Discard behavior as Preferences and Effect Library:
-        # contextual, visible on every navigation page, without reflow.
-        self.unsaved_banner = Gtk.Revealer()
-        self.unsaved_banner.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE)
-        banner_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        banner_row.add_css_class("card")
-        banner_row.set_margin_top(10)
-        banner_row.set_margin_start(12)
-        banner_row.set_margin_end(12)
-        banner_row.append(Gtk.Label(label=_("Unsaved playlist changes"), xalign=0, hexpand=True))
-        discard = Gtk.Button(label=_("Discard"))
-        discard.connect("clicked", self.discard)
-        banner_row.append(discard)
-        save = Gtk.Button(label=_("Save"))
-        save.add_css_class("suggested-action")
-        save.connect("clicked", self.save)
-        banner_row.append(save)
-        self.unsaved_banner.set_child(banner_row)
-        self.unsaved_banner.set_halign(Gtk.Align.FILL)
-        self.unsaved_banner.set_valign(Gtk.Align.START)
-        # Avoid covering the NavigationSplitView's actual headerbar controls.
-        self.unsaved_banner.set_margin_top(56)
-        overlay = Gtk.Overlay()
-        overlay.set_child(columns)
-        overlay.add_overlay(self.unsaved_banner)
-        self.toast_overlay = Adw.ToastOverlay()
-        self.toast_overlay.set_child(overlay)
+        self.draft_bar = Gtk.ActionBar(revealed=False)
+        self.draft_bar.pack_start(Gtk.Label(label=_('Unsaved Changes'), css_classes=['dim-label']))
+        self.save_button = Gtk.Button(label=_('Save'), tooltip_text=_('Save Playlists (Ctrl+S)'),
+                                      css_classes=['suggested-action'])
+        self.save_button.connect('clicked', self.save)
+        self.draft_bar.pack_end(self.save_button)
+        self.discard_button = Gtk.Button(label=_('Discard'))
+        self.discard_button.connect('clicked', self.discard)
+        self.draft_bar.pack_end(self.discard_button)
+        toolbar = Adw.ToolbarView(content=self.columns)
+        toolbar.add_bottom_bar(self.draft_bar)
+        self.toast_overlay = Adw.ToastOverlay(child=toolbar)
         self.set_child(self.toast_overlay)
-        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 700sp"))
-        narrow.add_setter(columns, "collapsed", True)
-        # These three controls previously forced a wide minimum size when
-        # the navigation split collapsed. Stack them instead of clipping the
-        # search field or duration/intensity dropdowns.
-        narrow.add_setter(filters, "orientation", Gtk.Orientation.VERTICAL)
+
+        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse('max-width: 620sp'))
+        narrow.add_setter(self.columns, 'collapsed', True)
         self.add_breakpoint(narrow)
+        keys = Gtk.ShortcutController(scope=Gtk.ShortcutScope.MANAGED)
+        keys.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string('<Control>s'),
+                                          Gtk.CallbackAction.new(self._shortcut_save)))
+        self.add_controller(keys)
         self.populate()
         self._mark_playlist_dirty()
-        # In-process editors must dispose their previews explicitly. When this
-        # was a separate process, process exit hid any forgotten PTY/timer.
-        self._closed = False
+
+    def _build_sidebar(self):
+        self.chooser = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE,
+                                   css_classes=['navigation-sidebar'])
+        self.chooser.connect('row-selected', self.select)
+        self.chooser.connect('row-activated', self._open_playlist)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=self.chooser)
+        header = Adw.HeaderBar()
+        self.playlist_add = _icon_button('list-add-symbolic', _('Add Playlist'), self.add)
+        header.pack_start(self.playlist_add)
+        generate_button = _icon_button('document-new-symbolic', _('Generate Playlists…'),
+                                       self._show_generator)
+        header.pack_end(generate_button)
+        actions = Gtk.ActionBar()
+        self.playlist_up = _icon_button('go-up-symbolic', _('Move Playlist Up'), lambda *_: self.move(-1))
+        self.playlist_down = _icon_button('go-down-symbolic', _('Move Playlist Down'), lambda *_: self.move(1))
+        self.playlist_remove = _icon_button('user-trash-symbolic', _('Remove Playlist'), self.remove)
+        actions.pack_start(self.playlist_up)
+        actions.pack_start(self.playlist_down)
+        actions.pack_end(self.playlist_remove)
+        toolbar = Adw.ToolbarView(content=scroll)
+        toolbar.add_top_bar(header)
+        toolbar.add_bottom_bar(actions)
+        return Adw.NavigationPage(child=toolbar, title=_('Playlists'))
+
+    def _build_detail(self):
+        self.name = Adw.EntryRow(title=_('Playlist Name'))
+        self.name.connect('changed', self.modify)
+        details = Adw.PreferencesGroup()
+        details.add(self.name)
+
+        self.effect_order = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE,
+                                        css_classes=['boxed-list'])
+        self.effect_order.connect('row-selected', self._update_effect_actions)
+        self.effect_order.set_placeholder(Gtk.Label(label=_('No Effects'), css_classes=['dim-label'],
+                                                    margin_top=16, margin_bottom=16))
+        add = Gtk.Button(label=_('Add Effects…'))
+        add.connect('clicked', self._show_effect_picker)
+        effects = Adw.PreferencesGroup(title=_('Effects'), header_suffix=add)
+        effects.add(self.effect_order)
+        self.effects_group = effects
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, margin_top=18,
+                       margin_bottom=18, margin_start=12, margin_end=12)
+        body.append(details)
+        body.append(effects)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                    child=Adw.Clamp(maximum_size=640, child=body))
+
+        header = Adw.HeaderBar()
+        self.options_button = _icon_button('emblem-system-symbolic', _('Playlist Options'),
+                                           self._show_options)
+        header.pack_end(self.options_button)
+        effects_actions = Gtk.ActionBar()
+        self.effect_up = _icon_button('go-up-symbolic', _('Move Effect Up'), self._move_effect, -1)
+        self.effect_down = _icon_button('go-down-symbolic', _('Move Effect Down'), self._move_effect, 1)
+        self.effect_remove = _icon_button('list-remove-symbolic', _('Remove Effect'), self._remove_effect)
+        effects_actions.pack_start(self.effect_up)
+        effects_actions.pack_start(self.effect_down)
+        effects_actions.pack_end(self.effect_remove)
+        toolbar = Adw.ToolbarView(content=scroll)
+        toolbar.add_top_bar(header)
+        toolbar.add_bottom_bar(effects_actions)
+        return Adw.NavigationPage(child=toolbar, title=_('Edit Playlist'))
+
+    def _build_options(self):
+        # An options dialog keeps the frequent name and sequence edits visible.
+        page = Adw.PreferencesPage()
+        details = Adw.PreferencesGroup()
+        self.enabled = Adw.SwitchRow(title=_('Enabled'))
+        self.enabled.connect('notify::active', self.modify)
+        details.add(self.enabled)
+        self.shuffle = Adw.SwitchRow(title=_('Shuffle Effects'), subtitle=_('Otherwise use the listed order'))
+        self.shuffle.connect('notify::active', self.modify)
+        details.add(self.shuffle)
+        page.add(details)
+        return self._dialog(_('Playlist Options'), page, width=420)
+
+    @staticmethod
+    def _dialog(title, child, width, height=-1):
+        toolbar = Adw.ToolbarView(content=child)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        return Adw.Dialog(title=title, content_width=width, content_height=height, child=toolbar)
+
+    def _build_generator(self):
+        page = Adw.PreferencesPage()
+        form = Adw.PreferencesGroup(description=_('Generating replaces the current draft. Save to use the new playlists.'))
+        self.pattern = Adw.ComboRow(title=_('Energy Pattern'),
+                                    model=Gtk.StringList.new([_(pattern) for pattern in PATTERNS]))
+        self.pattern.set_use_markup(False)
+        self.duration_pref = Adw.ComboRow(title=_('Preferred Duration'),
+                                          model=Gtk.StringList.new([_(label) for label in DURATION_LABELS]))
+        self.stage_size = Adw.SpinRow.new_with_range(1, 12, 1)
+        self.stage_size.set_title(_('Effects per Stage'))
+        self.stage_size.set_value(4)
+        for row in (self.pattern, self.duration_pref, self.stage_size):
+            form.add(row)
+        page.add(form)
+        methods = Adw.PreferencesGroup()
+        for title, subtitle, callback in (
+                (_('Generate'), _('Use suggested effect durations'), self.generate_playlists),
+                (_('Generate from Measurements'), _('Use durations from effects you have run'),
+                 self.generate_measured_playlists)):
+            row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+            row.add_suffix(Gtk.Image(icon_name='go-next-symbolic', css_classes=['dim-label']))
+            row.connect('activated', callback)
+            methods.add(row)
+        page.add(methods)
+        self._generator_toasts = Adw.ToastOverlay(child=page)
+        return self._dialog(_('Generate Playlists'), self._generator_toasts, width=490)
+
+    def _build_effect_picker(self):
+        self.search = Gtk.SearchEntry(hexpand=True, placeholder_text=_('Search Effects'))
+        self.search.connect('search-changed', self.refresh_effects)
+        filters = Gtk.Box(spacing=6, homogeneous=True)
+        self.duration = Gtk.DropDown.new_from_strings([_(label) for label in DURATION_LABELS])
+        self.intensity = Gtk.DropDown.new_from_strings([_(label) for label in INTENSITY_LABELS])
+        for dropdown, label in ((self.duration, _('Duration')), (self.intensity, _('Intensity'))):
+            center_string_dropdown(dropdown)
+            dropdown.update_property([Gtk.AccessibleProperty.LABEL], [label])
+            dropdown.connect('notify::selected', self.refresh_effects)
+            filters.append(dropdown)
+        tools = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_start=12,
+                        margin_end=12, margin_top=12, margin_bottom=12)
+        tools.append(self.search)
+        tools.append(filters)
+        self.effects_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=['boxed-list'],
+                                        margin_start=12, margin_end=12, margin_bottom=12)
+        self.effect_scroller = Gtk.ScrolledWindow(child=self.effects_box, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        adjustment = self.effect_scroller.get_vadjustment()
+        adjustment.connect('value-changed', self._sync_effect_previews)
+        adjustment.connect('changed', self._queue_effect_sync)
+        self.effect_scroller.connect('map', self._queue_effect_sync)
+        self.effect_scroller.connect('unmap', self._sync_effect_previews)
+        self.gallery_stack = Gtk.Stack(vexpand=True)
+        self.gallery_stack.add_named(self.effect_scroller, 'gallery')
+        empty = Adw.StatusPage(icon_name='system-search-symbolic', title=_('No Matching Effects'),
+                               css_classes=['compact'])
+        clear = Gtk.Button(label=_('Clear Filters'), halign=Gtk.Align.CENTER)
+        clear.connect('clicked', self._clear_effect_filters)
+        empty.set_child(clear)
+        self.gallery_stack.add_named(empty, 'empty')
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body.append(tools)
+        body.append(self.gallery_stack)
+        dialog = Adw.Dialog(title=_('Add Effects'), content_width=570, content_height=500)
+        done = Gtk.Button(label=_('Done'))
+        done.connect('clicked', lambda *_args: dialog.close())
+        header = Adw.HeaderBar(show_end_title_buttons=False, show_start_title_buttons=False)
+        header.pack_end(done)
+        toolbar = Adw.ToolbarView(content=body)
+        toolbar.add_top_bar(header)
+        dialog.set_child(toolbar)
+        dialog.connect('closed', self._close_effect_picker)
+        return dialog
+
+    def _show_options(self, *_):
+        self.options_dialog.present(self)
+
+    def _show_generator(self, *_):
+        self.generator_dialog.present(self)
+
+    def _show_effect_picker(self, *_):
+        self.refresh_effects()
+        self.effects_dialog.present(self)
+        self.search.grab_focus()
+
+    def _close_effect_picker(self, *_):
+        self._release_previews()
+        _remove_rows(self.effects_box)
 
     def cleanup(self):
         """Release previews and child windows when the main window closes."""
@@ -261,148 +271,201 @@ class PlaylistEditor(Adw.BreakpointBin):
         if self.live_preview_window is not None:
             self.live_preview_window.close()
             self.live_preview_window = None
+        self._release_previews()
+
+    def _release_previews(self):
         for _tile, preview in self.preview_entries:
             preview.release()
         self.preview_entries.clear()
 
-    @staticmethod
-    def _install_editor_styles():
-        # Match the Effect Library card styling without adding a second hover
-        # outline on the nested, keyboard-focusable thumbnail action.
-        provider = Gtk.CssProvider()
-        provider.load_from_data(b"""
-        .playlist-effect-card {
-            background: alpha(@theme_fg_color, 0.055);
-            border: 1px solid alpha(@theme_fg_color, 0.14);
-            border-radius: 12px;
-            padding: 10px;
-        }
-        .playlist-effect-card.selected {
-            border-color: alpha(@theme_selected_bg_color, 0.85);
-        }
-        .playlist-effect-card:hover {
-            background: alpha(@theme_fg_color, 0.08);
-        }
-        .playlist-thumbnail-action, .playlist-thumbnail-action:hover {
-            background: transparent;
-            border: 0;
-            box-shadow: none;
-            padding: 0;
-        }
-        .playlist-thumbnail-action:focus-visible {
-            outline: 2px solid @accent_color;
-            outline-offset: 2px;
-        }
-        """)
-        display = Gdk.Display.get_default()
-        if display is not None:
-            Gtk.StyleContext.add_provider_for_display(
-                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    def _toast(self, title):
+        self._dismiss_notice()
+        self._notice = Adw.Toast.new(title)
+        self._notice.connect('dismissed', self._notice_dismissed)
+        self.toast_overlay.add_toast(self._notice)
 
-    def _toggle_playlist_options(self, button):
-        self.options_revealer.set_reveal_child(button.get_active())
+    def _notice_dismissed(self, toast):
+        if toast == self._notice:
+            self._notice = None
 
-    def _update_selection_summary(self, visible_count=None):
-        if not self.items:
-            self.selection_summary.set_text(_('No playlists'))
-            return
-        if visible_count is None:
-            visible_count = len(visible_effects(
-                EFFECTS,
-                query=self.search.get_text(),
-                duration=['any', 'short', 'medium', 'long'][self.duration.get_selected()],
-                intensity=['any', 'gentle', 'moderate', 'energetic'][self.intensity.get_selected()],
-            ))
-        self.selection_summary.set_text(
-            self.items[self.current]['name'] + ' · ' + selection_caption(
-                self.items[self.current]['effects'], EFFECTS, visible_count))
+    def _dismiss_notice(self):
+        if self._notice is not None:
+            self._notice.dismiss()
+
+    def _shortcut_save(self, *_):
+        if not self.get_mapped() or not self._playlist_baseline.changed(self.items):
+            return False
+        self.save()
+        return True
 
     def _mark_playlist_dirty(self):
-        self.unsaved_banner.set_reveal_child(self._playlist_baseline.changed(self.items))
+        dirty = self._playlist_baseline.changed(self.items)
+        if dirty:
+            self._dismiss_notice()
+        self.draft_bar.set_revealed(dirty)
 
     def discard(self, *_args):
         self.items = self._playlist_baseline.restore()
-        self.current = min(self.current, len(self.items) - 1) if self.items else 0
         self.populate()
         self._mark_playlist_dirty()
-        self.status.set_text(_("Changes discarded."))
-        self.toast_overlay.add_toast(Adw.Toast.new(_("Playlist changes discarded.")))
+        self._toast(_('Playlist changes discarded.'))
+
+    def _generate(self, generator):
+        pattern = list(PATTERNS)[self.pattern.get_selected()]
+        duration = DURATION_KEYS[self.duration_pref.get_selected()]
+        try:
+            items = generator(pattern, duration, round(self.stage_size.get_value()))
+        except ValueError as error:
+            self._generator_toasts.add_toast(Adw.Toast.new(str(error)))
+            return
+        self.items = items
+        self.current = 0
+        self.populate()
+        self._mark_playlist_dirty()
+        self.generator_dialog.close()
+        self._toast(_('Playlists generated.'))
 
     def generate_playlists(self, _button):
-        pattern=list(PATTERNS)[self.pattern.get_selected()]
-        duration=['any','short','medium','long'][self.duration_pref.get_selected()]
-        try:
-            items=generate(pattern,duration,self.stage_size.get_value_as_int())
-        except ValueError as error:
-            self.status.set_text(str(error))
-            return
-        self.items=items
-        self.current=0
-        self.populate()
-        self.status.set_text(_("Generated an editable sequence. Save to apply it."))
-        self._mark_playlist_dirty()
+        self._generate(generate)
 
     def generate_measured_playlists(self, _button):
-        import os
-        cache=Path(os.environ.get("XDG_CACHE_HOME",str(Path.home()/".cache"))) / "ascii-saver"
-        pattern=list(PATTERNS)[self.pattern.get_selected()]
-        duration=['any','short','medium','long'][self.duration_pref.get_selected()]
-        try:
-            items=generate_from_measurements(cache, pattern, duration, self.stage_size.get_value_as_int())
-        except ValueError as error:
-            self.status.set_text(str(error))
-            return
-        self.items=items
-        self.current=0
-        self.populate()
-        self.status.set_text(_("Created editable playlists from measured durations. Save to apply."))
-        self._mark_playlist_dirty()
+        cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'ascii-saver'
+        self._generate(lambda *args: generate_from_measurements(cache, *args))
 
-    def populate(self):
-        self.loading=True
-        while row:=self.chooser.get_row_at_index(0):self.chooser.remove(row)
-        for p in self.items:
-            label=Gtk.Label(label=('● ' if p['enabled'] else '○ ')+p['name'],xalign=0,
-                            margin_start=12,margin_end=12,margin_top=9,margin_bottom=9)
-            row=Gtk.ListBoxRow();row.set_child(label);self.chooser.append(row)
-        self.loading=False
-        if self.items:
-            self.current=min(self.current,len(self.items)-1)
-            self.chooser.select_row(self.chooser.get_row_at_index(self.current))
+    def populate(self, *, update_detail=True):
+        self.loading = True
+        _remove_rows(self.chooser)
+        for _item in self.items:
+            self.chooser.append(Adw.ActionRow(use_markup=False, title_lines=1, subtitle_lines=1,
+                                              activatable=True))
+        self.current = min(self.current, len(self.items) - 1)
+        for index in range(len(self.items)):
+            self._update_playlist_row(index)
+        self.chooser.select_row(self.chooser.get_row_at_index(self.current))
+        self.loading = False
+        self._update_playlist_actions()
+        if update_detail:
             self.show_current()
 
-    def select(self, box, row):
-        if self.loading or row is None:return
-        self.current=row.get_index();self.show_current()
+    def _update_playlist_row(self, index):
+        item = self.items[index]
+        row = self.chooser.get_row_at_index(index)
+        row.set_title(item['name'] or _('Untitled Playlist'))
+        row.set_subtitle('' if item.get('enabled', True) else _('Disabled'))
+
+    def _update_playlist_actions(self):
+        self.playlist_add.set_sensitive(len(self.items) < 100)
+        self.playlist_up.set_sensitive(self.current > 0)
+        self.playlist_down.set_sensitive(self.current + 1 < len(self.items))
+        self.playlist_remove.set_sensitive(len(self.items) > 1)
+
+    def select(self, _box, row):
+        if self.loading or row is None:
+            return
+        self.current = row.get_index()
+        self._update_playlist_actions()
+        self.show_current()
+
+    def _open_playlist(self, _box, row):
+        self.chooser.select_row(row)
         self.columns.set_show_content(True)
 
     def show_current(self):
-        self.loading=True
-        p=self.items[self.current]
-        self.name.set_text(p['name']);self.enabled.set_active(p['enabled'])
-        self.shuffle.set_active(p['order']=='shuffle')
-        self.loading=False;self.refresh_effects()
+        self.loading = True
+        item = self.items[self.current]
+        self.name.set_text(item['name'])
+        self.enabled.set_active(item.get('enabled', True))
+        self.shuffle.set_active(item.get('order') == 'shuffle')
+        self.loading = False
+        self._update_effect_description()
+        self._show_effect_order(0)
 
-    def modify(self,*args):
-        if self.loading or not self.items:return
-        p=self.items[self.current]
-        p.update(name=self.name.get_text(), enabled=self.enabled.get_active(),order='shuffle' if self.shuffle.get_active() else 'sequential')
-        self.chooser.get_row_at_index(self.current).get_child().set_text(('● ' if p['enabled'] else '○ ')+p['name'])
-        self._update_selection_summary()
+    def _update_effect_description(self):
+        shuffled = self.items[self.current].get('order') == 'shuffle'
+        self.effects_group.set_description(_('Plays in random order') if shuffled else _('Plays from top to bottom'))
+
+    def modify(self, widget, *_args):
+        if self.loading:
+            return
+        item = self.items[self.current]
+        # Only the changed control writes a field. Renaming or toggling Enabled
+        # must not silently replace an order value written by a newer version.
+        if widget is self.name:
+            item['name'] = self.name.get_text()
+        elif widget is self.enabled:
+            item['enabled'] = self.enabled.get_active()
+        elif widget is self.shuffle:
+            item['order'] = 'shuffle' if self.shuffle.get_active() else 'sequential'
+            self._update_effect_description()
+        self._update_playlist_row(self.current)
         self._mark_playlist_dirty()
 
+    def _show_effect_order(self, selected):
+        _remove_rows(self.effect_order)
+        effects = self.items[self.current]['effects']
+        for index, effect in enumerate(effects, start=1):
+            row = Adw.ActionRow(title=effect, use_markup=False, title_lines=1, activatable=False)
+            position = Gtk.Label(label=str(index), width_chars=2, xalign=1, css_classes=['dim-label'])
+            row.add_prefix(position)
+            if effect in EFFECTS:
+                row.add_suffix(self._preview_button(effect))
+            else:
+                row.set_subtitle(_('Unavailable in this version'))
+            self.effect_order.append(row)
+        self.effect_order.select_row(self.effect_order.get_row_at_index(min(selected, len(effects) - 1)))
+        self._update_effect_actions()
+
+    def _update_effect_actions(self, *_args):
+        row = self.effect_order.get_selected_row()
+        index = row.get_index() if row is not None else -1
+        self.effect_up.set_sensitive(index > 0)
+        self.effect_down.set_sensitive(0 <= index < len(self.items[self.current]['effects']) - 1)
+        self.effect_remove.set_sensitive(index >= 0)
+
+    def _move_effect(self, button, delta):
+        row = self.effect_order.get_selected_row()
+        if row is None:
+            return
+        effects = self.items[self.current]['effects']
+        index = row.get_index()
+        target = index + delta
+        if 0 <= target < len(effects):
+            effects.insert(target, effects.pop(index))
+            self._show_effect_order(target)
+            if not button.get_sensitive():
+                self.effect_order.get_selected_row().grab_focus()
+            self._mark_playlist_dirty()
+
+    def _remove_effect(self, *_):
+        row = self.effect_order.get_selected_row()
+        if row is not None:
+            index = row.get_index()
+            self.items[self.current]['effects'].pop(index)
+            self._show_effect_order(index)
+            self._mark_playlist_dirty()
+
     def _queue_effect_sync(self, *_args):
-        if not getattr(self, '_closed', False):
+        if not self._closed:
             GLib.idle_add(self._sync_effect_previews)
 
     def _sync_effect_previews(self, *_args):
-        if getattr(self, '_closed', False):
+        if self._closed:
             return GLib.SOURCE_REMOVE
-        return update_visible_previews(self.effect_scroller, self.preview_entries)
+        scroller = self.effect_scroller
+        shown = scroller.get_mapped()
+        height = scroller.get_height()
+        preload_margin = 70
+        for row, preview in self.preview_entries:
+            inside = False
+            if shown and row.get_mapped():
+                success, bounds = row.compute_bounds(scroller)
+                if success:
+                    top = bounds.get_y()
+                    inside = top < height + preload_margin and top + bounds.get_height() > -preload_margin
+            preview.set_playing(inside)
+        return GLib.SOURCE_REMOVE
 
     def _clear_effect_filters(self, _button=None):
-        # Reset all selectors together to avoid rebuilding up to 37 animated
-        # cards three times. This is strictly a view action, not an edit.
         self._filter_update_suspended = True
         try:
             self.search.set_text('')
@@ -411,75 +474,47 @@ class PlaylistEditor(Adw.BreakpointBin):
         finally:
             self._filter_update_suspended = False
         self.refresh_effects()
+        self.search.grab_focus()
 
-    def refresh_effects(self,*args):
-        if getattr(self, '_filter_update_suspended', False):
+    def refresh_effects(self, *_args):
+        if self._filter_update_suspended or self._closed:
             return
-        if not self.items:return
-        for _tile, preview in self.preview_entries:
-            preview.release()
-        self.preview_entries.clear()
-        while child:=self.effects_box.get_first_child():self.effects_box.remove(child)
-        p=self.items[self.current]
-        ds=['any','short','medium','long'][self.duration.get_selected()]
-        ins=['any','gentle','moderate','energetic'][self.intensity.get_selected()]
+        self._release_previews()
+        _remove_rows(self.effects_box)
+        effects = self.items[self.current]['effects']
         matches = visible_effects(EFFECTS, query=self.search.get_text(),
-                                  duration=ds, intensity=ins)
+                                  duration=DURATION_KEYS[self.duration.get_selected()],
+                                  intensity=INTENSITY_KEYS[self.intensity.get_selected()])
         for effect in matches:
-            category=group(effect)
-            check=Gtk.CheckButton(label=effect)
-            check.set_active(effect in p['effects'])
-            check.set_hexpand(True)
-            check.set_tooltip_text(_("Suggested duration: {duration}; intensity: {intensity}. Not measured.").format(
-                duration=category['duration'], intensity=category['intensity']))
-            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8)
-            tile.add_css_class('playlist-effect-card')
-            if check.get_active():
-                tile.add_css_class('selected')
-            tile.set_size_request(216, -1)
+            check = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=effect in effects)
+            check.update_property([Gtk.AccessibleProperty.LABEL],
+                                  [_('Include {effect}').format(effect=effect)])
+            check.connect('toggled', self.toggle_effect, effect)
+            row = Adw.ActionRow(title=effect, subtitle=effect_caption(effect),
+                                activatable=True, activatable_widget=check, title_lines=1, subtitle_lines=2,
+                                tooltip_text=_('Suggested duration and intensity, not measured'))
+            row.add_prefix(check)
             path = ctl.data_dir / 'effects' / f'{effect}.aspr'
-            # A click on the thumbnail toggles selection. The Play button is
-            # separate so no actual renderer runs on a selection change.
-            toggle_thumbnail = Gtk.Button()
-            toggle_thumbnail.add_css_class('flat')
-            toggle_thumbnail.add_css_class('playlist-thumbnail-action')
-            toggle_thumbnail.set_tooltip_text(_('Toggle {effect} in this playlist').format(effect=effect))
-            toggle_thumbnail.set_hexpand(True)
             if path.is_file():
-                preview = AnimatedPreview(
-                    path, width=196, height=84,
-                    foreground=self.thumbnail_foreground,
-                    background=self.thumbnail_background)
-                toggle_thumbnail.set_child(preview)
-                self.preview_entries.append((tile, preview))
-            else:
-                toggle_thumbnail.set_child(Gtk.Label(label=_('Preview unavailable')))
-            toggle_thumbnail.connect('clicked', self._toggle_effect_thumbnail, check)
-            tile.append(toggle_thumbnail)
-            controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-            controls.append(check)
-            play = Gtk.Button.new_from_icon_name('media-playback-start-symbolic')
-            play.set_tooltip_text(_('Play {effect} with your own artwork in a separate preview window').format(effect=effect))
-            play.update_property([Gtk.AccessibleProperty.LABEL], [_('Play {effect}').format(effect=effect)])
-            play.connect('clicked', self._play_effect, effect)
-            controls.append(play)
-            tile.append(controls)
-            classification = Gtk.Label(label=effect_caption(effect), xalign=0)
-            classification.add_css_class('dim-label')
-            classification.set_tooltip_text(_('Suggested duration and intensity, not measured'))
-            tile.append(classification)
-            check.connect('toggled',self.toggle_effect,effect,tile)
-            self.effects_box.append(tile)
+                preview = AnimatedPreview(path, width=56, height=28,
+                                          foreground=self.thumbnail_foreground,
+                                          background=self.thumbnail_background)
+                self.preview_entries.append((row, preview))
+                row.add_prefix(preview)
+            row.add_suffix(self._preview_button(effect))
+            self.effects_box.append(row)
         self.gallery_stack.set_visible_child_name('gallery' if matches else 'empty')
-        self._update_selection_summary(len(matches))
         self._queue_effect_sync()
+
+    def _preview_button(self, effect):
+        button = _icon_button('media-playback-start-symbolic', _('Preview {effect}').format(effect=effect),
+                              self._play_effect, effect)
+        button.add_css_class('flat')
+        return button
 
     def _preview_window_closed(self, _window):
         self.live_preview_window = None
         return False
-
-    def _toggle_effect_thumbnail(self, _button, checkbox):
-        checkbox.set_active(not checkbox.get_active())
 
     def _play_effect(self, _button, effect):
         """Preview is an explicit, separate action from selecting an effect."""
@@ -489,55 +524,64 @@ class PlaylistEditor(Adw.BreakpointBin):
         config = load_config(ctl.config_file)
         self.live_preview_window.play(effect, config.get('font', 'Monospace 12'))
 
-    def toggle_effect(self,button,effect,tile=None):
-        p=self.items[self.current]
-        if button.get_active() and effect not in p['effects']:p['effects'].append(effect)
-        elif not button.get_active() and effect in p['effects']:p['effects'].remove(effect)
-        if tile is not None:
-            if button.get_active():tile.add_css_class('selected')
-            else:tile.remove_css_class('selected')
-        self._update_selection_summary()
+    def toggle_effect(self, button, effect, _tile=None):
+        effects = self.items[self.current]['effects']
+        if button.get_active() and effect not in effects:
+            effects.append(effect)
+        elif not button.get_active():
+            effects[:] = [item for item in effects if item != effect]
+        self._show_effect_order(len(effects) - 1)
         self._mark_playlist_dirty()
 
-    def add(self,*_):
-        self.items.append(dict(name=_('New playlist'),enabled=True,order='sequential',effects=['beams']))
-        self.current=len(self.items)-1;self.populate()
+    def add(self, *_):
+        if len(self.items) >= 100:
+            return
+        self.items.append(dict(name=_('New Playlist'), enabled=True, order='sequential', effects=['beams']))
+        self.current = len(self.items) - 1
+        self.populate()
+        self.columns.set_show_content(True)
+        self.name.grab_focus()
+        self.name.select_region(0, -1)
         self._mark_playlist_dirty()
 
-    def remove(self,*_):
-        if len(self.items)<=1:
-            self.status.set_text(_('Keep at least one playlist. Disable it if you do not want to use it.'));return
-        self.items.pop(self.current);self.populate()
+    def remove(self, *_):
+        if len(self.items) <= 1:
+            return
+        self.items.pop(self.current)
+        self.populate()
         self._mark_playlist_dirty()
 
-    def move(self,delta):
-        nxt=self.current+delta
-        if not 0<=nxt<len(self.items):return
-        self.items[self.current],self.items[nxt]=self.items[nxt],self.items[self.current]
-        self.current=nxt;self.populate()
-        self._mark_playlist_dirty()
-
-    def save(self,*_):
-        try:
-            playlists=validate_preserving(self.items)
-            ctl.update_config_values({'playlists':playlists})
-            self.items = [dict(p, effects=list(p['effects'])) for p in playlists]
-            self._playlist_baseline.commit(self.items)
-            self.populate()
+    def move(self, delta):
+        target = self.current + delta
+        if 0 <= target < len(self.items):
+            self.items.insert(target, self.items.pop(self.current))
+            self.current = target
+            self.populate(update_detail=False)
             self._mark_playlist_dirty()
-            self.status.set_text(_('Saved. The next screensaver launch uses these playlists.'))
-            self.toast_overlay.add_toast(Adw.Toast.new(_('Playlists saved.')))
-            # Keep the raw JSON buffer on the Animations page in sync without
-            # discarding unsaved preference edits elsewhere.
-            if self.host is not None:
-                self.host._reload_external_playlists()
-        except (ValueError,OSError,SystemExit) as e:
-            self.status.set_text(_('Cannot save: {error}').format(error=e))
+
+    def save(self, *_args):
+        try:
+            playlists = validate_preserving(self.items)
+            ctl.update_config_values({'playlists': playlists})
+        except (ValueError, OSError, SystemExit) as error:
+            self._toast(_('Cannot save: {error}').format(error=error))
+            return
+        self.items = playlists
+        self._playlist_baseline.commit(self.items)
+        self.loading = True
+        self.name.set_text(playlists[self.current]['name'])
+        self.loading = False
+        for index in range(len(playlists)):
+            self._update_playlist_row(index)
+        self._mark_playlist_dirty()
+        self._toast(_('Playlists saved.'))
+        # Refresh the raw JSON buffer without discarding other preference edits.
+        if self.host is not None:
+            self.host._reload_external_playlists()
+
 
 if __name__ == '__main__':
-    # Preserve the direct script entry point, but route it to the already
-    # running ASCII Saver application (or start one if none is registered).
-    # Never create an ungrouped, separately identified Playlists process.
+    # Route the script entry point to the existing ASCII Saver application.
     from settings import SettingsApplication
 
     Adw.init()

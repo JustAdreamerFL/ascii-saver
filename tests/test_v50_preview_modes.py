@@ -68,7 +68,7 @@ class PreviewModeTests(unittest.TestCase):
         source = all_ui_source()
         self.assertIn('self._effect_preview_pid = pid', source)
         self.assertIn('os.kill(pid, signal.SIGTERM)', source)
-        self.assertIn('gallery_shell.append(self.live_preview_revealer)', source)
+        self.assertIn('gallery_shell.add_bottom_bar(self._make_library_live_preview())', source)
 
 if __name__ == '__main__':
     unittest.main()

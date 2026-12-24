@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from helpers import load_config, new_config
-from palette_engine import palette_color_for_round, palette_color
+from palette_engine import background_for_monitor, palette_color_for_round, palette_color
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -145,6 +145,7 @@ class RendererPaletteIntegrationTests(unittest.TestCase):
         ast.fix_missing_locations(module)
         scope = dict(Path=Path, os=os,
                      DATA_DIR=Path('/unused-path-for-tests'),
+                     background_for_monitor=background_for_monitor,
                      palette_color_for_round=palette_color_for_round,
                      parse_color=lambda color, fallback: color)
         exec(compile(module, 'app.py', 'exec'), scope)
@@ -165,6 +166,35 @@ class RendererPaletteIntegrationTests(unittest.TestCase):
             _artwork_path=lambda: Path('/tmp/example-artwork.txt'),
         )
         return window, foregrounds
+
+    def test_display_background_reaches_both_vte_and_effects(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'config.json'
+            path.write_text(json.dumps({'background': '#345678', 'per_monitor': False,
+                'per_monitor_visuals': False, 'monitor_visuals': {
+                    'DP-1': {'background': ' #aabbcc '},
+                    'DP-2': {'palette': ['#333333'], 'background': '#120034'},
+                    'DP-3': {'palette': ['#112233'], 'background': 'red'}}}))
+            config = load_config(path)
+        self.assertEqual(config['monitor_visuals']['DP-3'], {'palette': ['#112233']})
+        method = self.argv_method()
+        for name, preview, expected in [('DP-1', False, '#AABBCC'), ('DP-2', False, '#120034'),
+                                        ('DP-3', False, '#345678'), ('DP-1', True, '#345678')]:
+            window, colors = self.window(config, windowed=preview, monitor_id=name)
+            argv = method(window)
+            self.assertEqual(colors[-1][1], expected)
+            self.assertEqual(argv[argv.index('--terminal-background-color') + 1], expected[1:])
+
+    def test_monitor_reset_keeps_other_visual_settings(self):
+        from monitor_config import merge_monitor_settings
+        saved = {'monitor_visuals': {'away': {'background': '#111111'},
+                                    'DP-2': {'background': '#123456', 'future': 5}}}
+        merged = merge_monitor_settings(saved, {}, {}, {'DP-2': ['#AAAAAA']},
+                                        {'DP-1': '#112233', 'DP-2': None})['monitor_visuals']
+        self.assertEqual(merged['DP-1'], {'background': '#112233'})
+        self.assertEqual(merged['away'], saved['monitor_visuals']['away'])
+        self.assertEqual(merged['DP-2'], {'palette': ['#AAAAAA'], 'future': 5})
 
     def test_fullscreen_retries_reuse_actual_vte_foreground(self):
         config = new_config()

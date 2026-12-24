@@ -26,6 +26,24 @@ class ShouldRunTests(unittest.TestCase):
                         lambda _self: running):
             return self.watcher.should_run(config)
 
+    def test_watcher_cannot_own_the_renderer_pid_or_stop_manual_playback(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ', {'XDG_RUNTIME_DIR': tmp}):
+            self.assertTrue(self.watcher.claim_pid_file())
+            self.assertFalse(watcher_windows.helpers.pid_file_path().exists())
+            self.assertTrue(self.watcher.pid_file.name.startswith('ascii-saver-watcher-'))
+            self.watcher.release_pid_file()
+        with patch.object(watcher_windows.helpers, 'current_saver_pid', return_value=12345), \
+                patch('platform_support.terminate_process') as stop:
+            self.watcher.stop_renderer('user active')
+            stop.assert_not_called()
+
+    def test_bundled_playback_uses_python_not_a_shell(self):
+        import ctl
+        from pathlib import Path
+        with patch.object(ctl.sys, 'platform', 'win32'), patch.dict('os.environ', {}, clear=True):
+            self.assertEqual(ctl.playback_argv(), [str(ctl.python_binary), str(Path(ctl.__file__).with_name('app.py'))])
+
     def test_disabled_blocks(self) -> None:
         self.assertEqual(self.check({"enabled": False})[0], False)
         self.assertEqual(self.check({"enabled": False})[1], "disabled")

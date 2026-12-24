@@ -18,7 +18,8 @@ def extend_monitor_baseline(saved: tuple, current: tuple, added: set[str]) -> tu
 
 
 def merge_monitor_settings(saved: Mapping, fps: Mapping,
-                           artwork: Mapping, palettes: Mapping) -> dict:
+                           artwork: Mapping, palettes: Mapping,
+                           backgrounds: Mapping | None = None) -> dict:
     """Keep settings of displays not seen in this Preferences session.
 
     Only per-display values owned by the UI are updated. Other entries and
@@ -35,4 +36,11 @@ def merge_monitor_settings(saved: Mapping, fps: Mapping,
     visuals = {name: dict(value) for name, value in saved.get("monitor_visuals", {}).items()}
     for name, palette in palettes.items():
         visuals.setdefault(name, {})["palette"] = list(palette)
+    for name, color in (backgrounds or {}).items():
+        if color:
+            visuals.setdefault(name, {})["background"] = color
+        elif name in visuals:
+            visuals[name].pop("background", None)
+            if not visuals[name]:
+                del visuals[name]
     return {"monitor_fps": rates, "monitor_artwork": art, "monitor_visuals": visuals}

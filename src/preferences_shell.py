@@ -1,5 +1,6 @@
 """Adaptive single-window shell shared by the Home and preference views."""
 from __future__ import annotations
+import sys
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -29,7 +30,12 @@ SHELL_PAGES = tuple(name for name, _title, _icon in PAGES if name not in ("libra
 
 class ShellBuilderMixin:
     def _make_shell(self):
-        self.set_default_size(1050, 700)
+        if sys.platform == "win32":
+            # GTK's width is in logical pixels, the sidebar threshold in scaled points.
+            width = max(1180, round(Adw.length_unit_to_px(Adw.LengthUnit.SP, 960, self.get_settings())))
+            self.set_default_size(width, 720)
+        else:
+            self.set_default_size(1050, 700)
         self.set_size_request(360, 320)
         self._loading_preferences = True
         self._pending_changes = False

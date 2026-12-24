@@ -74,6 +74,9 @@ class PreferenceStateMixin:
         config = load_config(ctl.config_file)
         config["palette"] = [self._rgba_hex(button) for button in self.palette_entries]
         config["background"] = self._rgba_hex(self.background)
+        if getattr(self, "_background_overrides", None):
+            monitor = self._preview_monitor_id(self)
+            config["background"] = self._background_overrides.get(monitor, config["background"])
         config["cycle_palette"] = self.cycle_palette.get_active()
         override_widget = getattr(self, "override_effect_colors", None)
         config["override_effect_colors"] = (override_widget.get_active()
@@ -110,7 +113,7 @@ class PreferenceStateMixin:
             tuple((name, self.effect_switches[name].get_active()) for name in sorted(self.effect_switches)),
             tuple((name, spin.get_value()) for name, spin in sorted(self.monitor_spins.items())),
             tuple((name, entry.get_text()) for name, entry in sorted(self.monitor_artwork_entries.items())),
-            tuple((name, tuple(self._rgba_hex(b) for b in buttons))
+            tuple((name, (tuple(self._rgba_hex(b) for b in buttons), self._monitor_background_value(name)))
                   for name, buttons in sorted(self.monitor_palette_buttons.items())),
             playlists,
         )
@@ -183,6 +186,7 @@ class PreferenceStateMixin:
         for connector in self.monitor_palette_buttons:
             colors = config.get("monitor_visuals", {}).get(connector, {}).get("palette", config["palette"])
             self._replace_monitor_palette(connector, colors)
+            self._set_monitor_background(connector, config.get("monitor_visuals", {}).get(connector, {}).get("background"))
         for connector, entry in self.monitor_artwork_entries.items():
             entry.set_text(config.get("monitor_artwork", {}).get(connector, ""))
         for name, spin in self.monitor_spins.items():
@@ -257,6 +261,7 @@ class PreferenceStateMixin:
             {key: checked.monitor_artwork.get(key, "") for key in self.monitor_artwork_entries},
             {name: [self._rgba_hex(button) for button in buttons]
              for name, buttons in self.monitor_palette_buttons.items()},
+            {name: self._monitor_background_value(name) for name in self.monitor_backgrounds},
         )
         updates = {
                     "playlist_mode": self.playlist_mode.get_active(),

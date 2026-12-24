@@ -168,6 +168,8 @@ class HotplugLogicTests(unittest.TestCase):
                 self._monitor_connected = set()
                 self.monitor_rates_group = Group()
                 self.monitor_colors_group = Group()
+                self.monitor_background_group = Group()
+                self.monitor_backgrounds = {}
                 self.monitor_labels = {}
                 self._loading_preferences = False
                 self._saved_snapshot = (
@@ -180,6 +182,8 @@ class HotplugLogicTests(unittest.TestCase):
                 self.monitor_rates_group.add(rows[0])
                 self.monitor_colors_group.add(rows[1])
                 self.monitor_colors_group.add(rows[2])
+                self.monitor_backgrounds[connector] = (Row(),)
+                self.monitor_background_group.add(self.monitor_backgrounds[connector][0])
             def _preference_snapshot(self):
                 pairs = tuple((k, 60) for k in sorted(self._monitor_rows))
                 artworks = tuple((k, '') for k in sorted(self._monitor_rows))

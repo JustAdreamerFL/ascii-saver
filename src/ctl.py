@@ -71,11 +71,12 @@ else:
 if sys.platform == "win32":
     # Windows has no systemd, .desktop autostart or native watcher binary:
     # the watcher is a Python script started through the Run key.
+    data_dir = Path(__file__).resolve().parent
     watcher_default = data_dir / "watcher_windows.py"
     ttfx_default = data_dir / "ttfx.exe"
     python_default = Path(sys.executable)
-    launcher_default = home / ".local" / "bin" / "ascii-saver.cmd"
-    settings_default = home / ".local" / "bin" / "ascii-saver-settings.cmd"
+    launcher_default = data_dir.parent / "bin" / "ascii-saver.cmd"
+    settings_default = data_dir / "settings.py"
 
 watcher_binary = Path(
     os.environ.get("ASCII_SAVER_WATCHER_BINARY", watcher_default)
@@ -225,7 +226,7 @@ def autostart_configured() -> bool:
 
 
 WINDOWS_RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-WINDOWS_RUN_VALUE = "AsciiSaverWatcher"
+WINDOWS_RUN_VALUE = "ASCII Saver Watcher"
 
 
 def _windows_autostart_command() -> str:
@@ -576,8 +577,10 @@ def is_windowed_preview(pid: int | None = None) -> bool:
     if not pid or not process_matches_installed_saver(pid):
         return False
     if sys.platform == "win32":
-        # No /proc on Windows; a running saver is treated as fullscreen.
-        return False
+        try:
+            return pid_file().with_suffix(".preview").read_text(encoding="ascii").strip() == str(pid)
+        except OSError:
+            return False
     try:
         return b"--windowed" in Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\x00")
     except OSError:
@@ -694,6 +697,12 @@ def resolve_watcher_conflicts() -> tuple[bool, str]:
     return True, "; ".join(notes)
 
 
+def playback_argv() -> list[str]:
+    if sys.platform == "win32" and not os.environ.get("ASCII_SAVER_LAUNCHER"):
+        return [str(python_binary), str(Path(__file__).resolve().with_name("app.py"))]
+    return [str(launcher), "play"]
+
+
 def command_start(windowed: bool = False) -> bool:
     active_pid = current_pid()
     if active_pid:
@@ -711,7 +720,7 @@ def command_start(windowed: bool = False) -> bool:
         return True
     # The public launcher opens the dashboard by default as of V105.
     # Explicit play keeps watcher/status PID semantics unchanged.
-    args = [str(launcher), "play"]
+    args = playback_argv()
     if windowed:
         args.append("--windowed")
     # Keep diagnostics from the entire renderer lifetime, not just the first
@@ -881,7 +890,8 @@ def command_status() -> None:
 def command_settings() -> bool:
     try:
         subprocess.Popen(
-            _spawn_argv([str(settings_launcher)]),
+            ([str(python_binary), str(settings_launcher)] if settings_launcher.suffix == ".py"
+             else _spawn_argv([str(settings_launcher)])),
             start_new_session=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

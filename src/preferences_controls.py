@@ -301,9 +301,14 @@ class PreferenceControlsMixin:
         self.playlist_mode = Adw.SwitchRow()
         self.playlist_mode.set_tooltip_text(_("Play effects in your ordered playlists instead of choosing randomly. Use Playlist Editor to arrange them."))
         self.per_monitor = Adw.SwitchRow()
-        self.per_monitor.set_tooltip_text(_("Off: same effects and display settings on both screens. On: separate FPS, palette and artwork per monitor, with optional synchronized effects."))
+        self.per_monitor.set_tooltip_text(_("Set frame rates and artwork separately. Background colors are independent of this switch."))
         self.shared_effect = Adw.SwitchRow()
         self.shared_effect.set_tooltip_text(_("Same effect sequence across screens. Waits for slowest monitor between effects; exact frames may differ."))
+        self.monitor_background_group = make_group(
+            _("Display backgrounds"), _("Displays without a custom color use the background from Appearance."))
+        self.monitor_backgrounds = {}
+        self._background_overrides = {}
+        self.background.connect("notify::rgba", self._sync_shared_background)
         self.monitor_rates_group = make_lockable_group(_("Per-display frame rates"))
         self.monitor_colors_group = make_group(_("Per-display palettes"))
         self.monitor_artwork_group = make_group(_("Per-display artwork"))
@@ -320,8 +325,51 @@ class PreferenceControlsMixin:
         self._monitor_connected = set()
         self._sync_monitor_widgets()
 
+    def _monitor_background_value(self, connector):
+        return self._background_overrides.get(connector)
+
+    def _set_monitor_background(self, connector, color):
+        row, button, reset, signal = self.monitor_backgrounds[connector]
+        if color:
+            self._background_overrides[connector] = color
+            rgba = Gdk.RGBA()
+            rgba.parse(color)
+        else:
+            self._background_overrides.pop(connector, None)
+            rgba = self.background.get_rgba()
+        with button.handler_block(signal):
+            button.set_rgba(rgba)
+        reset.set_sensitive(bool(color))
+        row.set_subtitle(color or _("Shared background"))
+
+    def _sync_shared_background(self, *_args):
+        for name in self.monitor_backgrounds:
+            if name not in self._background_overrides:
+                self._set_monitor_background(name, None)
+
+    def _change_background(self, connector, color):
+        self._set_monitor_background(connector, color)
+        self._mark_dirty()
+
     def _create_monitor_widgets(self, connector, label, config):
-        """Create the three rows for a newly connected display exactly once."""
+        """Create the rows for a newly connected display exactly once."""
+        row = Adw.ActionRow(title=label, use_markup=False)
+        button = Gtk.ColorDialogButton.new(Gtk.ColorDialog(with_alpha=False))
+        button.set_valign(Gtk.Align.CENTER)
+        button.update_property([Gtk.AccessibleProperty.LABEL], [_("Background color")])
+        reset_bg = Gtk.Button(icon_name="edit-undo-symbolic", valign=Gtk.Align.CENTER,
+                              css_classes=["flat"], tooltip_text=_("Use shared background"))
+        reset_bg.update_property([Gtk.AccessibleProperty.LABEL], [_("Use shared background")])
+        reset_bg.connect("clicked", lambda *_: self._change_background(connector, None))
+        row.add_suffix(button)
+        row.add_suffix(reset_bg)
+        row.set_activatable_widget(button)
+        self.monitor_background_group.add(row)
+        signal = button.connect("notify::rgba", lambda picker, *_: self._change_background(
+            connector, self._rgba_hex(picker)))
+        self.monitor_backgrounds[connector] = (row, button, reset_bg, signal)
+        self._set_monitor_background(connector, config.get("monitor_visuals", {}).get(connector, {}).get("background"))
+
         self.monitor_labels[connector] = label
         spin = Gtk.SpinButton.new_with_range(1, 240, 1)
         spin.set_value(config.get("monitor_fps", {}).get(connector, config["frame_rate"]))
@@ -431,6 +479,7 @@ class PreferenceControlsMixin:
                 self.monitor_rates_group.remove(fps_row)
                 self.monitor_colors_group.remove(palette_row)
                 artwork_group.remove(artwork_row)
+                self.monitor_background_group.remove(self.monitor_backgrounds[connector][0])
             config = load_config(ctl.config_file) if new else None
             for connector in targets:
                 if connector in new:
@@ -440,10 +489,12 @@ class PreferenceControlsMixin:
                     self.monitor_rates_group.add(fps_row)
                     self.monitor_colors_group.add(palette_row)
                     artwork_group.add(artwork_row)
+                    self.monitor_background_group.add(self.monitor_backgrounds[connector][0])
                 label = targets[connector]
                 self.monitor_labels[connector] = label
                 fps_row, palette_row, artwork_row = self._monitor_rows[connector]
                 fps_row.set_title(label)
+                self.monitor_backgrounds[connector][0].set_title(label)
                 palette_row.set_title(_("{display} · Palette").format(display=label))
                 artwork_row.set_title(_("{display} · Artwork").format(display=label))
             self._monitor_connected = set(targets)

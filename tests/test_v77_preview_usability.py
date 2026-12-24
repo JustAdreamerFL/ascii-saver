@@ -20,7 +20,7 @@ def source(name):
 def call_args(file_name):
     tree = ast.parse(source(file_name))
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
-             and isinstance(node.func, ast.Attribute) and node.func.attr == 'spawn_async']
+             and isinstance(node.func, ast.Name) and node.func.id == "spawn_terminal"]
     assert len(calls) == 1
     argv = next(k.value for k in calls[0].keywords if k.arg == 'argv')
     return [part.value for part in argv.elts if isinstance(part, ast.Constant)]
@@ -74,17 +74,17 @@ class PreviewUsabilityTests(unittest.TestCase):
         action = ast.get_source_segment(view, toggle)
         self.assertIn('check.set_active(not check.get_active())', action)
         self.assertNotIn('_preview_effect', action)
-        self.assertIn('thumbnail_button.set_child(image)', view)
+        self.assertIn('thumbnail_button = Gtk.Button(child=poster', view)
         self.assertIn('thumbnail_button.connect("clicked", self._toggle_gallery_thumbnail, check)', view)
-        self.assertIn('button.connect("clicked", self._preview_effect, name)', view)
+        self.assertIn('preview.connect("clicked", self._preview_effect, name)', view)
 
     def test_pinned_canvas_has_usable_minimum_height_and_library_remains_scrollable(self):
         view = source('preferences_gallery_view.py')
-        self.assertIn('self.preview_area.set_min_content_height(240)', view)
-        self.assertIn('self.preview_area.set_max_content_height(280)', view)
-        self.assertIn('gallery_scroll.set_vexpand(True)', view)
-        self.assertIn('gallery_scroll.set_min_content_height(320)', view)
-        self.assertIn('gallery_shell.append(self.live_preview_revealer)', view)
+        self.assertIn('Gtk.ScrolledWindow(min_content_height=240', view)
+        self.assertIn('max_content_height=280', view)
+        self.assertIn('gallery_scroll = Gtk.ScrolledWindow(vexpand=True)', view)
+        self.assertIn('self.gallery_stack = Gtk.Stack(vexpand=True', view)
+        self.assertIn('gallery_shell.add_bottom_bar(self._make_library_live_preview())', view)
         self.assertNotIn('title="Preview window behavior"', view)
 
 

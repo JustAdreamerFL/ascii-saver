@@ -150,10 +150,10 @@ class ResponsivePreferencesTests(unittest.TestCase):
     def test_inline_preview_centers_terminal_vertically(self):
         view = source('preferences_gallery_view.py')
         logic = source('preferences_gallery.py')
-        self.assertIn('self.preview_area.set_valign(Gtk.Align.CENTER)', view)
+        self.assertIn('max_content_height=280, valign=Gtk.Align.CENTER', view)
         self.assertIn('host.set_valign(Gtk.Align.CENTER)', logic)
         self.assertIn('host = Gtk.CenterBox(hexpand=True, vexpand=True)', logic)
-        self.assertIn('self.preview_area.set_max_content_height(280)', view)
+        self.assertIn('max_content_height=280', view)
 
     def test_artwork_editor_exposes_both_modes(self):
         editor = source('artwork_editor.py')

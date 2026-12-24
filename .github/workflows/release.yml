@@ -419,6 +419,7 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-rust
             mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-openssl
             mingw-w64-ucrt-x86_64-python-gobject
             mingw-w64-ucrt-x86_64-gtk4
             mingw-w64-ucrt-x86_64-libadwaita
@@ -477,6 +478,16 @@ jobs:
         run: |
           cd release-assets
           sha256sum *.deb *.rpm *.pkg.tar.zst *.tar.gz *.exe > SHA256SUMS
+      - name: Sign release checksums for in-app updates
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.ASCII_SAVER_UPDATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          : "${SIGNING_KEY:?Set ASCII_SAVER_UPDATE_PRIVATE_KEY before publishing}"
+          cd release-assets
+          openssl pkeyutl -sign -rawin -inkey <(printf '%s\n' "$SIGNING_KEY") -in SHA256SUMS -out SHA256SUMS.sig
+          PYTHONPATH=../src python3 -c 'from updater import signed_checksums; from pathlib import Path; assert signed_checksums(Path.cwd())'
       - name: Render release notes
         shell: bash
         run: |

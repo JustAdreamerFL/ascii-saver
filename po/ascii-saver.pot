@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ASCII Saver 0.119.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:42+0100\n"
+"POT-Creation-Date: 2026-12-24 01:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,12 +19,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/adwaita_ui.py:88
+#: src/adwaita_ui.py:97
 #, python-brace-format
 msgid "Lock {control} to prevent accidental changes"
 msgstr ""
 
-#: src/adwaita_ui.py:89
+#: src/adwaita_ui.py:98
 msgid "Lock this control to prevent accidental changes"
 msgstr ""
 
@@ -88,6 +88,7 @@ msgstr ""
 
 #: src/app_menu.py:150 src/artwork_online_view.py:114
 #: src/artwork_templates_view.py:90 src/main_view.py:56 src/main_view.py:93
+#: src/preferences_gallery_view.py:80
 msgid "Preview"
 msgstr ""
 
@@ -96,7 +97,7 @@ msgid ""
 "Opens a persistent, resizable window that plays the full effect sequence."
 msgstr ""
 
-#: src/app_menu.py:151 src/preferences_shell.py:16
+#: src/app_menu.py:151 src/preferences_shell.py:17
 msgid "Home"
 msgstr ""
 
@@ -110,8 +111,8 @@ msgstr ""
 msgid "Explore"
 msgstr ""
 
-#: src/app_menu.py:154 src/preferences_gallery_view.py:266
-#: src/preferences_shell.py:22
+#: src/app_menu.py:154 src/preferences_gallery_view.py:253
+#: src/preferences_shell.py:23
 msgid "Effect Library"
 msgstr ""
 
@@ -121,7 +122,7 @@ msgid ""
 "preview an individual effect."
 msgstr ""
 
-#: src/app_menu.py:155 src/preferences_pages.py:198 src/preferences_shell.py:23
+#: src/app_menu.py:155 src/preferences_pages.py:199 src/preferences_shell.py:24
 msgid "Playlist Editor"
 msgstr ""
 
@@ -135,23 +136,23 @@ msgid ""
 "checks."
 msgstr ""
 
-#: src/app.py:111
+#: src/app.py:112
 msgid "ASCII Saver"
 msgstr ""
 
-#: src/app.py:133 src/app.py:161
+#: src/app.py:134 src/app.py:163
 msgid "ASCII Saver · Preview"
 msgstr ""
 
-#: src/app.py:1116
+#: src/app.py:1126
 msgid "ASCII Saver terminal screensaver for GNOME and KDE Plasma"
 msgstr ""
 
-#: src/app.py:1118
+#: src/app.py:1128
 msgid "open one decorated preview window"
 msgstr ""
 
-#: src/app.py:1119
+#: src/app.py:1129
 msgid "exit after one animation"
 msgstr ""
 
@@ -173,7 +174,7 @@ msgstr ""
 msgid "Work area must be 48–200 columns by 18–100 rows."
 msgstr ""
 
-#: src/artwork_canvas.py:75 src/artwork_canvas.py:137
+#: src/artwork_canvas.py:75 src/artwork_canvas.py:167
 msgid "Stroke outside the canvas."
 msgstr ""
 
@@ -181,35 +182,35 @@ msgstr ""
 msgid "Stroke coordinate outside supported limits."
 msgstr ""
 
-#: src/artwork_canvas.py:134
+#: src/artwork_canvas.py:164
 msgid "Invalid canvas coordinate."
 msgstr ""
 
-#: src/artwork_canvas.py:151
+#: src/artwork_canvas.py:181
 msgid "Resulting artwork exceeds the canvas safety limit."
 msgstr ""
 
-#: src/artwork_canvas.py:168 src/artwork_canvas.py:186
+#: src/artwork_canvas.py:198 src/artwork_canvas.py:216
 msgid "Character-cell dimensions must be positive."
 msgstr ""
 
-#: src/artwork_canvas.py:184
+#: src/artwork_canvas.py:214
 msgid "Invalid scroll position."
 msgstr ""
 
-#: src/artwork_canvas.py:202
+#: src/artwork_canvas.py:232
 msgid "Unsupported drawing direction."
 msgstr ""
 
-#: src/artwork_canvas.py:207
+#: src/artwork_canvas.py:237
 msgid "Invalid drawing cursor."
 msgstr ""
 
-#: src/artwork_canvas.py:220 src/artwork_canvas.py:222
+#: src/artwork_canvas.py:250 src/artwork_canvas.py:252
 msgid "Invalid viewport dimensions."
 msgstr ""
 
-#: src/artwork_canvas.py:240
+#: src/artwork_canvas.py:270
 msgid "Invalid scroll viewport."
 msgstr ""
 
@@ -217,68 +218,68 @@ msgstr ""
 msgid "Unsupported canvas zoom level."
 msgstr ""
 
-#: src/artwork_catalog.py:70
+#: src/artwork_catalog.py:71
 msgid "Not a managed artwork."
 msgstr ""
 
-#: src/artwork_catalog.py:74
+#: src/artwork_catalog.py:75
 msgid "Not a regular managed artwork."
 msgstr ""
 
-#: src/artwork_catalog.py:80
+#: src/artwork_catalog.py:81
 msgid "Expected up to 12 tags."
 msgstr ""
 
-#: src/artwork_catalog.py:85
+#: src/artwork_catalog.py:86
 msgid "Tags must be text."
 msgstr ""
 
-#: src/artwork_catalog.py:89
+#: src/artwork_catalog.py:90
 msgid "Each tag must be 1–24 characters without commas or controls."
 msgstr ""
 
-#: src/artwork_catalog.py:92
+#: src/artwork_catalog.py:93
 msgid "Duplicate tag."
 msgstr ""
 
-#: src/artwork_catalog.py:114
+#: src/artwork_catalog.py:115
 msgid "Expected artwork metadata."
 msgstr ""
 
-#: src/artwork_catalog.py:120
+#: src/artwork_catalog.py:121
 msgid "Source URL must be a normal HTTPS link."
 msgstr ""
 
-#: src/artwork_catalog.py:134 src/artwork_catalog.py:166
-#: src/artwork_catalog.py:181
+#: src/artwork_catalog.py:135 src/artwork_catalog.py:167
+#: src/artwork_catalog.py:182
 msgid "Artwork metadata cannot be a symlink."
 msgstr ""
 
-#: src/artwork_catalog.py:138
+#: src/artwork_catalog.py:139
 msgid "Artwork metadata is invalid or oversized."
 msgstr ""
 
-#: src/artwork_catalog.py:142
+#: src/artwork_catalog.py:143
 msgid "Corrupt artwork metadata."
 msgstr ""
 
-#: src/artwork_catalog.py:144
+#: src/artwork_catalog.py:145
 msgid "Unsupported artwork metadata."
 msgstr ""
 
-#: src/artwork_catalog.py:147 src/artwork_catalog.py:151
+#: src/artwork_catalog.py:148 src/artwork_catalog.py:152
 msgid "Invalid artwork tags."
 msgstr ""
 
-#: src/artwork_catalog.py:154
+#: src/artwork_catalog.py:155
 msgid "Unsupported artwork metadata version."
 msgstr ""
 
-#: src/artwork_catalog.py:172
+#: src/artwork_catalog.py:173
 msgid "Artwork metadata is too large."
 msgstr ""
 
-#: src/artwork_catalog.py:233
+#: src/artwork_catalog.py:234
 msgid "Oversized artwork"
 msgstr ""
 
@@ -286,7 +287,7 @@ msgstr ""
 msgid "Artwork saved. Later unsaved edits discarded."
 msgstr ""
 
-#: src/artwork_editor_io.py:36 src/artwork_editor.py:726
+#: src/artwork_editor_io.py:36 src/artwork_editor.py:729
 msgid "Artwork saved."
 msgstr ""
 
@@ -314,22 +315,22 @@ msgstr ""
 msgid "Explore Styles"
 msgstr ""
 
-#: src/artwork_editor.py:93 src/artwork_library_view.py:73
+#: src/artwork_editor.py:93 src/artwork_library_view.py:74
 #: src/photo_ascii_view.py:28
 msgid "Photo to ASCII"
 msgstr ""
 
-#: src/artwork_editor.py:95 src/artwork_library_view.py:166
+#: src/artwork_editor.py:95 src/artwork_library_view.py:167
 msgid "Reopen Photo"
 msgstr ""
 
-#: src/artwork_editor.py:96 src/artwork_library_view.py:30
+#: src/artwork_editor.py:96 src/artwork_library_view.py:31
 msgid "My Artwork"
 msgstr ""
 
-#: src/artwork_editor.py:108 src/artwork_editor.py:704
-#: src/playlist_editor.py:230 src/preferences_gallery_view.py:246
-#: src/preferences_shell.py:70
+#: src/artwork_editor.py:108 src/artwork_editor.py:707
+#: src/playlist_editor.py:77 src/preferences_gallery_view.py:190
+#: src/preferences_shell.py:77
 msgid "Save"
 msgstr ""
 
@@ -385,139 +386,139 @@ msgstr ""
 msgid "Work area"
 msgstr ""
 
-#: src/artwork_editor.py:217
+#: src/artwork_editor.py:220
 #, python-brace-format
 msgid "Use {glyph} as ink"
 msgstr ""
 
-#: src/artwork_editor.py:258
+#: src/artwork_editor.py:261
 msgid "Drawing work area"
 msgstr ""
 
-#: src/artwork_editor.py:260
+#: src/artwork_editor.py:263
 msgid "Unpainted cells are not saved. Existing art is never cropped."
 msgstr ""
 
-#: src/artwork_editor.py:264
+#: src/artwork_editor.py:267
 msgid "Columns"
 msgstr ""
 
-#: src/artwork_editor.py:264
+#: src/artwork_editor.py:267
 msgid "Rows"
 msgstr ""
 
-#: src/artwork_editor.py:270
+#: src/artwork_editor.py:273
 msgid "Apply size"
 msgstr ""
 
-#: src/artwork_editor.py:274
+#: src/artwork_editor.py:277
 msgid "Fit to artwork"
 msgstr ""
 
-#: src/artwork_editor.py:307
+#: src/artwork_editor.py:310
 msgid "Text"
 msgstr ""
 
-#: src/artwork_editor.py:308
+#: src/artwork_editor.py:311
 msgid "Canvas"
 msgstr ""
 
-#: src/artwork_editor.py:321
+#: src/artwork_editor.py:324
 #, python-brace-format
 msgid "{w} × {h} · Drag or use arrows to move · Esc cancels"
 msgstr ""
 
-#: src/artwork_editor.py:322
+#: src/artwork_editor.py:325
 msgid "Drag or use Shift + arrows to select"
 msgstr ""
 
-#: src/artwork_editor.py:326
+#: src/artwork_editor.py:329
 msgid "Arrows move · Space paints · Delete erases"
 msgstr ""
 
-#: src/artwork_editor.py:332
+#: src/artwork_editor.py:335
 #, python-brace-format
 msgid "Cell {column}, {row} · {help}"
 msgstr ""
 
-#: src/artwork_editor.py:517
+#: src/artwork_editor.py:520
 msgid "Select artwork text first."
 msgstr ""
 
-#: src/artwork_editor.py:593 src/artwork_library_view.py:647
+#: src/artwork_editor.py:596 src/artwork_library_view.py:639
 msgid "Saved in My Artwork. Choose a display and press Apply."
 msgstr ""
 
-#: src/artwork_editor.py:614 src/artwork_editor.py:652
+#: src/artwork_editor.py:617 src/artwork_editor.py:655
 msgid "Replace unsaved edits?"
 msgstr ""
 
-#: src/artwork_editor.py:615
+#: src/artwork_editor.py:618
 msgid ""
 "The converted photo will replace your current text. The original image and "
 "artwork file remain unchanged until Save."
 msgstr ""
 
-#: src/artwork_editor.py:617
+#: src/artwork_editor.py:620
 msgid "Use Converted Photo"
 msgstr ""
 
-#: src/artwork_editor.py:653
+#: src/artwork_editor.py:656
 msgid ""
 "The chosen template will replace the current text. Your file stays unchanged "
 "until Save."
 msgstr ""
 
-#: src/artwork_editor.py:655 src/artwork_templates_view.py:18
+#: src/artwork_editor.py:658 src/artwork_templates_view.py:18
 msgid "Use Template"
 msgstr ""
 
-#: src/artwork_editor.py:683 src/artwork_editor.py:718
+#: src/artwork_editor.py:686 src/artwork_editor.py:721
 #: src/photo_ascii_view.py:619
 #, python-brace-format
 msgid "Could not save artwork: {error}"
 msgstr ""
 
-#: src/artwork_editor.py:698
+#: src/artwork_editor.py:701
 msgid "Draw or type something before saving."
 msgstr ""
 
-#: src/artwork_editor.py:700
+#: src/artwork_editor.py:703
 msgid "Save Artwork"
 msgstr ""
 
-#: src/artwork_editor.py:700
+#: src/artwork_editor.py:703
 msgid "Save a new file in My Artwork."
 msgstr ""
 
-#: src/artwork_editor.py:701 src/photo_ascii_view.py:259
+#: src/artwork_editor.py:704 src/photo_ascii_view.py:259
 msgid "Artwork name"
 msgstr ""
 
-#: src/artwork_editor.py:703 src/artwork_library_view.py:340
-#: src/artwork_library_view.py:665 src/artwork_online_view.py:301
+#: src/artwork_editor.py:706 src/artwork_library_view.py:351
+#: src/artwork_library_view.py:657 src/artwork_online_view.py:301
 #: src/photo_ascii_view.py:410 src/preferences_actions.py:80
 msgid "Cancel"
 msgstr ""
 
-#: src/artwork_editor.py:728
+#: src/artwork_editor.py:731
 msgid "Apply to…"
 msgstr ""
 
-#: src/artwork_editor.py:759
+#: src/artwork_editor.py:762
 msgid "Keep editing"
 msgstr ""
 
-#: src/artwork_editor.py:773
+#: src/artwork_editor.py:776
 msgid "Discard unsaved edits?"
 msgstr ""
 
-#: src/artwork_editor.py:774
+#: src/artwork_editor.py:777
 msgid "Changes that were not saved to the artwork file will be lost."
 msgstr ""
 
-#: src/artwork_editor.py:775 src/playlist_editor.py:227
-#: src/preferences_gallery_view.py:243 src/preferences_shell.py:68
+#: src/artwork_editor.py:778 src/playlist_editor.py:81
+#: src/preferences_gallery_view.py:194 src/preferences_shell.py:75
 msgid "Discard"
 msgstr ""
 
@@ -533,7 +534,7 @@ msgstr ""
 msgid "Artwork directory must be inside the configuration folder."
 msgstr ""
 
-#: src/artwork_library.py:50 src/artwork_library_view.py:366
+#: src/artwork_library.py:50 src/artwork_library_view.py:377
 msgid "Choose a nonempty UTF-8 text file up to 2 MB."
 msgstr ""
 
@@ -545,387 +546,360 @@ msgstr ""
 msgid "Too many artworks with the same name."
 msgstr ""
 
-#: src/artwork_library_view.py:72
+#: src/artwork_library_view.py:73
 msgid "New"
 msgstr ""
 
-#: src/artwork_library_view.py:72
+#: src/artwork_library_view.py:73
 msgid "Start with a blank canvas"
 msgstr ""
 
-#: src/artwork_library_view.py:73 src/photo_ascii_view.py:63
+#: src/artwork_library_view.py:74 src/photo_ascii_view.py:63
 msgid "Choose Photo…"
 msgstr ""
 
-#: src/artwork_library_view.py:74
+#: src/artwork_library_view.py:75
 msgid "Templates"
 msgstr ""
 
-#: src/artwork_library_view.py:74
+#: src/artwork_library_view.py:75
 msgid "From Template"
 msgstr ""
 
-#: src/artwork_library_view.py:75
+#: src/artwork_library_view.py:76
 msgid "Import"
 msgstr ""
 
-#: src/artwork_library_view.py:75 src/artwork_library_view.py:403
+#: src/artwork_library_view.py:76 src/artwork_library_view.py:414
 msgid "Import Text File…"
 msgstr ""
 
-#: src/artwork_library_view.py:76
+#: src/artwork_library_view.py:77
 msgid "Online"
 msgstr ""
 
-#: src/artwork_library_view.py:76
+#: src/artwork_library_view.py:77
 msgid "Browse Online"
 msgstr ""
 
-#: src/artwork_library_view.py:85
+#: src/artwork_library_view.py:86
 msgid "Artwork options"
 msgstr ""
 
-#: src/artwork_library_view.py:86
+#: src/artwork_library_view.py:87
 msgid "Refresh"
 msgstr ""
 
-#: src/artwork_library_view.py:87
+#: src/artwork_library_view.py:88
 msgid "Restore default artwork…"
 msgstr ""
 
-#: src/artwork_library_view.py:94 src/preferences_pages.py:147
+#: src/artwork_library_view.py:95 src/preferences_pages.py:147
 msgid "Auto-fit artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:101 src/preferences_controls.py:372
+#: src/artwork_library_view.py:102 src/preferences_controls.py:420
 msgid "Edit"
 msgstr ""
 
-#: src/artwork_library_view.py:103
+#: src/artwork_library_view.py:104
 msgid "Details"
 msgstr ""
 
-#: src/artwork_library_view.py:112
+#: src/artwork_library_view.py:113
 msgid "Search artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:117
+#: src/artwork_library_view.py:118 src/preferences_gallery.py:158
+#: src/preferences_gallery_view.py:121
 msgid "Filters"
 msgstr ""
 
-#: src/artwork_library_view.py:119
+#: src/artwork_library_view.py:120
 msgid "All artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:119
+#: src/artwork_library_view.py:120
 msgid "Recently used"
 msgstr ""
 
-#: src/artwork_library_view.py:122
+#: src/artwork_library_view.py:123
 msgid "All sources"
 msgstr ""
 
-#: src/artwork_library_view.py:122 src/artwork_library_view.py:449
+#: src/artwork_library_view.py:123 src/artwork_library_view.py:460
 msgid "Text artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:122
+#: src/artwork_library_view.py:123
 msgid "Photo project"
 msgstr ""
 
-#: src/artwork_library_view.py:123
+#: src/artwork_library_view.py:124
 msgid "Filter by source type"
 msgstr ""
 
-#: src/artwork_library_view.py:126 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:127 src/artwork_online_view.py:77
 msgid "All shapes"
 msgstr ""
 
-#: src/artwork_library_view.py:126 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:127 src/artwork_online_view.py:77
 msgid "Landscape"
 msgstr ""
 
-#: src/artwork_library_view.py:126 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:127 src/artwork_online_view.py:77
 msgid "Square"
 msgstr ""
 
-#: src/artwork_library_view.py:126 src/artwork_online_view.py:77
+#: src/artwork_library_view.py:127 src/artwork_online_view.py:77
 msgid "Portrait"
 msgstr ""
 
-#: src/artwork_library_view.py:127
+#: src/artwork_library_view.py:128
 msgid "Filter by character-cell proportions"
 msgstr ""
 
-#: src/artwork_library_view.py:130 src/artwork_online_view.py:88
+#: src/artwork_library_view.py:131 src/artwork_online_view.py:88
+#: src/playlist_editor.py:235
 msgid "Clear Filters"
 msgstr ""
 
-#: src/artwork_library_view.py:131
+#: src/artwork_library_view.py:132
 msgid "Show every saved artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:159 src/photo_ascii_view.py:87
+#: src/artwork_library_view.py:160 src/photo_ascii_view.py:87
 msgid "Actual size"
 msgstr ""
 
-#: src/artwork_library_view.py:167
+#: src/artwork_library_view.py:168
 msgid "Adjust the photo and save a separate copy."
 msgstr ""
 
-#: src/artwork_library_view.py:189
+#: src/artwork_library_view.py:190
 msgid "File details"
 msgstr ""
 
-#: src/artwork_library_view.py:241
+#: src/artwork_library_view.py:245
 msgid "Apply _to"
 msgstr ""
 
-#: src/artwork_library_view.py:249
+#: src/artwork_library_view.py:253
 msgid "Use Default"
 msgstr ""
 
-#: src/artwork_library_view.py:252 src/artwork_library_view.py:311
-#: src/artwork_library_view.py:341
+#: src/artwork_library_view.py:256 src/artwork_library_view.py:313
+#: src/artwork_library_view.py:352
 msgid "Apply"
 msgstr ""
 
-#: src/artwork_library_view.py:276 src/artwork_library_view.py:300
+#: src/artwork_library_view.py:280
 msgid "Default artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:276 src/measurements_ui.py:49
+#: src/artwork_library_view.py:280 src/measurements_ui.py:49
 #: src/performance_ui.py:81 src/performance_ui.py:159
 msgid "All displays"
 msgstr ""
 
-#: src/artwork_library_view.py:278
+#: src/artwork_library_view.py:282
 msgid "All connected displays"
 msgstr ""
 
-#: src/artwork_library_view.py:299
-msgid "Default for all displays"
+#: src/artwork_library_view.py:302
+msgid "In use on all displays"
 msgstr ""
 
-#: src/artwork_library_view.py:301
+#: src/artwork_library_view.py:303
 #, python-brace-format
 msgid "In use: {displays}"
 msgstr ""
 
-#: src/artwork_library_view.py:311
+#: src/artwork_library_view.py:313
 msgid "Applied"
 msgstr ""
 
-#: src/artwork_library_view.py:313
+#: src/artwork_library_view.py:320
 msgid "Replaces separate choices on connected displays."
 msgstr ""
 
-#: src/artwork_library_view.py:315
-#, python-brace-format
-msgid "Currently shared: {file}. Applying enables separate display settings."
+#: src/artwork_library_view.py:325
+msgid "No connected display uses the default."
 msgstr ""
 
-#: src/artwork_library_view.py:318
+#: src/artwork_library_view.py:327
 #, python-brace-format
-msgid "Current: {file}. Separate display choices stay in place."
+msgid "Will change: {displays}"
 msgstr ""
 
-#: src/artwork_library_view.py:320
+#: src/artwork_library_view.py:331
 #, python-brace-format
-msgid "Current: {file}"
+msgid "Current artwork: {name}"
 msgstr ""
 
-#: src/artwork_library_view.py:336
+#: src/artwork_library_view.py:347
 msgid "Enable separate display settings?"
 msgstr ""
 
-#: src/artwork_library_view.py:336
+#: src/artwork_library_view.py:347
 msgid "Use one artwork on all connected displays?"
 msgstr ""
 
-#: src/artwork_library_view.py:337
+#: src/artwork_library_view.py:348
 msgid ""
 "This also enables saved frame rates, effects and artwork choices for other "
 "displays."
 msgstr ""
 
-#: src/artwork_library_view.py:338
+#: src/artwork_library_view.py:349
 msgid ""
 "Connected displays will follow the new default. Disconnected displays keep "
 "their choices."
 msgstr ""
 
-#: src/artwork_library_view.py:358
+#: src/artwork_library_view.py:369
 msgid "Open My Artwork from settings to apply a selection."
 msgstr ""
 
-#: src/artwork_library_view.py:360
+#: src/artwork_library_view.py:371
 msgid "The display was disconnected. Choose another display."
 msgstr ""
 
-#: src/artwork_library_view.py:363 src/preferences_actions.py:122
-#: src/preferences_controls.py:468
+#: src/artwork_library_view.py:374 src/preferences_actions.py:122
+#: src/preferences_controls.py:519
 msgid "Artwork file not found."
 msgstr ""
 
-#: src/artwork_library_view.py:371
+#: src/artwork_library_view.py:382
 msgid "Save your edits before applying this artwork."
 msgstr ""
 
-#: src/artwork_library_view.py:391
+#: src/artwork_library_view.py:402
 #, python-brace-format
 msgid "Could not apply artwork: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:400
+#: src/artwork_library_view.py:411
 msgid "Applied. The screensaver will use it next time it starts."
 msgstr ""
 
-#: src/artwork_library_view.py:406
+#: src/artwork_library_view.py:417
 msgid "Text artwork (*.txt)"
 msgstr ""
 
-#: src/artwork_library_view.py:425
+#: src/artwork_library_view.py:436
 #, python-brace-format
 msgid "Cannot import artwork: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:448
+#: src/artwork_library_view.py:459
 msgid "Original artwork"
 msgstr ""
 
-#: src/artwork_library_view.py:453
+#: src/artwork_library_view.py:464
 #, python-brace-format
 msgid "Could not read artwork library: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:483
+#: src/artwork_library_view.py:501
 #, python-brace-format
-msgid "{kind} · {orientation} · {columns}×{rows}"
+msgid "Skipped unreadable or unsafe files: {count}"
 msgstr ""
 
-#: src/artwork_library_view.py:487 src/artwork_online_view.py:239
-#, python-brace-format
-msgid " · {tags}"
-msgstr ""
-
-#: src/artwork_library_view.py:489
-#, python-brace-format
-msgid " · {author}"
-msgstr ""
-
-#: src/artwork_library_view.py:503
-#, python-brace-format
-msgid "{shown} of {total} saved artworks"
-msgstr ""
-
-#: src/artwork_library_view.py:506
-#, python-brace-format
-msgid " · {count} unreadable or unsafe files skipped"
-msgstr ""
-
-#: src/artwork_library_view.py:508
-msgid ". No matches. Clear search or change filters."
-msgstr ""
-
-#: src/artwork_library_view.py:557
+#: src/artwork_library_view.py:549
 msgid "No results"
 msgstr ""
 
-#: src/artwork_library_view.py:560
-msgid "Not in use"
-msgstr ""
-
-#: src/artwork_library_view.py:561
+#: src/artwork_library_view.py:552
 msgid "Clear the search or filters to see your artwork."
 msgstr ""
 
-#: src/artwork_library_view.py:564
+#: src/artwork_library_view.py:557
 msgid "Choose an artwork to see its preview."
 msgstr ""
 
-#: src/artwork_library_view.py:568
+#: src/artwork_library_view.py:561
 #, python-brace-format
-msgid "{kind} · {orientation} · {columns} columns × {rows} lines"
+msgid "{columns} columns × {rows} lines"
 msgstr ""
 
-#: src/artwork_library_view.py:573
+#: src/artwork_library_view.py:565
 #, python-brace-format
 msgid "Tags: {tags}"
 msgstr ""
 
-#: src/artwork_library_view.py:575
+#: src/artwork_library_view.py:567
 #, python-brace-format
 msgid "Author: {author}"
 msgstr ""
 
-#: src/artwork_library_view.py:577
+#: src/artwork_library_view.py:569
 #, python-brace-format
 msgid "Description: {description}"
 msgstr ""
 
-#: src/artwork_library_view.py:579
+#: src/artwork_library_view.py:571
 #, python-brace-format
 msgid "License: {license}"
 msgstr ""
 
-#: src/artwork_library_view.py:581
+#: src/artwork_library_view.py:573
 #, python-brace-format
 msgid "Source: {url}"
 msgstr ""
 
-#: src/artwork_library_view.py:606
+#: src/artwork_library_view.py:598
 #, python-brace-format
 msgid "Could not open artwork: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:661
+#: src/artwork_library_view.py:653
 msgid "Artwork Details"
 msgstr ""
 
-#: src/artwork_library_view.py:668
+#: src/artwork_library_view.py:660
 msgid "Save Details"
 msgstr ""
 
-#: src/artwork_library_view.py:679
+#: src/artwork_library_view.py:671
 msgid "Tags (comma separated)"
 msgstr ""
 
-#: src/artwork_library_view.py:680
+#: src/artwork_library_view.py:672
 msgid "Creator (leave blank if unknown)"
 msgstr ""
 
-#: src/artwork_library_view.py:681
+#: src/artwork_library_view.py:673
 msgid "Description"
 msgstr ""
 
-#: src/artwork_library_view.py:682
+#: src/artwork_library_view.py:674
 msgid "License (only if confirmed)"
 msgstr ""
 
-#: src/artwork_library_view.py:683
+#: src/artwork_library_view.py:675
 msgid "Source HTTPS link"
 msgstr ""
 
-#: src/artwork_library_view.py:708
+#: src/artwork_library_view.py:700
 #, python-brace-format
 msgid "Could not save artwork details: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:712
+#: src/artwork_library_view.py:704
 msgid "Artwork details saved."
 msgstr ""
 
-#: src/artwork_library_view.py:741
+#: src/artwork_library_view.py:733
 msgid "Save a Copy"
 msgstr ""
 
-#: src/artwork_library_view.py:754
+#: src/artwork_library_view.py:746
 #, python-brace-format
 msgid "Could not save template: {error}"
 msgstr ""
 
-#: src/artwork_library_view.py:758
+#: src/artwork_library_view.py:750
 msgid "Template saved as a new artwork."
 msgstr ""
 
@@ -1050,6 +1024,11 @@ msgstr ""
 msgid "{columns}×{rows} · {orientation}"
 msgstr ""
 
+#: src/artwork_online_view.py:239
+#, python-brace-format
+msgid " · {tags}"
+msgstr ""
+
 #: src/artwork_online_view.py:254
 msgid "No online items loaded."
 msgstr ""
@@ -1162,52 +1141,52 @@ msgstr ""
 msgid "Number of effects per stage must be 1–20"
 msgstr ""
 
-#: src/ctl.py:310
+#: src/ctl.py:311
 msgid "running"
 msgstr ""
 
-#: src/ctl.py:311
+#: src/ctl.py:312
 msgid "systemd user service active"
 msgstr ""
 
-#: src/ctl.py:312
+#: src/ctl.py:313
 msgid "inactive (starts at next login)"
 msgstr ""
 
-#: src/ctl.py:313
+#: src/ctl.py:314
 msgid "disabled"
 msgstr ""
 
-#: src/ctl.py:386 src/ctl.py:420 src/ctl.py:455
+#: src/ctl.py:387 src/ctl.py:421 src/ctl.py:456
 msgid "Could not start the idle watcher"
 msgstr ""
 
-#: src/ctl.py:409
+#: src/ctl.py:410
 msgid "Could not enable the watcher service"
 msgstr ""
 
-#: src/ctl.py:412
+#: src/ctl.py:413
 #, python-brace-format
 msgid "The idle watcher service exited: {detail}"
 msgstr ""
 
-#: src/ctl.py:413
+#: src/ctl.py:414
 msgid "The idle watcher service exited."
 msgstr ""
 
-#: src/ctl.py:421 src/ctl.py:456
+#: src/ctl.py:422 src/ctl.py:457
 msgid "Idle watcher enabled"
 msgstr ""
 
-#: src/ctl.py:442
+#: src/ctl.py:443
 msgid "Could not disable the watcher service"
 msgstr ""
 
-#: src/ctl.py:447 src/ctl.py:459
+#: src/ctl.py:448 src/ctl.py:460
 msgid "Idle watcher disabled"
 msgstr ""
 
-#: src/ctl.py:474 src/preferences_controls.py:282
+#: src/ctl.py:475 src/preferences_controls.py:282
 msgid "Automatic activation enabled"
 msgstr ""
 
@@ -1394,7 +1373,7 @@ msgstr ""
 msgid "Conflicting idle watcher"
 msgstr ""
 
-#: src/diagnostics_view.py:196 src/preferences_pages.py:187
+#: src/diagnostics_view.py:196 src/preferences_pages.py:188
 msgid "Resolve"
 msgstr ""
 
@@ -1429,43 +1408,43 @@ msgstr ""
 msgid "unknown filter"
 msgstr ""
 
-#: src/effect_preview_window.py:28
+#: src/effect_preview_window.py:29
 msgid "ASCII Saver · Effect preview"
 msgstr ""
 
-#: src/effect_preview_window.py:45
+#: src/effect_preview_window.py:46
 msgid "Effect preview"
 msgstr ""
 
-#: src/effect_preview_window.py:47
+#: src/effect_preview_window.py:48
 msgid "Replay"
 msgstr ""
 
-#: src/effect_preview_window.py:48
+#: src/effect_preview_window.py:49
 msgid "Run the same effect again"
 msgstr ""
 
-#: src/effect_preview_window.py:175
+#: src/effect_preview_window.py:176
 #, python-brace-format
 msgid "Rust renderer unavailable: {path}"
 msgstr ""
 
-#: src/effect_preview_window.py:177
+#: src/effect_preview_window.py:178
 #, python-brace-format
 msgid "Artwork unavailable: {path}"
 msgstr ""
 
-#: src/effect_preview_window.py:208
+#: src/effect_preview_window.py:209
 #, python-brace-format
 msgid "Preview launch failed: {error}"
 msgstr ""
 
-#: src/effect_preview_window.py:216
+#: src/effect_preview_window.py:217
 #, python-brace-format
 msgid "{effect} · Finished"
 msgstr ""
 
-#: src/effect_preview_window.py:231
+#: src/effect_preview_window.py:232
 #, python-brace-format
 msgid "Could not preview {effect}: {error}"
 msgstr ""
@@ -1526,7 +1505,7 @@ msgstr ""
 msgid "Starts on idle when enabled; independent of the manual controls below"
 msgstr ""
 
-#: src/main_view.py:51 src/preferences_shell.py:17
+#: src/main_view.py:51 src/preferences_shell.py:18
 msgid "Playback"
 msgstr ""
 
@@ -1567,7 +1546,7 @@ msgstr ""
 msgid "{displays}. Launch the fullscreen screensaver."
 msgstr ""
 
-#: src/main_view.py:93
+#: src/main_view.py:93 src/preferences_gallery_view.py:167
 msgid "Close Preview"
 msgstr ""
 
@@ -1690,7 +1669,7 @@ msgstr ""
 msgid "Display {number}: {model} ({connector})"
 msgstr ""
 
-#: src/performance_ui.py:68 src/preferences_controls.py:421
+#: src/performance_ui.py:68 src/preferences_controls.py:469
 msgid "Monitor"
 msgstr ""
 
@@ -2415,240 +2394,231 @@ msgstr ""
 msgid "Project artwork is missing or oversized."
 msgstr ""
 
-#: src/playlist_editor.py:53
-msgid "Playlist order"
-msgstr ""
-
-#: src/playlist_editor.py:54
-msgid "Playlists run from top to bottom."
-msgstr ""
-
-#: src/playlist_editor.py:65
-msgid "Add playlist"
-msgstr ""
-
-#: src/playlist_editor.py:66
-msgid "Remove playlist"
-msgstr ""
-
-#: src/playlist_editor.py:67
-msgid "Move playlist up"
-msgstr ""
-
-#: src/playlist_editor.py:68
-msgid "Move playlist down"
-msgstr ""
-
-#: src/playlist_editor.py:80
-msgid "Playlists"
-msgstr ""
-
-#: src/playlist_editor.py:91 src/playlist_editor.py:216
-msgid "Effect gallery"
-msgstr ""
-
-#: src/playlist_editor.py:99 src/preferences_gallery_view.py:134
-msgid "Search 37 effects"
-msgstr ""
-
-#: src/playlist_editor.py:102 src/playlist_editor.py:172
+#: src/playlist_editor.py:28 src/preferences_gallery_view.py:124
 msgid "Any duration"
 msgstr ""
 
-#: src/playlist_editor.py:102 src/playlist_editor.py:172
-#: src/preferences_gallery_view.py:138
+#: src/playlist_editor.py:28 src/preferences_gallery_view.py:44
 msgid "Short"
 msgstr ""
 
-#: src/playlist_editor.py:102 src/playlist_editor.py:172
-#: src/preferences_gallery_view.py:138
+#: src/playlist_editor.py:28 src/preferences_gallery_view.py:44
 msgid "Medium"
 msgstr ""
 
-#: src/playlist_editor.py:102 src/playlist_editor.py:172
-#: src/preferences_gallery_view.py:138
+#: src/playlist_editor.py:28 src/preferences_gallery_view.py:44
 msgid "Long"
 msgstr ""
 
-#: src/playlist_editor.py:103
+#: src/playlist_editor.py:30 src/preferences_gallery_view.py:126
 msgid "Any intensity"
 msgstr ""
 
-#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
+#: src/playlist_editor.py:30 src/preferences_gallery_view.py:46
 msgid "Gentle"
 msgstr ""
 
-#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
+#: src/playlist_editor.py:30 src/preferences_gallery_view.py:46
 msgid "Moderate"
 msgstr ""
 
-#: src/playlist_editor.py:103 src/preferences_gallery_view.py:142
+#: src/playlist_editor.py:30 src/preferences_gallery_view.py:46
 msgid "Energetic"
 msgstr ""
 
-#: src/playlist_editor.py:139
-msgid "No effects match these filters."
+#: src/playlist_editor.py:76
+msgid "Unsaved Changes"
 msgstr ""
 
-#: src/playlist_editor.py:142
-msgid "Your playlist selection is unchanged."
+#: src/playlist_editor.py:77
+msgid "Save Playlists (Ctrl+S)"
 msgstr ""
 
-#: src/playlist_editor.py:144 src/preferences_gallery_view.py:226
-msgid "Clear filters"
+#: src/playlist_editor.py:106
+msgid "Add Playlist"
 msgstr ""
 
-#: src/playlist_editor.py:156
-msgid "Current playlist"
+#: src/playlist_editor.py:108
+msgid "Generate Playlists…"
 msgstr ""
 
-#: src/playlist_editor.py:157
-msgid "Playlist name"
+#: src/playlist_editor.py:112
+msgid "Move Playlist Up"
+msgstr ""
+
+#: src/playlist_editor.py:113
+msgid "Move Playlist Down"
+msgstr ""
+
+#: src/playlist_editor.py:114
+msgid "Remove Playlist"
+msgstr ""
+
+#: src/playlist_editor.py:121
+msgid "Playlists"
+msgstr ""
+
+#: src/playlist_editor.py:124
+msgid "Playlist Name"
+msgstr ""
+
+#: src/playlist_editor.py:132
+msgid "No Effects"
+msgstr ""
+
+#: src/playlist_editor.py:134
+msgid "Add Effects…"
+msgstr ""
+
+#: src/playlist_editor.py:136
+msgid "Effects"
+msgstr ""
+
+#: src/playlist_editor.py:147 src/playlist_editor.py:173
+msgid "Playlist Options"
+msgstr ""
+
+#: src/playlist_editor.py:151
+msgid "Move Effect Up"
+msgstr ""
+
+#: src/playlist_editor.py:152
+msgid "Move Effect Down"
+msgstr ""
+
+#: src/playlist_editor.py:153
+msgid "Remove Effect"
 msgstr ""
 
 #: src/playlist_editor.py:160
+msgid "Edit Playlist"
+msgstr ""
+
+#: src/playlist_editor.py:166 src/preferences_gallery_view.py:72
 msgid "Enabled"
 msgstr ""
 
-#: src/playlist_editor.py:163
-msgid "Shuffle effects"
-msgstr ""
-
-#: src/playlist_editor.py:163
-msgid "Otherwise use the listed order"
-msgstr ""
-
-#: src/playlist_editor.py:168
-msgid "Automatic playlists"
+#: src/playlist_editor.py:169
+msgid "Shuffle Effects"
 msgstr ""
 
 #: src/playlist_editor.py:169
-msgid "Generate a playlist"
+msgid "Otherwise use the listed order"
 msgstr ""
 
-#: src/playlist_editor.py:170
-msgid "Replace the unsaved editor sequence"
-msgstr ""
-
-#: src/playlist_editor.py:175
-msgid "Energy pattern"
-msgstr ""
-
-#: src/playlist_editor.py:176
-msgid "Preferred duration"
-msgstr ""
-
-#: src/playlist_editor.py:177
-msgid "Effects per stage"
-msgstr ""
-
-#: src/playlist_editor.py:182
-msgid "Generate"
+#: src/playlist_editor.py:183
+msgid "Generating replaces the current draft. Save to use the new playlists."
 msgstr ""
 
 #: src/playlist_editor.py:184
-msgid "Use suggested effect order"
+msgid "Energy Pattern"
 msgstr ""
 
-#: src/playlist_editor.py:185
-msgid "Replaces only the unsaved editor contents"
-msgstr ""
-
-#: src/playlist_editor.py:188
-msgid "Generate from measurements"
+#: src/playlist_editor.py:187
+msgid "Preferred Duration"
 msgstr ""
 
 #: src/playlist_editor.py:190
-msgid "Use measured durations"
+msgid "Effects per Stage"
 msgstr ""
 
-#: src/playlist_editor.py:191
-msgid "Duration estimates from effects you have run"
+#: src/playlist_editor.py:197
+msgid "Generate"
 msgstr ""
 
-#: src/playlist_editor.py:205
-msgid "Changes apply after Save and the next screensaver launch."
+#: src/playlist_editor.py:197
+msgid "Use suggested effect durations"
 msgstr ""
 
-#: src/playlist_editor.py:210
-msgid "Playlist options"
+#: src/playlist_editor.py:198
+msgid "Generate from Measurements"
 msgstr ""
 
-#: src/playlist_editor.py:211
-msgid "Edit playlist name, shuffle, and automatic generation"
+#: src/playlist_editor.py:198
+msgid "Use durations from effects you have run"
 msgstr ""
 
-#: src/playlist_editor.py:226
-msgid "Unsaved playlist changes"
+#: src/playlist_editor.py:206
+msgid "Generate Playlists"
 msgstr ""
 
-#: src/playlist_editor.py:307
-msgid "No playlists"
+#: src/playlist_editor.py:209
+msgid "Search Effects"
 msgstr ""
 
-#: src/playlist_editor.py:328
-msgid "Changes discarded."
+#: src/playlist_editor.py:214 src/preferences_gallery_view.py:127
+msgid "Duration"
 msgstr ""
 
-#: src/playlist_editor.py:329
+#: src/playlist_editor.py:214 src/preferences_gallery_view.py:128
+msgid "Intensity"
+msgstr ""
+
+#: src/playlist_editor.py:233 src/preferences_gallery_view.py:226
+msgid "No Matching Effects"
+msgstr ""
+
+#: src/playlist_editor.py:242
+msgid "Add Effects"
+msgstr ""
+
+#: src/playlist_editor.py:243 src/preferences_actions.py:187
+msgid "Done"
+msgstr ""
+
+#: src/playlist_editor.py:311
 msgid "Playlist changes discarded."
 msgstr ""
 
-#: src/playlist_editor.py:342
-msgid "Generated an editable sequence. Save to apply it."
+#: src/playlist_editor.py:326
+msgid "Playlists generated."
 msgstr ""
 
-#: src/playlist_editor.py:358
-msgid "Created editable playlists from measured durations. Save to apply."
+#: src/playlist_editor.py:353
+msgid "Untitled Playlist"
 msgstr ""
 
-#: src/playlist_editor.py:433
+#: src/playlist_editor.py:354
+msgid "Disabled"
+msgstr ""
+
+#: src/playlist_editor.py:385
+msgid "Plays in random order"
+msgstr ""
+
+#: src/playlist_editor.py:385
+msgid "Plays from top to bottom"
+msgstr ""
+
+#: src/playlist_editor.py:413
+msgid "Unavailable in this version"
+msgstr ""
+
+#: src/playlist_editor.py:491
 #, python-brace-format
-msgid "Suggested duration: {duration}; intensity: {intensity}. Not measured."
+msgid "Include {effect}"
 msgstr ""
 
-#: src/playlist_editor.py:446
-#, python-brace-format
-msgid "Toggle {effect} in this playlist"
-msgstr ""
-
-#: src/playlist_editor.py:456 src/preferences_gallery_view.py:77
-msgid "Preview unavailable"
-msgstr ""
-
-#: src/playlist_editor.py:462
-#, python-brace-format
-msgid "Play {effect} with your own artwork in a separate preview window"
-msgstr ""
-
-#: src/playlist_editor.py:463
-#, python-brace-format
-msgid "Play {effect}"
-msgstr ""
-
-#: src/playlist_editor.py:469 src/preferences_gallery_view.py:95
+#: src/playlist_editor.py:495 src/preferences_gallery_view.py:67
 msgid "Suggested duration and intensity, not measured"
 msgstr ""
 
-#: src/playlist_editor.py:503
-msgid "New playlist"
+#: src/playlist_editor.py:510
+#, python-brace-format
+msgid "Preview {effect}"
 msgstr ""
 
-#: src/playlist_editor.py:509
-msgid "Keep at least one playlist. Disable it if you do not want to use it."
+#: src/playlist_editor.py:539
+msgid "New Playlist"
 msgstr ""
 
-#: src/playlist_editor.py:528
-msgid "Saved. The next screensaver launch uses these playlists."
-msgstr ""
-
-#: src/playlist_editor.py:529
-msgid "Playlists saved."
-msgstr ""
-
-#: src/playlist_editor.py:535
+#: src/playlist_editor.py:567
 #, python-brace-format
 msgid "Cannot save: {error}"
+msgstr ""
+
+#: src/playlist_editor.py:577
+msgid "Playlists saved."
 msgstr ""
 
 #: src/playlist_engine.py:44 src/playlist_engine.py:73
@@ -2719,17 +2689,13 @@ msgstr ""
 msgid "Shipped artwork restored."
 msgstr ""
 
-#: src/preferences_actions.py:140 src/preferences_controls.py:486
+#: src/preferences_actions.py:140 src/preferences_controls.py:537
 #, python-brace-format
 msgid "Cannot open artwork: {error}"
 msgstr ""
 
 #: src/preferences_actions.py:187
 msgid "Action failed"
-msgstr ""
-
-#: src/preferences_actions.py:187
-msgid "Done"
 msgstr ""
 
 #: src/preferences_actions.py:235
@@ -2791,8 +2757,8 @@ msgid ""
 "configured"
 msgstr ""
 
-#: src/preferences_controls.py:55 src/preferences_pages.py:28
-#: src/preferences_pages.py:105
+#: src/preferences_controls.py:55 src/preferences_controls.py:359
+#: src/preferences_pages.py:28 src/preferences_pages.py:105
 msgid "Background color"
 msgstr ""
 
@@ -2852,11 +2818,11 @@ msgid ""
 "your saved font size."
 msgstr ""
 
-#: src/preferences_controls.py:103 src/preferences_controls.py:342
+#: src/preferences_controls.py:103 src/preferences_controls.py:390
 msgid "Add color"
 msgstr ""
 
-#: src/preferences_controls.py:105 src/preferences_controls.py:344
+#: src/preferences_controls.py:105 src/preferences_controls.py:392
 msgid "Remove last"
 msgstr ""
 
@@ -2864,7 +2830,7 @@ msgstr ""
 msgid "Restore default palette"
 msgstr ""
 
-#: src/preferences_controls.py:121 src/preferences_shell.py:19
+#: src/preferences_controls.py:121 src/preferences_shell.py:20
 msgid "Artwork"
 msgstr ""
 
@@ -2920,7 +2886,7 @@ msgstr ""
 msgid "Automatic activation disabled"
 msgstr ""
 
-#: src/preferences_controls.py:294
+#: src/preferences_controls.py:294 src/preferences_gallery_view.py:146
 msgid "Separate window"
 msgstr ""
 
@@ -2942,8 +2908,8 @@ msgstr ""
 
 #: src/preferences_controls.py:304
 msgid ""
-"Off: same effects and display settings on both screens. On: separate FPS, "
-"palette and artwork per monitor, with optional synchronized effects."
+"Set frame rates and artwork separately. Background colors are independent of "
+"this switch."
 msgstr ""
 
 #: src/preferences_controls.py:306
@@ -2952,71 +2918,87 @@ msgid ""
 "effects; exact frames may differ."
 msgstr ""
 
-#: src/preferences_controls.py:307
-msgid "Per-display frame rates"
+#: src/preferences_controls.py:308
+msgid "Display backgrounds"
 msgstr ""
 
 #: src/preferences_controls.py:308
+msgid "Displays without a custom color use the background from Appearance."
+msgstr ""
+
+#: src/preferences_controls.py:312
+msgid "Per-display frame rates"
+msgstr ""
+
+#: src/preferences_controls.py:313
 msgid "Per-display palettes"
 msgstr ""
 
-#: src/preferences_controls.py:309
+#: src/preferences_controls.py:314
 msgid "Per-display artwork"
 msgstr ""
 
-#: src/preferences_controls.py:328
+#: src/preferences_controls.py:343
+msgid "Shared background"
+msgstr ""
+
+#: src/preferences_controls.py:361 src/preferences_controls.py:362
+msgid "Use shared background"
+msgstr ""
+
+#: src/preferences_controls.py:376
 msgid "Output FPS cap"
 msgstr ""
 
-#: src/preferences_controls.py:347 src/preferences_controls.py:349
+#: src/preferences_controls.py:395 src/preferences_controls.py:397
 msgid "Use shared palette colors"
 msgstr ""
 
-#: src/preferences_controls.py:355 src/preferences_controls.py:447
+#: src/preferences_controls.py:403 src/preferences_controls.py:498
 #, python-brace-format
 msgid "{display} · Palette"
 msgstr ""
 
-#: src/preferences_controls.py:364
+#: src/preferences_controls.py:412
 #, python-brace-format
 msgid "{display} artwork file"
 msgstr ""
 
-#: src/preferences_controls.py:369
+#: src/preferences_controls.py:417
 msgid "Choose…"
 msgstr ""
 
-#: src/preferences_controls.py:370
+#: src/preferences_controls.py:418
 msgid "Choose artwork for this display"
 msgstr ""
 
-#: src/preferences_controls.py:373
+#: src/preferences_controls.py:421
 msgid "Open this monitor's artwork in your text editor"
 msgstr ""
 
-#: src/preferences_controls.py:377 src/preferences_controls.py:378
+#: src/preferences_controls.py:425 src/preferences_controls.py:426
 msgid "Use default artwork"
 msgstr ""
 
-#: src/preferences_controls.py:383
+#: src/preferences_controls.py:431
 msgid "Default"
 msgstr ""
 
-#: src/preferences_controls.py:398 src/preferences_controls.py:448
+#: src/preferences_controls.py:446 src/preferences_controls.py:499
 #, python-brace-format
 msgid "{display} · Artwork"
 msgstr ""
 
-#: src/preferences_controls.py:399
+#: src/preferences_controls.py:447
 msgid "Choose from My Artwork or use the default."
 msgstr ""
 
-#: src/preferences_controls.py:419
+#: src/preferences_controls.py:467
 #, python-brace-format
 msgid "Display {number}"
 msgstr ""
 
-#: src/preferences_controls.py:420
+#: src/preferences_controls.py:468
 #, python-brace-format
 msgid "Display {number}: {model}"
 msgstr ""
@@ -3075,159 +3057,114 @@ msgstr ""
 msgid "Fit estimate unavailable: {error}"
 msgstr ""
 
-#: src/preferences_gallery.py:42
+#: src/preferences_gallery.py:59
 #, python-brace-format
 msgid "Could not save library: {error}"
 msgstr ""
 
-#: src/preferences_gallery.py:50
+#: src/preferences_gallery.py:67
 msgid "Library changes saved."
 msgstr ""
 
-#: src/preferences_gallery.py:63
+#: src/preferences_gallery.py:80
 msgid "Library changes discarded."
 msgstr ""
 
-#: src/preferences_gallery.py:132
+#: src/preferences_gallery.py:158
+msgid "Filters Active"
+msgstr ""
+
+#: src/preferences_gallery.py:171
 #, python-brace-format
-msgid ""
-"Showing {shown} of {total} effects. Filters do not change saved selections."
+msgid "{shown} of {total} effects"
 msgstr ""
 
-#: src/preferences_gallery.py:174
-msgid "Preview stopped"
-msgstr ""
-
-#: src/preferences_gallery.py:248
+#: src/preferences_gallery.py:285
 #, python-brace-format
 msgid "Missing Rust ttfx: {path}"
 msgstr ""
 
-#: src/preferences_gallery.py:250
+#: src/preferences_gallery.py:287
 #, python-brace-format
 msgid "Missing artwork: {path}"
 msgstr ""
 
-#: src/preferences_gallery.py:268
+#: src/preferences_gallery.py:305
 #, python-brace-format
 msgid "Previewing {effect} with your artwork"
 msgstr ""
 
-#: src/preferences_gallery.py:280
+#: src/preferences_gallery.py:317
 #, python-brace-format
-msgid "Finished: {effect}. Choose another effect to preview."
+msgid "Preview finished: {effect}"
 msgstr ""
 
-#: src/preferences_gallery.py:295
+#: src/preferences_gallery.py:332
 #, python-brace-format
 msgid "Could not launch {effect}: {error}"
 msgstr ""
 
-#: src/preferences_gallery.py:319
+#: src/preferences_gallery.py:345
 #, python-brace-format
 msgid "Preview failed for {effect}: {error}"
 msgstr ""
 
-#: src/preferences_gallery_view.py:58
-#, python-brace-format
-msgid "Include {effect} in random animations"
+#: src/preferences_gallery_view.py:55 src/preferences_gallery_view.py:75
+msgid "Include in random playback"
 msgstr ""
 
-#: src/preferences_gallery_view.py:62
+#: src/preferences_gallery_view.py:74 src/preferences_gallery_view.py:78
 #, python-brace-format
-msgid "Toggle {effect} in the enabled effects"
+msgid "Enable {effect} for random playback"
 msgstr ""
 
-#: src/preferences_gallery_view.py:71
-#, python-brace-format
-msgid "Animated {effect} example, tinted with the first selected palette color"
+#: src/preferences_gallery_view.py:81
+msgid "Preview with your artwork"
 msgstr ""
 
-#: src/preferences_gallery_view.py:75
+#: src/preferences_gallery_view.py:83
 #, python-brace-format
-msgid "Preview error: {error}"
+msgid "Preview {effect} with your artwork"
 msgstr ""
 
-#: src/preferences_gallery_view.py:85
-#, python-brace-format
-msgid "Preview {effect} with your own artwork"
+#: src/preferences_gallery_view.py:108
+msgid "Sample unavailable"
 msgstr ""
 
-#: src/preferences_gallery_view.py:87
-#, python-brace-format
-msgid "Preview {effect}"
-msgstr ""
-
-#: src/preferences_gallery_view.py:131
-msgid "Enabled animations"
+#: src/preferences_gallery_view.py:116
+msgid "Search effects"
 msgstr ""
 
 #: src/preferences_gallery_view.py:135
-msgid "Filter effects by name without changing which effects are enabled"
+msgid "Reset Filters"
 msgstr ""
 
-#: src/preferences_gallery_view.py:138
-msgid "All durations"
+#: src/preferences_gallery_view.py:141 src/preferences_gallery_view.py:142
+msgid "Preview options"
 msgstr ""
 
-#: src/preferences_gallery_view.py:139
-msgid "Suggested durations, not measured on your computer"
+#: src/preferences_gallery_view.py:144 src/preferences_gallery_view.py:148
+msgid "Preview location"
 msgstr ""
 
-#: src/preferences_gallery_view.py:142
-msgid "All intensities"
-msgstr ""
-
-#: src/preferences_gallery_view.py:143
-msgid "Qualitative intensity classification"
+#: src/preferences_gallery_view.py:146
+msgid "Below effects"
 msgstr ""
 
 #: src/preferences_gallery_view.py:153
-msgid "Play preview:"
+msgid "Replay Last Preview"
 msgstr ""
 
-#: src/preferences_gallery_view.py:155
-msgid "Large separate window"
-msgstr ""
-
-#: src/preferences_gallery_view.py:155
-msgid "Pinned below effect cards"
-msgstr ""
-
-#: src/preferences_gallery_view.py:158
-msgid ""
-"Separate: freely resizable, stays open on input. Pinned: compact preview "
-"remains visible while you scroll."
-msgstr ""
-
-#: src/preferences_gallery_view.py:164
-msgid "Replay last effect"
-msgstr ""
-
-#: src/preferences_gallery_view.py:167
-msgid ""
-"Open the last played effect again, including after closing the pinned preview"
-msgstr ""
-
-#: src/preferences_gallery_view.py:173
-msgid "Select Play on an effect to preview it"
-msgstr ""
-
-#: src/preferences_gallery_view.py:177
-msgid "Close preview"
-msgstr ""
-
-#: src/preferences_gallery_view.py:224
-msgid "No matching effects"
-msgstr ""
-
-#: src/preferences_gallery_view.py:225
-msgid ""
-"Try another search or clear the filters. Your enabled effects are unchanged."
-msgstr ""
-
-#: src/preferences_gallery_view.py:242 src/preferences_shell.py:66
+#: src/preferences_gallery_view.py:188 src/preferences_shell.py:73
 msgid "Unsaved changes"
+msgstr ""
+
+#: src/preferences_gallery_view.py:190
+msgid "Save Library (Ctrl+S)"
+msgstr ""
+
+#: src/preferences_gallery_view.py:228
+msgid "Clear Search and Filters"
 msgstr ""
 
 #: src/preferences_model.py:42
@@ -3434,123 +3371,123 @@ msgid ""
 "needed to fit every display. Off: always use configured font."
 msgstr ""
 
-#: src/preferences_pages.py:159
+#: src/preferences_pages.py:160
 msgid "Independent display behavior"
 msgstr ""
 
-#: src/preferences_pages.py:160
+#: src/preferences_pages.py:161
 msgid "Synchronize effect order"
 msgstr ""
 
-#: src/preferences_pages.py:161
+#: src/preferences_pages.py:162
 msgid ""
 "Wait for every monitor to finish its effect and artwork hold before moving "
 "on."
 msgstr ""
 
-#: src/preferences_pages.py:171 src/preferences_shell.py:24
+#: src/preferences_pages.py:172 src/preferences_shell.py:25
 msgid "Tools"
 msgstr ""
 
-#: src/preferences_pages.py:173
+#: src/preferences_pages.py:174
 msgid "Performance History"
 msgstr ""
 
-#: src/preferences_pages.py:173
+#: src/preferences_pages.py:174
 msgid "Graphs"
 msgstr ""
 
-#: src/preferences_pages.py:174
+#: src/preferences_pages.py:175
 msgid "Measured Durations"
 msgstr ""
 
-#: src/preferences_pages.py:174 src/preferences_pages.py:175
+#: src/preferences_pages.py:175 src/preferences_pages.py:176
 msgid "Open"
 msgstr ""
 
-#: src/preferences_pages.py:175
+#: src/preferences_pages.py:176
 msgid "Diagnostics"
 msgstr ""
 
-#: src/preferences_pages.py:182
+#: src/preferences_pages.py:183
 msgid "Development"
 msgstr ""
 
-#: src/preferences_pages.py:183
+#: src/preferences_pages.py:184
 msgid ""
 "Source installation; it cannot share one idle-watcher lock with a release "
 "package."
 msgstr ""
 
-#: src/preferences_pages.py:186
+#: src/preferences_pages.py:187
 msgid "Installation conflicts"
 msgstr ""
 
-#: src/preferences_pages.py:189
+#: src/preferences_pages.py:190
 msgid "Stop another installation's watcher and make this build authoritative."
 msgstr ""
 
-#: src/preferences_pages.py:206
+#: src/preferences_pages.py:207
 msgid "Advanced playlist editing"
 msgstr ""
 
-#: src/preferences_pages.py:207
+#: src/preferences_pages.py:208
 msgid "Raw playlist JSON"
 msgstr ""
 
-#: src/preferences_pages.py:207
+#: src/preferences_pages.py:208
 msgid "Open Editor"
 msgstr ""
 
-#: src/preferences_pages.py:209
+#: src/preferences_pages.py:210
 msgid "For advanced users; normal playlist editing uses Playlist Editor."
 msgstr ""
 
-#: src/preferences_pages.py:218
+#: src/preferences_pages.py:219
 msgid "Playlist JSON"
 msgstr ""
 
-#: src/preferences_pages.py:223
+#: src/preferences_pages.py:224
 msgid "Apply to Preferences"
 msgstr ""
 
-#: src/preferences_pages.py:240
+#: src/preferences_pages.py:241
 #, python-brace-format
 msgid "Invalid playlist JSON: {error}"
 msgstr ""
 
-#: src/preferences_shell.py:18
+#: src/preferences_shell.py:19
 msgid "Appearance"
 msgstr ""
 
-#: src/preferences_shell.py:20
+#: src/preferences_shell.py:21
 msgid "Displays"
 msgstr ""
 
-#: src/preferences_shell.py:21
+#: src/preferences_shell.py:22
 msgid "Animations"
 msgstr ""
 
-#: src/preferences_shell.py:93
+#: src/preferences_shell.py:100
 msgid "Choose preferences section"
 msgstr ""
 
-#: src/preferences_state.py:139
+#: src/preferences_state.py:142
 msgid "Unsaved changes discarded."
 msgstr ""
 
-#: src/preferences_state.py:219
+#: src/preferences_state.py:223
 msgid ""
 "Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
 "are still here; saving Preferences would overwrite those playlist changes."
 msgstr ""
 
-#: src/preferences_state.py:301
+#: src/preferences_state.py:306
 #, python-brace-format
 msgid "Could not save preferences: {error}"
 msgstr ""
 
-#: src/preferences_state.py:306
+#: src/preferences_state.py:311
 msgid "Saved."
 msgstr ""
 
@@ -3623,12 +3560,12 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: src/updates_ui.py:32 src/updates_ui.py:137 src/updates_ui.py:149
+#: src/updates_ui.py:32 src/updates_ui.py:151 src/updates_ui.py:173
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: src/updates_ui.py:32 src/updates_ui.py:174
+#: src/updates_ui.py:32 src/updates_ui.py:203
 msgid "Not checked yet"
 msgstr ""
 
@@ -3637,88 +3574,108 @@ msgid "Check for updates automatically"
 msgstr ""
 
 #: src/updates_ui.py:36
-msgid "Installs when the app closes."
+msgid "Download updates at startup and install them when you close the app."
 msgstr ""
 
-#: src/updates_ui.py:38 src/updates_ui.py:162
+#: src/updates_ui.py:38 src/updates_ui.py:191
 msgid "Check for updates"
 msgstr ""
 
-#: src/updates_ui.py:42
+#: src/updates_ui.py:44 src/updates_ui.py:181
 msgid "Check now"
 msgstr ""
 
-#: src/updates_ui.py:45
+#: src/updates_ui.py:48
 msgid "Install and restart"
 msgstr ""
 
-#: src/updates_ui.py:56
+#: src/updates_ui.py:59
 msgid "This build does not update itself"
 msgstr ""
 
-#: src/updates_ui.py:77
+#: src/updates_ui.py:75 src/updates_ui.py:188
+msgid "Installation failed. Try again or check the update log."
+msgstr ""
+
+#: src/updates_ui.py:86
 #, python-brace-format
 msgid "Could not save update preference: {error}"
 msgstr ""
 
-#: src/updates_ui.py:88
+#: src/updates_ui.py:97
 msgid ""
 "Updates are managed by Flatpak. Use your software center or flatpak update."
 msgstr ""
 
-#: src/updates_ui.py:91
+#: src/updates_ui.py:100
 msgid ""
 "This copy was installed by your package manager. Update it there, or run "
 "install-online.sh."
 msgstr ""
 
-#: src/updates_ui.py:96
+#: src/updates_ui.py:105
 msgid ""
 "Development builds do not update themselves. Update the source and rebuild "
 "with install-dev.sh."
 msgstr ""
 
-#: src/updates_ui.py:100
+#: src/updates_ui.py:109
 msgid ""
 "This build is not a user-local installation, so it cannot update itself. "
 "Install with install-online.sh to enable updates."
 msgstr ""
 
-#: src/updates_ui.py:119
+#: src/updates_ui.py:131
 msgid "Checking for updates..."
 msgstr ""
 
-#: src/updates_ui.py:127
+#: src/updates_ui.py:139
 #, python-brace-format
 msgid "update check failed: {error}"
 msgstr ""
 
-#: src/updates_ui.py:157 src/updates_ui.py:168
+#: src/updates_ui.py:162
+msgid "Downloading update…"
+msgstr ""
+
+#: src/updates_ui.py:181
+msgid "Download"
+msgstr ""
+
+#: src/updates_ui.py:185 src/updates_ui.py:197
 #, python-brace-format
 msgid "Version {version} is available"
 msgstr ""
 
-#: src/updates_ui.py:158
+#: src/updates_ui.py:186
 msgid "Install update"
 msgstr ""
 
-#: src/updates_ui.py:165
+#: src/updates_ui.py:187
+msgid "Installs when the app closes."
+msgstr ""
+
+#: src/updates_ui.py:191
+msgid "Download update"
+msgstr ""
+
+#: src/updates_ui.py:194
 msgid "Current version"
 msgstr ""
 
-#: src/updates_ui.py:170
+#: src/updates_ui.py:199
 msgid "An update is available"
 msgstr ""
 
-#: src/updates_ui.py:172
+#: src/updates_ui.py:201
 msgid "The last check failed"
 msgstr ""
 
-#: src/updates_ui.py:182
+#: src/updates_ui.py:214
 msgid "Save or discard your Preferences changes before installing the update."
 msgstr ""
 
-#: src/updates_ui.py:189
+#: src/updates_ui.py:222
 #, python-brace-format
 msgid "Could not start the update: {error}"
 msgstr ""

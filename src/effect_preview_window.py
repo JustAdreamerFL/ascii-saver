@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import signal
 from pathlib import Path
+from platform_support import spawn_terminal
 
 import gi
 gi.require_version('Gtk', '4.0')
@@ -216,7 +217,7 @@ class EffectPreviewWindow(Adw.Window):
                     self.title_label.set_text(_('{effect} · Finished').format(effect=effect))
 
             terminal.connect('child-exited', exited)
-            terminal.spawn_async(
+            spawn_terminal(terminal=terminal,
                 pty_flags=pty_flags,
                 working_directory=str(Path.home()),
                 argv=[str(binary), '-i', str(artwork), '--frame-rate', '30',

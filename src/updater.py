@@ -7,8 +7,7 @@ process exits, because the running application cannot replace its own files.
 A detached helper waits for that exit, runs the staged installer and starts
 the new version.
 
-Verification uses the release SHA256SUMS file over HTTPS, the same trust as
-install-online.sh. System packages installed under /usr, development builds
+Verification uses a pinned Ed25519 key over the release checksum manifest. System packages installed under /usr, development builds
 and plain source checkouts do not update themselves. Their Preferences row
 says so instead of a generic failure.
 """
@@ -23,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import time
 import urllib.error
@@ -44,7 +44,9 @@ LOG_OLD_FILE = "updater.log.1"
 MAX_LOG_FILE = 32 * 1024
 MAX_ARCHIVE_MEMBERS = 10_000
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
-AUTO_CHECK_INTERVAL = 24 * 60 * 60
+WINDOWS = sys.platform == "win32"
+PUBLIC_KEY = '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA7TwqndcVJ1rIw2LVoFftX6ortwRUtp+RRJl8gO/Px44=\n-----END PUBLIC KEY-----\n'
+_CHECK_LOCK = threading.Lock()
 VERSION_PATTERN = re.compile(r"^v?([0-9]+)\.([0-9]+)\.([0-9]+)(?:[-+.].*)?$")
 
 FLATPAK = "flatpak"
@@ -195,7 +197,7 @@ def availability(module_dir: Path | None = None) -> Availability:
     if development_build():
         return Availability(False, reason=DEVELOPMENT)
     root = installed_root(module_dir)
-    if root is None:
+    if root is None or (WINDOWS and not (root.parent / "windows" / "apply-update.ps1").is_file()):
         return Availability(False, reason=PORTABLE)
     return Availability(True, root=root)
 
@@ -239,20 +241,34 @@ def fetch_bytes(url: str, timeout: float = 30) -> bytes:
         },
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read()
+        data = response.read(4 * 1024 * 1024 + 1)
+        if len(data) > 4 * 1024 * 1024:
+            raise ValueError("Oversized release metadata")
+        return data
 
 
-def download_to_file(url: str, destination: Path, timeout: float = 120) -> None:
+def download_to_file(url: str, destination: Path, timeout: float = 120, *, progress=None) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(destination.suffix + ".part")
     request = urllib.request.Request(
         url,
         headers={"User-Agent": f"ASCII-Saver/{BUILD_VERSION} (updater)"},
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        with partial.open("wb") as output:
-            shutil.copyfileobj(response, output)
-    partial.replace(destination)
+    limit = 1024 * 1024 if destination.name.startswith("SHA256SUMS") else 512 * 1024 * 1024
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response, partial.open("wb") as output:
+            total = int(response.headers.get("Content-Length") or 0)
+            received = 0
+            while chunk := response.read(256 * 1024):
+                received += len(chunk)
+                if received > limit:
+                    raise ValueError("Download exceeds size limit")
+                output.write(chunk)
+                if progress:
+                    progress(received, total)
+        partial.replace(destination)
+    finally:
+        partial.unlink(missing_ok=True)
 
 
 def parse_release(payload: bytes) -> tuple[str, dict[str, dict]]:
@@ -260,7 +276,7 @@ def parse_release(payload: bytes) -> tuple[str, dict[str, dict]]:
     if not isinstance(data, dict):
         raise ValueError("update feed did not return a release object")
     tag = data.get("tag_name")
-    if not isinstance(tag, str) or parse_version(tag) is None:
+    if not isinstance(tag, str) or not re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", tag):
         raise ValueError("update feed release has no valid tag_name")
     version = tag[1:] if tag.startswith("v") else tag
     assets: dict[str, dict] = {}
@@ -310,10 +326,9 @@ def load_pending(directory: Path | None = None) -> Pending | None:
     pending = Pending.from_dict(data)
     if pending is None:
         return None
-    source = Path(pending.source_dir)
-    if not (source / "install.sh").is_file():
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", pending.version):
         return None
-    if parse_version(pending.version) is None:
+    if pending.archive_name != release_name(pending.version) or not Path(pending.archive_path).is_file():
         return None
     return pending
 
@@ -373,29 +388,75 @@ def extract_source_archive(archive: Path, destination: Path) -> Path:
     return destination / roots.pop()
 
 
+def release_name(version: str) -> str:
+    if WINDOWS:
+        return f"ASCII-Saver-{version}-win64-x86_64-installable.exe"
+    return f"ascii-saver-{version}.tar.gz"
+
+
+def signed_checksums(folder: Path) -> dict[str, str]:
+    executable = Path(__file__).resolve().parent.parent / "bin" / "openssl.exe" if WINDOWS else "openssl"
+    manifest = folder / "SHA256SUMS"
+    with tempfile.TemporaryDirectory(dir=folder) as temp:
+        public_key = Path(temp) / "key.pem"
+        public_key.write_text(PUBLIC_KEY, encoding="ascii")
+        checked = subprocess.run([executable, "pkeyutl", "-verify", "-pubin", "-inkey", public_key,
+                                  "-rawin", "-in", manifest, "-sigfile", folder / "SHA256SUMS.sig"],
+                                 capture_output=True, timeout=15,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if checked.returncode:
+            raise ValueError("Invalid release signature")
+    return parse_checksums(manifest.read_text(encoding="utf-8"))
+
+
+def verified_archive(pending: Pending, cache: Path | None = None) -> Path:
+    folder = cache_dir(cache) / "staging" / pending.version
+    archive = folder / release_name(pending.version)
+    if (archive != Path(pending.archive_path) or archive.stat().st_size != pending.size
+            or signed_checksums(folder).get(archive.name) != pending.sha256
+            or sha256_file(archive) != pending.sha256):
+        raise ValueError("The staged update changed since download")
+    return archive
+
+
+def unpack_update(archive: Path, version: str) -> Path:
+    extracted = archive.parent / "extracted"
+    shutil.rmtree(extracted, ignore_errors=True)
+    source = extract_source_archive(archive, extracted)
+    if (source / "VERSION").read_text(encoding="utf-8").strip() != version:
+        raise ValueError("Staged VERSION does not match the release")
+    if not (source / "install.sh").is_file():
+        raise ValueError("Staged archive has no install.sh")
+    return source
+
+
 def stage_release(
     version: str,
     assets: dict[str, dict],
     current: str,
     directory: Path | None = None,
     cache: Path | None = None,
-) -> Pending:
+    *, stage=True, progress=None,
+) -> Pending | None:
     log = CappedLog(state_dir(directory))
-    archive_name = f"ascii-saver-{version}.tar.gz"
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not is_newer(version, current):
+        raise ValueError("Invalid update version")
+    archive_name = release_name(version)
     if archive_name not in assets:
-        raise ValueError(f"release {version} has no source archive {archive_name}")
-    if "SHA256SUMS" not in assets:
-        raise ValueError(f"release {version} has no SHA256SUMS manifest")
+        raise ValueError(f"release {version} has no {archive_name}")
     staging = cache_dir(cache) / "staging" / version
     downloaded = staging / archive_name
-    sums_path = staging / "SHA256SUMS"
-    download_to_file(assets["SHA256SUMS"]["url"], sums_path)
-    checksums = parse_checksums(sums_path.read_text(encoding="utf-8"))
-    expected = checksums.get(archive_name)
+    for name in ("SHA256SUMS", "SHA256SUMS.sig"):
+        if name not in assets:
+            raise ValueError(f"release {version} has no {name}")
+        download_to_file(assets[name]["url"], staging / name)
+    expected = signed_checksums(staging).get(archive_name)
     if expected is None:
         raise ValueError(f"SHA256SUMS has no entry for {archive_name}")
-    log.write("INFO", f"current {current}, staging {version} from {assets[archive_name]['url']}")
-    download_to_file(assets[archive_name]["url"], downloaded)
+    if not stage:
+        return None
+    log.write("INFO", f"current {current}, staging {version}")
+    download_to_file(assets[archive_name]["url"], downloaded, progress=progress)
     actual = sha256_file(downloaded)
     if actual != expected:
         downloaded.unlink(missing_ok=True)
@@ -405,18 +466,7 @@ def stage_release(
     if expected_size is not None and size != expected_size:
         downloaded.unlink(missing_ok=True)
         raise ValueError(f"archive size mismatch for {archive_name}")
-    extracted_root = staging / "extracted"
-    shutil.rmtree(extracted_root, ignore_errors=True)
-    source_dir = extract_source_archive(downloaded, extracted_root)
-    staged_version = ""
-    try:
-        staged_version = (source_dir / "VERSION").read_text(encoding="utf-8").strip()
-    except OSError:
-        staged_version = ""
-    if staged_version != version:
-        raise ValueError("staged archive VERSION does not match the release version")
-    if not (source_dir / "install.sh").is_file():
-        raise ValueError("staged archive has no install.sh")
+    source_dir = staging if WINDOWS else unpack_update(downloaded, version)
     pending = Pending(
         version=version,
         archive_name=archive_name,
@@ -430,7 +480,12 @@ def stage_release(
     return pending
 
 
-def check_now(directory: Path | None = None, cache: Path | None = None) -> Report:
+def check_now(directory: Path | None = None, cache: Path | None = None, *, stage=True, progress=None) -> Report:
+    with _CHECK_LOCK:
+        return _check(directory, cache, stage, progress)
+
+
+def _check(directory, cache, stage, progress) -> Report:
     """Blocking check. Callers run this on a worker thread, never on the UI."""
     found = availability()
     if not found.ready or found.root is None:
@@ -439,8 +494,14 @@ def check_now(directory: Path | None = None, cache: Path | None = None) -> Repor
     log = CappedLog(state_dir(directory))
     pending = load_pending(directory)
     if pending is not None and is_newer(pending.version, current):
-        UpdateSettings.load().record(AVAILABLE, pending.version)
-        return Report(AVAILABLE, current, pending.version, pending=pending)
+        try:
+            verified_archive(pending, cache)
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            log.write("WARN", f"discarding unverified update: {error}")
+            remove_pending(directory)
+        else:
+            UpdateSettings.load().record(AVAILABLE, pending.version)
+            return Report(AVAILABLE, current, pending.version, pending=pending)
     settings = UpdateSettings.load()
     try:
         version, assets = parse_release(fetch_bytes(latest_release_url()))
@@ -456,13 +517,13 @@ def check_now(directory: Path | None = None, cache: Path | None = None) -> Repor
         settings.record(UP_TO_DATE, version)
         return Report(UP_TO_DATE, current, version)
     try:
-        staged = stage_release(version, assets, current, directory, cache)
+        staged = stage_release(version, assets, current, directory, cache, stage=stage, progress=progress)
     except Exception as error:
         message = f"update failed: {error}"
         log.write("WARN", message)
         settings.record(FAILED, version, message)
         return Report(FAILED, current, version, message=message)
-    settings.record(AVAILABLE, version)
+    UpdateSettings.load().record(AVAILABLE, version)
     return Report(AVAILABLE, current, version, pending=staged)
 
 
@@ -474,9 +535,6 @@ def auto_check_due() -> bool:
         return False
     if not availability().ready:
         return False
-    if settings.checked_at is not None and settings.last_result != AVAILABLE:
-        if int(time.time()) - settings.checked_at < AUTO_CHECK_INTERVAL:
-            return False
     return True
 
 
@@ -492,13 +550,44 @@ def check_in_background(directory: Path | None = None, cache: Path | None = None
 
 
 def request_install_and_restart(directory: Path | None = None, cache: Path | None = None) -> None:
+    if WINDOWS:
+        launch_windows_update(directory, cache, restart=True)
+        return
     flag = state_dir(directory) / RELAUNCH_FLAG
     flag.parent.mkdir(parents=True, exist_ok=True)
     flag.write_text("1\n", encoding="utf-8")
     spawn_apply_helper(os.getpid(), directory, cache)
 
 
-def spawn_apply_helper(wait_pid: int, directory: Path | None = None, cache: Path | None = None) -> None:
+def launch_windows_update(directory=None, cache=None, *, restart=False):
+    pending = load_pending(directory)
+    found = availability()
+    if not found.ready or pending is None or not is_newer(pending.version, current_version(found.root)):
+        raise ValueError("No newer update is ready")
+    path = verified_archive(pending, cache)
+    root = found.root.parent
+    state = state_dir(directory)
+    system = Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    command = [str(system), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
+               str(root / "windows" / "apply-update.ps1"), "-ParentId", str(os.getpid()),
+               "-Root", str(root), "-Installer", str(path), "-ExpectedHash", pending.sha256,
+               "-Version", pending.version, "-State", str(state)]
+    if restart:
+        command.append("-Restart")
+    subprocess.Popen(command, cwd=state, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
+
+
+def install_on_exit():
+    if not availability().ready or not pending_version() or (state_dir() / "apply-failed").exists():
+        return
+    if WINDOWS:
+        launch_windows_update()
+    else:
+        spawn_apply_helper(os.getpid(), restart=False)
+
+
+def spawn_apply_helper(wait_pid: int, directory: Path | None = None, cache: Path | None = None, *, restart=True) -> None:
     command = [
         sys.executable,
         str(Path(__file__).resolve()),
@@ -510,6 +599,8 @@ def spawn_apply_helper(wait_pid: int, directory: Path | None = None, cache: Path
         "--cache-dir",
         str(cache_dir(cache)),
     ]
+    if not restart:
+        command.append("--no-restart")
     subprocess.Popen(
         command,
         stdin=subprocess.DEVNULL,
@@ -590,14 +681,15 @@ def apply_pending(
     if pending is None:
         log.write("WARN", "apply requested but no staged update exists")
         return 1
-    source_dir = Path(pending.source_dir)
-    installer = source_dir / "install.sh"
-    if not installer.is_file():
-        log.write("ERROR", f"staged installer missing: {installer}")
-        return 1
-    archive = Path(pending.archive_path)
-    if archive.is_file() and sha256_file(archive) != pending.sha256:
-        log.write("ERROR", "staged archive hash changed since the check")
+    try:
+        if WINDOWS:
+            raise ValueError("Use the external Windows update helper")
+        archive = verified_archive(pending, cache)
+        source_dir = unpack_update(archive, pending.version)
+        installer = source_dir / "install.sh"
+    except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError) as error:
+        log.write("ERROR", f"could not verify update: {error}")
+        remove_pending(directory)
         return 1
     log.write("INFO", f"applying staged update {pending.version}")
     cache_root = cache_dir(cache)

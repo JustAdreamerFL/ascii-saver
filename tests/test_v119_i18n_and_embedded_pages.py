@@ -56,7 +56,7 @@ class EmbeddedPagesTests(unittest.TestCase):
 
     def test_library_and_playlist_share_the_main_window(self):
         view = read_source('preferences_gallery_view.py')
-        self.assertIn('self.library_page = Adw.BreakpointBin()', view)
+        self.assertIn('self.library_page = Adw.BreakpointBin(child=self.library_toast_overlay,', view)
         self.assertIn('self.sections.add_titled(self.library_page, "library", "Effect Library")', view)
         pages = read_source('preferences_pages.py')
         self.assertIn('self.sections.add_titled(page, "playlist", "Playlist Editor")', pages)

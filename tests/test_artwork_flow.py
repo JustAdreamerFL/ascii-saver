@@ -71,6 +71,57 @@ class ArtworkFlowTests(unittest.TestCase):
         self.assertEqual(self.host.sections.get_visible_child_name(), "artwork")
         self.assertEqual(self.lib._target, "DP-1")
 
+    def test_display_background_inherits_until_edited_and_resets_live(self):
+        from preferences_state import PreferenceStateMixin
+        from helpers import new_config
+        h = self.host
+        h._loading_preferences = False
+        h.palette_entries = []
+        h._rgba_hex = PreferenceStateMixin._rgba_hex
+        h._mark_dirty = unittest.mock.Mock()
+        h.background = Gtk.ColorDialogButton.new(Gtk.ColorDialog())
+        h._make_monitor_widgets()
+        shared = next(iter(h.monitor_backgrounds.values()))[1]
+        config = new_config()
+        config["monitor_visuals"] = {"test-display": {"background": "#334455"}}
+        h._create_monitor_widgets("test-display", "Test", config)
+        row, custom, reset, _signal = h.monitor_backgrounds["test-display"]
+        self.assertEqual(h._rgba_hex(custom), "#334455")
+        rgb = Gdk.RGBA()
+        rgb.parse("#FF0099")
+        h.background.set_rgba(rgb)
+        self.assertEqual(h._rgba_hex(shared), "#FF0099")
+        self.assertEqual(h._rgba_hex(custom), "#334455")
+        h._mark_dirty.assert_not_called()
+        reset.emit("clicked")
+        self.assertFalse(reset.get_sensitive())
+        self.assertEqual(h._rgba_hex(custom), "#FF0099")
+        self.assertIsNone(h._monitor_background_value("test-display"))
+        rgb.parse("#777777")
+        custom.set_rgba(rgb)
+        self.assertEqual(h._monitor_background_value("test-display"), "#777777")
+        self.assertEqual(h._rgba_hex(shared), "#FF0099")
+        self.assertTrue(reset.get_sensitive())
+        self.assertEqual(row.get_subtitle(), "#777777")
+        self.assertEqual(h._mark_dirty.call_count, 2)
+
+    def test_library_explains_only_the_affected_display(self):
+        self.file.write_text(json.dumps({"per_monitor": True, "monitor_artwork": {"DP-2": self.ref}}))
+        self.logo.write_text("\n       +---+  \n       | * |\n       +---+\n\n")
+        self.lib.focus_target(None)
+        self.assertFalse(self.lib.results.get_visible())
+        self.assertFalse(self.lib.current.get_visible())
+        self.assertIn("Studio", self.lib.usage.get_text())
+        self.assertNotIn("Office", self.lib.usage.get_text())
+        with patch("artwork_library_view.draw_fitted_artwork") as draw:
+            self.lib._draw_fitted(None, None, 300, 240)
+            self.assertEqual(draw.call_args.args[-1], "+---+\n| * |\n+---+")
+        self.assertTrue(self.logo.read_text().startswith("\n       +"))
+        self.select(self.ref)
+        self.assertIn("Studio", self.lib.current.get_text())
+        self.assertNotIn("logo.txt", self.lib.current.get_text())
+        self.assertNotIn("Office", self.lib.current.get_text())
+
     def test_new_canvas_creates_nothing_until_save(self):
         self.lib.new_button.emit("clicked")
         draft = self.lib.draft

@@ -41,17 +41,16 @@ class AdwaitaArchitectureTests(unittest.TestCase):
         self.assertIn('"monitor_visuals":', settings)
 
     def test_adaptive_playlist_editor_and_controls(self):
-        source = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', source)
-        self.assertIn('columns = Adw.NavigationSplitView()', source)
-        self.assertIn('Adw.NavigationPage(child=sidebar_toolbar, title="Playlists")', source)
-        self.assertIn('Adw.NavigationPage(child=content_toolbar, title="Effect gallery")', source)
-        self.assertIn('narrow.add_setter(columns, "collapsed", True)', source)
-        self.assertIn('self.columns.set_show_content(True)', source)
-        self.assertIn('Adw.EntryRow(title="Playlist name")', source)
-        self.assertIn('Adw.SwitchRow(title="Enabled")', source)
-        self.assertIn("self.chooser.add_css_class('navigation-sidebar')", source)
-        self.assertNotIn("self.chooser.add_css_class('boxed-list')", source)
+        s = (SRC / 'playlist_editor.py').read_text()
+        self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', s)
+        self.assertIn('Adw.NavigationSplitView(vexpand=True', s)
+        self.assertIn("Adw.NavigationPage(child=toolbar, title='Playlists')", s)
+        self.assertIn("Adw.NavigationPage(child=toolbar, title='Edit Playlist')", s)
+        self.assertIn("narrow.add_setter(self.columns, 'collapsed', True)", s)
+        self.assertIn('self.columns.set_show_content(True)', s)
+        self.assertIn("Adw.EntryRow(title='Playlist Name')", s)
+        self.assertIn("Adw.SwitchRow(title='Enabled')", s)
+        self.assertIn("css_classes=['navigation-sidebar']", s)
 
     def test_specialized_windows_use_adwaita_chrome(self):
         for name, marker in (
@@ -67,9 +66,9 @@ class AdwaitaArchitectureTests(unittest.TestCase):
                 self.assertIn('toolbar.add_top_bar(Adw.HeaderBar())', source)
             self.assertIn('self.set_content(toolbar)', source)
         settings = all_ui_source()
-        self.assertIn('self.library_page = Adw.BreakpointBin()', settings)
-        self.assertIn('self.library_page.set_child(self.library_toast_overlay)', settings)
-        self.assertIn('library_overlay.set_child(gallery_shell)', settings)
+        self.assertIn('self.library_page = Adw.BreakpointBin(child=self.library_toast_overlay,', settings)
+        self.assertIn('Adw.BreakpointBin(child=self.library_toast_overlay', settings)
+        self.assertIn('Adw.ToastOverlay(child=gallery_shell)', settings)
         self.assertIn('class SettingsApplication(ApplicationActionsMixin, Adw.Application)', settings)
 
     def test_unsaved_state_and_feedback_behave_with_native_chrome(self):

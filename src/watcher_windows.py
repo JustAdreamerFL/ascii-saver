@@ -66,7 +66,7 @@ class WindowsWatcher:
     def claim_pid_file(self) -> bool:
         try:
             self.pid_file = helpers.write_pid_file(
-                helpers.pid_file_path(), os.getpid()
+                helpers.pid_file_path().with_name("ascii-saver-watcher-0.pid"), os.getpid()
             )
         except (OSError, RuntimeError) as error:
             log(f"not starting: {error}")
@@ -110,17 +110,15 @@ class WindowsWatcher:
     def stop_renderer(self, reason: str) -> None:
         process = self.renderer
         self.renderer = None
-        pid = process.pid if process is not None else helpers.current_saver_pid()
-        if pid is None:
+        # Only the process we started belongs to us, never a manual preview.
+        if process is None or process.poll() is not None:
             return
-        from platform_support import terminate_process
-        terminate_process(pid)
-        log(f"renderer {pid} stopped: {reason}")
-        if process is not None:
-            try:
-                process.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                process.kill()
+        process.terminate()
+        log(f"renderer {process.pid} stopped: {reason}")
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
 
     def _poll_renderer(self) -> None:
         if self.renderer is not None and self.renderer.poll() is not None:
@@ -168,7 +166,7 @@ class WindowsWatcher:
                     if self.renderer is None and not self._renderer_running():
                         self.start_renderer()
                 elif reason in ("disabled", "session locked", "user active"):
-                    if self.renderer is not None or self._renderer_running():
+                    if self.renderer is not None:
                         self.stop_renderer(reason)
                 time.sleep(POLL_SECONDS)
         except KeyboardInterrupt:

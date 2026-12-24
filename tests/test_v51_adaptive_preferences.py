@@ -45,7 +45,7 @@ class AdaptivePreferencesTests(unittest.TestCase):
         self.assertIn('self._discard_changes', SETTINGS)
 
     def test_preview_replay_and_shutdown(self):
-        self.assertIn('Gtk.Button(label="Replay last effect")', SETTINGS)
+        self.assertIn('Gtk.Button(label="Replay Last Preview", sensitive=False)', SETTINGS)
         self.assertIn('self._last_preview_effect = effect', SETTINGS)
         self.assertIn('self._preview_effect(None, self._last_preview_effect)', SETTINGS)
         self.assertIn('self._effect_preview_window.close()', SETTINGS)

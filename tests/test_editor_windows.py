@@ -68,7 +68,7 @@ def closing_dummy(editor=None):
         _performance_window=FakeWindow(),
         _effect_preview_window=None,
         effect_previews={},
-        _stop_effect_preview=Mock(),
+        _stop_effect_preview=Mock(), _apply_update_on_close=Mock(),
     )
     dummy._default_artwork_editor = editor
     dummy.get_application = lambda: types.SimpleNamespace(window=None)

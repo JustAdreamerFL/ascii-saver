@@ -31,7 +31,7 @@ class PackedPreviewTests(unittest.TestCase):
         self.assertIn('self._queue_gallery_sync()', source)
         editor = (SRC / 'playlist_editor.py').read_text()
         self.assertIn('preview.release()', editor)
-        self.assertIn('update_visible_previews(self.effect_scroller', editor)
+        self.assertIn('preview.set_playing(inside)', editor)
 
     def test_unsaved_state_is_based_on_snapshot_and_slider_is_legible(self):
         source = all_ui_source()

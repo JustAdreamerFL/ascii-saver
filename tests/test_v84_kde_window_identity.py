@@ -91,6 +91,8 @@ class WindowIdentityTests(unittest.TestCase):
         previews = [types.SimpleNamespace(release=Mock()) for _ in range(3)]
         editor = types.SimpleNamespace(_closed=False, live_preview_window=active,
                                        preview_entries=[(object(), p) for p in previews])
+        release = source_method('playlist_editor.py', 'PlaylistEditor', '_release_previews')
+        editor._release_previews = lambda: release(editor)
         fn(editor)
         self.assertTrue(editor._closed)
         self.assertIsNone(editor.live_preview_window)

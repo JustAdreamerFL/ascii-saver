@@ -63,7 +63,7 @@ class EditStateTests(unittest.TestCase):
         writes = []
         fn = method_from_source("preferences_gallery.py", "GalleryControllerMixin",
                                 "_save_library_changes", {
-            "ctl": types.SimpleNamespace(update_config_values=writes.append),
+            "ctl": types.SimpleNamespace(load_raw_config=lambda: {}, update_config_values=writes.append),
             "merge_saved_fields": merge_saved_fields,
             "Adw": types.SimpleNamespace(Toast=types.SimpleNamespace(new=lambda x: x)),
         })
@@ -94,7 +94,7 @@ class EditStateTests(unittest.TestCase):
             raise OSError("disk full")
         fn = method_from_source("preferences_gallery.py", "GalleryControllerMixin",
                                 "_save_library_changes", {
-            "ctl": types.SimpleNamespace(update_config_values=fail),
+            "ctl": types.SimpleNamespace(load_raw_config=lambda: {}, update_config_values=fail),
             "merge_saved_fields": merge_saved_fields,
             "Adw": types.SimpleNamespace(Toast=types.SimpleNamespace(new=lambda x: x)),
         })
@@ -169,20 +169,20 @@ class EditStateTests(unittest.TestCase):
         tree = ast.parse(source)
         editor = next(item for item in tree.body if isinstance(item, ast.ClassDef)
                       and item.name == 'PlaylistEditor')
-        for name in ('generate_playlists', 'generate_measured_playlists',
+        for name in ('_generate', '_move_effect', '_remove_effect',
                      'modify', 'toggle_effect', 'add', 'remove', 'move', 'save', 'discard'):
             fn = next(item for item in editor.body if isinstance(item, ast.FunctionDef)
                       and item.name == name)
             self.assertIn('self._mark_playlist_dirty()', ast.get_source_segment(source, fn), name)
-        self.assertIn('self.unsaved_banner.set_child(banner_row)', source)
-        self.assertIn('overlay.add_overlay(self.unsaved_banner)', source)
+        self.assertIn('self.draft_bar = Gtk.ActionBar(revealed=False)', source)
+        self.assertIn('toolbar.add_bottom_bar(self.draft_bar)', source)
         self.assertNotIn('content_header.pack_end(save)', source)
 
     def test_library_has_contextual_buttons_and_installed_state(self):
         source = (SRC / 'preferences_gallery_view.py').read_text()
         self.assertIn('discard_library.connect("clicked", self._discard_library_changes)', source)
         self.assertIn('save_library.connect("clicked", self._save_library_changes)', source)
-        self.assertIn('library_overlay.add_overlay(self.library_unsaved_banner)', source)
+        self.assertIn('gallery_shell.add_bottom_bar(self._make_library_actions())', source)
         installer = (ROOT / 'install.sh').read_text()
         self.assertIn('"$py_src/edit_state.py"', installer)
 

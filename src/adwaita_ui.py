@@ -19,7 +19,16 @@ def draw_fitted_artwork(area, cr, width, height, text):
         return
     # Scale the complete shaped grid, not the image or individual lines.
     layout = area.create_pango_layout(text.rstrip("\n"))
-    layout.set_font_description(Pango.FontDescription.from_string("Monospace 14"))
+    font = Pango.FontDescription.from_string("Monospace 14")
+    layout.set_font_description(font)
+    if "│" in text or "║" in text:
+        # Some monospace faces add leading outside the box-drawing glyphs.
+        # A terminal joins these cells. Overlap the antialiased edge by one pixel.
+        sample = area.create_pango_layout("│" if "│" in text else "║")
+        sample.set_font_description(font)
+        ink, cell = sample.get_extents()
+        if cell.height * 0.7 < ink.height <= cell.height:
+            layout.set_spacing(ink.height - cell.height - Pango.SCALE)
     w, h = layout.get_pixel_size()
     scale = min((width - 12) / max(w, 1), (height - 12) / max(h, 1))
     cr.save()

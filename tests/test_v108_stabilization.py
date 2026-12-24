@@ -196,7 +196,7 @@ class UXContracts(unittest.TestCase):
     def test_library_is_a_page_and_centres_preview(self):
         view=src('preferences_gallery_view.py')
         engine=src('preferences_gallery.py')
-        self.assertIn('self.library_page = Adw.BreakpointBin()',view)
+        self.assertIn('self.library_page = Adw.BreakpointBin(child=self.library_toast_overlay,',view)
         self.assertIn('self.sections.add_titled(self.library_page, "library", "Effect Library")',view)
         self.assertNotIn('Adw.Window(',view)
         self.assertIn('host.set_center_widget(terminal)',engine)

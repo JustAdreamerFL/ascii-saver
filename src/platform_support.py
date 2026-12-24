@@ -14,6 +14,15 @@ from pathlib import Path
 IS_WINDOWS = sys.platform == "win32"
 
 
+def spawn_terminal(*, terminal, pty_flags, working_directory, argv, envv, spawn_flags,
+                   child_setup, timeout, cancellable, callback, user_data):
+    """Bridge the extra positional child_setup_data slot in VTE's GI binding."""
+    args = (pty_flags, working_directory, argv, envv, spawn_flags, child_setup)
+    if pty_flags is not None:
+        args += (None,)
+    terminal.spawn_async(*args, timeout, cancellable, callback, user_data)
+
+
 def app_data_dir(env=None) -> Path:
     """Per-user data directory for config-adjacent state."""
     source = os.environ if env is None else env
@@ -124,7 +133,7 @@ def process_alive(pid: int) -> bool:
             return False
         return True
     kernel32 = _kernel32()
-    handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    handle = kernel32.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE for WaitForSingleObject
     if not handle:
         return False
     try:

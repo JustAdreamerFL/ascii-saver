@@ -150,6 +150,7 @@ class PageBuilderMixin:
             "font needed to fit every display. Off: always use configured font.")
         )
         self.section_groups["displays"].add(self.auto_fit_artwork)
+        displays.append(self.monitor_background_group)
         self.monitor_revealer = Gtk.Revealer()
         self.monitor_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
         monitor_sections = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)

@@ -6,6 +6,7 @@ an already-open editor buffer or writes to disk.
 from __future__ import annotations
 
 from pathlib import Path
+from textwrap import dedent
 
 import gi
 gi.require_version('Gtk', '4.0')
@@ -213,7 +214,10 @@ class ArtworkPage(Adw.BreakpointBin):
         self.focus_target(None)
 
     def _draw_fitted(self, area, cr, width, height):
-        draw_fitted_artwork(area, cr, width, height, self.preview.get_buffer().props.text)
+        # Fit visible cells, not storage margins. Keep the 1:1 view and file intact.
+        text = self.preview.get_buffer().props.text
+        visible = dedent("\n".join(line.rstrip() for line in text.splitlines())).strip("\n")
+        draw_fitted_artwork(area, cr, width, height, visible)
 
     def _new_artwork(self, *_unused):
         from artwork_editor import ArtworkEditor
@@ -241,7 +245,7 @@ class ArtworkPage(Adw.BreakpointBin):
         line.append(Gtk.Label(label=_("Apply _to"), use_underline=True, mnemonic_widget=self.target))
         line.append(self.target)
         target_box.append(line)
-        self.current = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE,
+        self.current = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
                                  css_classes=["dim-label", "caption"])
         target_box.append(self.current)
         self.apply_row.append(target_box)
@@ -294,10 +298,8 @@ class ArtworkPage(Adw.BreakpointBin):
 
     def _usage(self, ref):
         names = [name for key, name in self._displays.items() if self._active[key] == ref]
-        if ref == self._default:
-            if names and len(names) == len(self._displays):
-                return _("Default for all displays")
-            names.insert(0, _("Default artwork"))
+        if len(names) > 1 and len(names) == len(self._displays):
+            return _("In use on all displays")
         return _("In use: {displays}").format(displays=", ".join(names)) if names else ""
 
     def _update_apply(self):
@@ -309,17 +311,26 @@ class ArtworkPage(Adw.BreakpointBin):
         applied = ref == current and target != ""
         self.apply_button.set_sensitive(bool(ref and not applied))
         self.apply_button.set_label(_("Applied") if applied else _("Apply"))
+        if applied:
+            self.apply_button.remove_css_class("suggested-action")
+        else:
+            self.apply_button.add_css_class("suggested-action")
+        note = ""
         if target == "":
             note = _("Replaces separate choices on connected displays.")
-        elif target and not self._config.get("per_monitor"):
-            note = _("Currently shared: {file}. Applying enables separate display settings.").format(
-                file=Path(current).name)
         elif target is None and "" in self._targets:
-            note = _("Current: {file}. Separate display choices stay in place.").format(file=Path(current).name)
-        else:
-            note = _("Current: {file}").format(file=Path(current).name)
-        self.current.set_text(note)
-        self.current.set_tooltip_text(note)
+            assigned_displays = self._config.get("monitor_artwork", {})
+            affected = [label for key, label in self._displays.items() if not assigned_displays.get(key)]
+            if not affected:
+                note = _("No connected display uses the default.")
+            elif not applied:
+                note = _("Will change: {displays}").format(displays=", ".join(affected))
+        elif not applied:
+            active = next((item for item in self._assets if item.reference == current), None)
+            if active:
+                note = _("Current artwork: {name}").format(name=self._title(active))
+        self.current.set_text(note if ref else "")
+        self.current.set_visible(bool(note and ref))
 
     def focus_target(self, target, reference=None):
         self._target = target
@@ -473,40 +484,21 @@ class ArtworkPage(Adw.BreakpointBin):
         self._rows = {}
         for item in matches:
             row = Gtk.ListBoxRow()
-            contents = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
-            contents.set_margin_start(12)
-            contents.set_margin_end(12)
-            contents.set_margin_top(9)
-            contents.set_margin_bottom(9)
-            title = Gtk.Label(label=self._title(item), xalign=0, ellipsize=Pango.EllipsizeMode.END)
-            title.add_css_class('heading')
-            detail_text = _('{kind} · {orientation} · {columns}×{rows}').format(
-                kind=_(item.kind), orientation=_(item.orientation),
-                columns=item.columns, rows=item.rows)
-            if item.tags:
-                detail_text += _(' · {tags}').format(tags=', '.join(item.tags))
-            if item.author:
-                detail_text += _(' · {author}').format(author=item.author)
-            detail = Gtk.Label(label=detail_text,
-                               xalign=0, ellipsize=Pango.EllipsizeMode.END)
-            detail.add_css_class('dim-label')
+            contents = Gtk.Box(spacing=8, margin_start=12, margin_end=12,
+                               margin_top=13, margin_bottom=13)
+            title = Gtk.Label(label=self._title(item), xalign=0, hexpand=True,
+                              ellipsize=Pango.EllipsizeMode.END, tooltip_text=self._title(item))
             contents.append(title)
-            contents.append(detail)
             active = self._usage(item.reference)
             if active:
-                contents.append(Gtk.Label(label=active, xalign=0, css_classes=["caption", "accent"],
-                                          ellipsize=Pango.EllipsizeMode.END, tooltip_text=active))
+                contents.append(Gtk.Image(icon_name="video-display-symbolic", tooltip_text=active))
             row.set_child(contents)
             # GTK may request selection synchronously while inserting rows.
             self._rows[row] = item
             self.listbox.append(row)
-        message = _('{shown} of {total} saved artworks').format(
-            shown=len(matches), total=len(self._assets))
+        self.results.set_visible(bool(self._skipped))
         if self._skipped:
-            message += _(' · {count} unreadable or unsafe files skipped').format(count=self._skipped)
-        if not matches:
-            message += _('. No matches. Clear search or change filters.')
-        self.results.set_text(message)
+            self.results.set_text(_("Skipped unreadable or unsafe files: {count}").format(count=self._skipped))
         selected = next((row for row, asset in self._rows.items()
                          if asset.reference == wanted_reference), None)
         if selected is None and self._rows:
@@ -557,21 +549,21 @@ class ArtworkPage(Adw.BreakpointBin):
         self.title_label.set_text(self._title(asset) if asset else _("No results"))
         self.details.set_visible(asset is not None)
         self.reopen_button.set_visible(asset is not None and asset.kind == "Photo project")
-        self.usage.set_text((self._usage(asset.reference) or _("Not in use")) if asset else
-                            _("Clear the search or filters to see your artwork."))
+        usage = self._usage(asset.reference) if asset else _("Clear the search or filters to see your artwork.")
+        self.usage.set_text(usage)
+        self.usage.set_visible(bool(usage))
         self._update_apply()
         if asset is None:
             self.meta.set_text(_('Choose an artwork to see its preview.'))
             self.preview.get_buffer().set_text('')
             return
         meta_lines = [asset.reference,
-                      _('{kind} · {orientation} · {columns} columns × {rows} lines').format(
-                          kind=_(asset.kind), orientation=_(asset.orientation),
+                      _('{columns} columns × {rows} lines').format(
                           columns=asset.columns, rows=asset.rows),
                       ]
         if asset.tags:
             meta_lines.append(_('Tags: {tags}').format(tags=', '.join(asset.tags)))
-        if asset.author:
+        if asset.author and asset.author.casefold() != "unknown":
             meta_lines.append(_('Author: {author}').format(author=asset.author))
         if asset.description:
             meta_lines.append(_('Description: {description}').format(description=asset.description))

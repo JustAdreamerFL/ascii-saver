@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -136,6 +137,50 @@ class AvailabilityTests(unittest.TestCase):
 
 
 class CheckTests(unittest.TestCase):
+    def test_signed_manifest_must_match_the_pinned_release_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            key = folder / 'key.pem'
+            subprocess.run(['openssl', 'genpkey', '-algorithm', 'ED25519', '-out', key], check=True)
+            public = subprocess.check_output(['openssl', 'pkey', '-in', key, '-pubout'], text=True)
+            manifest = folder / 'SHA256SUMS'
+            manifest.write_text('a' * 64 + '  test.exe\n')
+            subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', key,
+                            '-in', manifest, '-out', folder / 'SHA256SUMS.sig'], check=True)
+            with patch.object(updater, 'PUBLIC_KEY', public):
+                self.assertEqual(updater.signed_checksums(folder)['test.exe'], 'a' * 64)
+                manifest.write_text('b' * 64 + '  test.exe\n')
+                with self.assertRaises(ValueError):
+                    updater.signed_checksums(folder)
+
+    def test_windows_uses_installer_with_manual_check_before_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.ready_root(tmp)
+            v = '0.117.0'
+            name = 'ASCII-Saver-0.117.0-win64-x86_64-installable.exe'
+            payload = release_payload(v, {name: 2, 'SHA256SUMS': 100, 'SHA256SUMS.sig': 64})
+            state, cache = root / 'state', root / 'cache'
+            downloads = []
+            def download(url, dest, **kw):
+                downloads.append(dest.name)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b'MZ')
+            with (patch.dict('os.environ', {'XDG_CONFIG_HOME': tmp}),
+                  patch.object(updater, 'WINDOWS', True),
+                  patch.object(updater, 'availability', return_value=updater.Availability(True, root)),
+                  patch.object(updater, 'fetch_bytes', return_value=payload),
+                  patch.object(updater, 'signed_checksums', return_value={name: hashlib.sha256(b'MZ').hexdigest()}),
+                  patch.object(updater, 'download_to_file', download)):
+                self.assertEqual(updater.check_now(state, cache, stage=False).result, AVAILABLE)
+                self.assertNotIn(name, downloads)
+                ready = updater.check_now(state, cache)
+                self.assertEqual(ready.pending.archive_name, name)
+                self.assertEqual(updater.check_now(state, cache).pending, ready.pending)
+                self.assertEqual(downloads.count(name), 1)
+                Path(ready.pending.archive_path).write_bytes(b'NO')
+                with self.assertRaises(ValueError):
+                    updater.verified_archive(ready.pending, cache)
+
     def ready_root(self, tmp: str, version: str = "0.116.0") -> Path:
         root = Path(tmp) / "install"
         root.mkdir(parents=True)
@@ -179,7 +224,7 @@ class CheckTests(unittest.TestCase):
             digest = hashlib.sha256(archive_bytes).hexdigest()
             payload = release_payload("0.117.0", {
                 archive_name: len(archive_bytes),
-                "SHA256SUMS": 80,
+                "SHA256SUMS": 80, "SHA256SUMS.sig": 64,
             })
             fetches = []
 
@@ -187,10 +232,12 @@ class CheckTests(unittest.TestCase):
                 fetches.append(url)
                 return payload
 
-            def fake_download(url, destination, timeout=120):
+            def fake_download(url, destination, timeout=120, **kwargs):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 if destination.name == "SHA256SUMS":
                     destination.write_text(f"{digest}  {archive_name}\n", encoding="utf-8")
+                elif destination.name == "SHA256SUMS.sig":
+                    destination.write_bytes(b"sig")
                 elif destination.name == archive_name:
                     destination.write_bytes(archive_bytes)
                 else:
@@ -200,6 +247,7 @@ class CheckTests(unittest.TestCase):
                 patch.dict("os.environ", {"XDG_CONFIG_HOME": str(config_home)}, clear=False),
                 patch.object(updater, "availability", return_value=updater.Availability(True, root)),
                 patch.object(updater, "fetch_bytes", fake_fetch),
+                patch.object(updater, "signed_checksums", return_value={archive_name: digest}),
                 patch.object(updater, "download_to_file", fake_download),
             ):
                 report = updater.check_now(directory=state, cache=cache)
@@ -281,7 +329,11 @@ class ApplyTests(unittest.TestCase):
         installer.chmod(0o755)
         archive = root / "cache" / "staging" / "0.117.0" / "ascii-saver-0.117.0.tar.gz"
         archive.parent.mkdir(parents=True, exist_ok=True)
-        archive.write_bytes(b"staged archive")
+        archive.write_bytes(make_tarball("0.117.0", {
+            "ascii-saver-0.117.0/VERSION": "0.117.0\n", "ascii-saver-0.117.0/install.sh": installer_body}))
+        signed = patch.object(updater, "signed_checksums", return_value={archive.name: updater.sha256_file(archive)})
+        signed.start()
+        self.addCleanup(signed.stop)
         return updater.Pending(
             version="0.117.0",
             archive_name=archive.name,

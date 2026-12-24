@@ -27,8 +27,7 @@ def preview_spawn_arguments(filename: str) -> list[str]:
     """Inspect the literal argv for the actual VTE spawn, not a documentation string."""
     source = ast.parse(source_for(filename))
     calls = [node for node in ast.walk(source)
-             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-             and node.func.attr == "spawn_async"]
+             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "spawn_terminal"]
     assert len(calls) == 1
     argv = next(kw.value for kw in calls[0].keywords if kw.arg == "argv")
     assert isinstance(argv, ast.List)
@@ -49,7 +48,7 @@ class PreviewFinalFrameTests(unittest.TestCase):
         source = source_for("preferences_gallery.py")
         self.assertLess(source.index('terminal.feed(b"\\x1b[?25l")'),
                         source.index('self.preview_area.set_child(host)'))
-        self.assertIn('terminal.feed(b"\\x1b[?25l")\n                    self.preview_title.set_text("Finished:', source)
+        self.assertIn('terminal.feed(b"\\x1b[?25l")\n                    self.preview_title.set_text("Preview finished:', source)
 
     def test_no_post_exit_screen_clear_or_redraw_in_live_previews(self):
         source = source_for("effect_preview_window.py")

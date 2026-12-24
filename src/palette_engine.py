@@ -29,6 +29,17 @@ def _normalized_palette(value: object) -> tuple[str, ...] | None:
     return tuple(color.strip().upper() for color in value)
 
 
+def background_for_monitor(config: Mapping, monitor_id: str | None) -> str:
+    """Background overrides do not depend on effect or palette synchronization."""
+    visuals = config.get("monitor_visuals")
+    if monitor_id is not None and isinstance(visuals, Mapping):
+        override = visuals.get(monitor_id)
+        if isinstance(override, Mapping) and valid_color(override.get("background")):
+            return override["background"].strip().upper()
+    shared = config.get("background")
+    return shared.strip().upper() if valid_color(shared) else "#000000"
+
+
 def palette_for_monitor(config: Mapping, monitor_id: str | None) -> tuple[str, ...]:
     """Resolve an optional per-display override, or the global palette.
 

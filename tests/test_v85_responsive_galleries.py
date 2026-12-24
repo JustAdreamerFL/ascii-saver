@@ -29,6 +29,7 @@ class FakeFilter:
     def __init__(self, value='', selected=0, changed=None):
         self.value, self.selected, self.changed = value, selected, changed
 
+    def grab_focus(self): pass
     def get_text(self): return self.value
     def get_selected(self): return self.selected
     def set_text(self, value):
@@ -59,27 +60,44 @@ class FakeFlowBox:
 
 
 class ResponsiveGalleryTests(unittest.TestCase):
+    def prepare_filter(self, host):
+        from unittest.mock import Mock
+        host._library_duration_labels = dict.fromkeys(('short', 'medium', 'long'))
+        host._library_intensity_labels = dict.fromkeys(('gentle', 'moderate', 'energetic'))
+        host._library_matching = frozenset()
+        host.library_filter_button = Mock()
+        host.library_reset_filters = Mock()
+        host.library_count.set_visible = Mock()
+        host.gallery_scroll = Mock()
+        reset = method('preferences_gallery.py', 'GalleryControllerMixin', '_reset_library_categories')
+        host._reset_library_categories = lambda **kwargs: reset(host, **kwargs)
+        def invalidate():
+            host.library_grid.children.clear()
+            for name in EFFECTS:
+                if name in host._library_matching:
+                    host.library_grid.insert(host.effect_cells[name], -1)
+        host.library_grid.invalidate_filter = invalidate
+
     def test_effect_library_flowbox_adapts_and_keeps_scroll_region(self):
         source = (SRC / 'preferences_gallery_view.py').read_text()
         self.assertIn('effect_grid = Gtk.FlowBox()', source)
         self.assertIn('effect_grid.set_min_children_per_line(1)', source)
         self.assertIn('effect_grid.set_max_children_per_line(3)', source)
         self.assertNotIn('effect_grid = Gtk.Grid(', source)
-        self.assertIn('gallery_scroll.set_child(effect_grid)', source)
-        self.assertIn('gallery_shell.append(self.gallery_stack)', source)
-        self.assertIn('gallery_shell.append(self.live_preview_revealer)', source)
-        self.assertLess(source.index('gallery_shell.append(self.gallery_stack)'),
-                        source.index('gallery_shell.append(self.live_preview_revealer)'))
+        self.assertIn('gallery_scroll.set_child(Adw.Clamp(maximum_size=900, tightening_threshold=900, child=effect_grid))', source)
+        self.assertIn('gallery_shell.set_content(self.gallery_stack)', source)
+        self.assertIn('gallery_shell.add_bottom_bar(self._make_library_live_preview())', source)
+        self.assertLess(source.index('gallery_shell.set_content(self.gallery_stack)'),
+                        source.index('gallery_shell.add_bottom_bar(self._make_library_live_preview())'))
 
     def test_both_filter_toolbars_reflow_before_window_is_too_small(self):
-        library = (SRC / 'preferences_gallery_view.py').read_text()
-        editor = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn('compact.add_setter(library_toolbar, "orientation", Gtk.Orientation.VERTICAL)', library)
-        self.assertIn('compact.add_setter(preview_mode_row, "orientation", Gtk.Orientation.VERTICAL)', library)
-        self.assertIn('smallest.add_setter(library_actions, "orientation", Gtk.Orientation.VERTICAL)', library)
+        library = read_source('preferences_gallery_view.py')
+        editor = read_source('playlist_editor.py')
+        self.assertIn('self.library_filter_button.set_popover(Gtk.Popover(child=filters))', library)
+        self.assertIn('presentation.set_popover(popover)', library)
         self.assertIn('self.library_page.add_breakpoint(compact)', library)
-        self.assertIn('narrow.add_setter(filters, "orientation", Gtk.Orientation.VERTICAL)', editor)
-        self.assertIn('narrow.add_setter(columns, "collapsed", True)', editor)
+        self.assertIn('filters = Gtk.Box(spacing=6, homogeneous=True)', editor)
+        self.assertIn("narrow.add_setter(self.columns, 'collapsed', True)", editor)
 
     def test_filters_preserve_card_identity_order_and_empty_result(self):
         run = method('preferences_gallery.py', 'GalleryControllerMixin', '_filter_effect_library')
@@ -99,6 +117,7 @@ class ResponsiveGalleryTests(unittest.TestCase):
         )
         # Saved choices are not touched, even when cards leave the layout.
         original_cards = dict(host.effect_cells)
+        self.prepare_filter(host)
         run(host)
         self.assertEqual(boxes.names(), [saved_cards['rain']])
         self.assertEqual(view.visible, 'gallery')
@@ -109,6 +128,7 @@ class ResponsiveGalleryTests(unittest.TestCase):
         self.assertEqual(view.visible, 'empty')
         self.assertEqual(host.effect_cells, original_cards)
         host.library_search.value = ''
+        self.prepare_filter(host)
         run(host)
         self.assertEqual(boxes.names(), [saved_cards[name] for name in EFFECTS])
         self.assertEqual(len(refreshes), 3)
@@ -131,6 +151,7 @@ class ResponsiveGalleryTests(unittest.TestCase):
         host._filter_effect_library = lambda: run(host)
         for field in (host.library_search, host.library_duration, host.library_intensity):
             field.changed = host._filter_effect_library
+        self.prepare_filter(host)
         clear(host)
         self.assertEqual(len(refreshes), 1)
         self.assertEqual(len(boxes.names()), len(EFFECTS))
@@ -140,10 +161,10 @@ class ResponsiveGalleryTests(unittest.TestCase):
 
     def test_playlist_empty_search_has_a_single_reset_and_no_playlist_edit(self):
         source = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn("clear_filters.connect('clicked', self._clear_effect_filters)", source)
+        self.assertIn("clear.connect('clicked', self._clear_effect_filters)", source)
         self.assertIn("self.gallery_stack.add_named(empty, 'empty')", source)
         self.assertIn("self._filter_update_suspended = True", source)
-        self.assertIn("if getattr(self, '_filter_update_suspended', False):", source)
+        self.assertIn("if self._filter_update_suspended or self._closed:", source)
         reset = method('playlist_editor.py', 'PlaylistEditor', '_clear_effect_filters')
         count = []
         host = types.SimpleNamespace(search=FakeFilter(value='rain'),

@@ -16,7 +16,7 @@ class PreviewScopeTests(unittest.TestCase):
         self.assertNotIn('("preview", "Effect Library Play opens", self.effect_preview_mode)', PAGES)
         self.assertNotIn('("preview", "Preview behavior",', CONTROLS)
         self.assertIn('self.library_preview_mode = Gtk.DropDown.new_from_strings([', GALLERY)
-        self.assertIn('preview_mode_row.append(self.library_preview_mode)', GALLERY)
+        self.assertIn('options.append(self.library_preview_mode)', GALLERY)
         # The standalone preview page and its duplicate selector are gone; the
         # library toolbar owns the only visible control and mirrors the setting.
         self.assertNotIn('preview_group', GALLERY)

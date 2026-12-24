@@ -231,10 +231,15 @@ def _apply_config(config: dict, loaded: dict, origin: Path) -> dict:
     if palette_ok(loaded.get("palette")):
         config["palette"] = loaded["palette"]
     if isinstance(loaded.get("monitor_visuals"), dict):
-        config["monitor_visuals"] = {
-            k: {"palette": v["palette"]} for k, v in loaded["monitor_visuals"].items()
-            if isinstance(k, str) and isinstance(v, dict) and palette_ok(v.get("palette"))
-        }
+        visuals = {}
+        for name, values in loaded["monitor_visuals"].items():
+            if not isinstance(name, str) or not isinstance(values, dict):
+                continue
+            if palette_ok(values.get("palette")):
+                visuals[name] = {"palette": values["palette"]}
+            if valid_color(values.get("background")):
+                visuals.setdefault(name, {})["background"] = values["background"].strip().upper()
+        config["monitor_visuals"] = visuals
     from artwork_library import valid_artwork_reference
     if valid_artwork_reference(loaded.get("default_artwork")):
         config["default_artwork"] = loaded["default_artwork"]

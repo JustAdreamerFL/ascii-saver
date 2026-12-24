@@ -13,19 +13,18 @@ class PreviewGuiContract(unittest.TestCase):
         source = (SRC / "preferences_gallery.py").read_text()
         tree = ast.parse(source)
         calls = [n for n in ast.walk(tree)
-                 if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-                 and n.func.attr == 'spawn_async']
+                 if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "spawn_terminal"]
         self.assertEqual(1, len(calls))
         call = calls[0]
         self.assertEqual([], call.args, 'Positional VTE parameters caused cancellable to be treated as timeout')
         names = {keyword.arg for keyword in call.keywords}
-        self.assertEqual({'pty_flags','working_directory','argv','envv','spawn_flags',
+        self.assertEqual({'terminal','pty_flags','working_directory','argv','envv','spawn_flags',
                           'child_setup','timeout','cancellable','callback','user_data'}, names)
 
     def test_live_preview_is_visible_without_scrolling_through_cards(self):
         source = all_ui_source()
-        self.assertIn('gallery_shell.append(self.live_preview_revealer)', source)
-        self.assertIn('gallery_shell.append(self.gallery_stack)', source)
+        self.assertIn('gallery_shell.add_bottom_bar(self._make_library_live_preview())', source)
+        self.assertIn('gallery_shell.set_content(self.gallery_stack)', source)
         self.assertIn('self.gallery_stack.add_named(gallery_scroll, "gallery")', source)
         self.assertIn('self.live_preview_revealer.set_reveal_child(True)', source)
         self.assertIn('self.preview_title.set_text("Preview failed for {effect}: {error}".format(effect=effect, error=error))', source)

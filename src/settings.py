@@ -129,6 +129,7 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
             preview.release()
         if getattr(self, "playlist_editor", None) is not None:
             self.playlist_editor.cleanup()
+        self._apply_update_on_close()
         self.get_application().window = None
         return False
 
