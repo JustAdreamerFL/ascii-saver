@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 // GNOME/Mutter native idle watcher; KDE uses the existing Qt/KIdleTime watcher.
 // Event-driven idle handling, with a low-frequency configuration/inhibitor check.
+// The same source builds the Cinnamon watcher (ASCII_SAVER_CINNAMON_BACKEND):
+// Muffin exposes the same IdleMonitor protocol under its own bus name and
+// cinnamon-screensaver answers the lock query on org.cinnamon.ScreenSaver.
 #include <gio/gio.h>
 #include "watcher_process_identity.h"
 #include <glib-unix.h>
@@ -18,11 +21,28 @@
 #define ASCII_SAVER_VERSION "unknown"
 #endif
 
+#ifdef ASCII_SAVER_CINNAMON_BACKEND
+#define BACKEND_NAME "Cinnamon"
+#define BACKEND_ID "cinnamon"
+#define IDLE_BUS "org.cinnamon.Muffin.IdleMonitor"
+#define IDLE_PATH "/org/cinnamon/Muffin/IdleMonitor/Core"
+#define IDLE_IFACE "org.cinnamon.Muffin.IdleMonitor"
+#define LOCK_BUS "org.cinnamon.ScreenSaver"
+#define LOCK_PATH "/org/cinnamon/ScreenSaver"
+#define LOCK_IFACE "org.cinnamon.ScreenSaver"
+#else
+#define BACKEND_NAME "GNOME"
+#define BACKEND_ID "gnome"
 #define IDLE_BUS "org.gnome.Mutter.IdleMonitor"
 #define IDLE_PATH "/org/gnome/Mutter/IdleMonitor/Core"
 #define IDLE_IFACE "org.gnome.Mutter.IdleMonitor"
+#define LOCK_BUS "org.gnome.ScreenSaver"
+#define LOCK_PATH "/org/gnome/ScreenSaver"
+#define LOCK_IFACE "org.gnome.ScreenSaver"
+#endif
 
-// IDLE inhibitor bit from GNOME SessionManager's InhibitFlags.
+// IDLE inhibitor bit from GNOME SessionManager's InhibitFlags. Cinnamon's
+// cinnamon-session implements the same org.gnome.SessionManager interface.
 #define GNOME_IDLE_INHIBITOR 8u
 
 typedef struct {
@@ -51,7 +71,7 @@ static GVariant *idle_call(Watcher *w, const gchar *name, GVariant *params) {
     GVariant *result = g_dbus_proxy_call_sync(w->idle, name, params,
                               G_DBUS_CALL_FLAGS_NONE, 1500, NULL, &error);
     if (!result) {
-        g_warning("Mutter %s failed: %s", name, error->message);
+        g_warning("%s %s failed: %s", BACKEND_NAME, name, error->message);
         g_clear_error(&error);
     }
     return result;
@@ -97,15 +117,23 @@ static gboolean bus_boolean(const gchar *destination, const gchar *path,
 }
 
 static gboolean session_locked(void) {
-    return bus_boolean("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver",
-                       "org.gnome.ScreenSaver", "GetActive", NULL);
+    return bus_boolean(LOCK_BUS, LOCK_PATH, LOCK_IFACE, "GetActive", NULL);
 }
 
 static gboolean session_inhibited(const Watcher *w) {
+#ifdef ASCII_SAVER_CINNAMON_BACKEND
+    // cinnamon-session's org.gnome.SessionManager compatibility layer answers
+    // IsInhibited(IDLE) with true even for a fresh session (and exposes no
+    // inhibitor details), so honoring it would keep the screensaver from ever
+    // starting. Cinnamon is left out of the inhibitor check.
+    (void) w;
+    return FALSE;
+#else
     return w->respect_inhibitors &&
         bus_boolean("org.gnome.SessionManager", "/org/gnome/SessionManager",
                     "org.gnome.SessionManager", "IsInhibited",
                     g_variant_new("(u)", GNOME_IDLE_INHIBITOR));
+#endif
 }
 
 static void arm_active(Watcher *w) {
@@ -174,7 +202,7 @@ static void start_child(Watcher *w) {
     gchar *script = g_build_filename(w->app_dir, "app.py", NULL);
     GSubprocessLauncher *launcher = g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDOUT_SILENCE);
     /* A systemd user manager may not propagate XDG_CURRENT_DESKTOP. */
-    g_subprocess_launcher_setenv(launcher, "ASCII_SAVER_BACKEND", "gnome", TRUE);
+    g_subprocess_launcher_setenv(launcher, "ASCII_SAVER_BACKEND", BACKEND_ID, TRUE);
     GError *error = NULL;
     w->renderer = g_subprocess_launcher_spawn(launcher, &error, python, script, NULL);
     if (!w->renderer) {
@@ -239,25 +267,48 @@ static void read_config(Watcher *w) {
         w->deferred = FALSE;
         stop_child(w);
     }
+#ifndef ASCII_SAVER_CINNAMON_BACKEND
     // Don't re-arm an idle watch while waiting for an active event: Mutter
     // could immediately fire it again if the user is still idle.
     if (changed && !w->active_watch) arm_idle(w);
+#else
+    (void) changed;
+#endif
 }
 
 static gboolean poll_state(gpointer data) {
     Watcher *w = data;
     g_autofree gchar *owner = g_dbus_proxy_get_name_owner(w->idle);
     if (!owner) {
-        g_warning("Mutter IdleMonitor disappeared; restarting service");
+        g_warning("%s IdleMonitor disappeared; restarting service", BACKEND_NAME);
         g_main_loop_quit(w->loop);
         return G_SOURCE_REMOVE;
     }
     read_config(w);
+#ifdef ASCII_SAVER_CINNAMON_BACKEND
+    // Muffin's IdleMonitor reports GetIdletime reliably but does not deliver
+    // WatchFired for a session that is already idle or after a plain input
+    // reset, so the Cinnamon build reads the idle time on every poll.
+    guint64 idle_ms = 0;
+    GVariant *elapsed = idle_call(w, "GetIdletime", NULL);
+    if (elapsed) {
+        g_variant_get(elapsed, "(t)", &idle_ms);
+        g_variant_unref(elapsed);
+    }
+    gboolean idle_enough = idle_ms >= (guint64) w->idle_delay * 1000;
+    if (!w->enabled || session_locked() || (w->renderer && session_inhibited(w)) ||
+        (w->renderer && !idle_enough)) {
+        stop_child(w);
+    } else if (idle_enough && !w->renderer && !is_renderer_running(w)) {
+        start_child(w);
+    }
+#else
     if (!w->enabled || session_locked() || (w->renderer && session_inhibited(w))) {
         stop_child(w);
     } else if (w->deferred && !session_inhibited(w)) {
         start_child(w);
     }
+#endif
     return G_SOURCE_CONTINUE;
 }
 
@@ -317,14 +368,14 @@ static void release_pid(Watcher *w) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && g_strcmp0(argv[1], "--version") == 0) {
-        g_print("ASCII Saver GNOME watcher %s\n", ASCII_SAVER_VERSION);
+        g_print("ASCII Saver %s watcher %s\n", BACKEND_NAME, ASCII_SAVER_VERSION);
         return 0;
     }
     Watcher w = {0};
     w.pid_fd = -1;
     const gchar *runtime = g_getenv("XDG_RUNTIME_DIR");
     if (!runtime || !*runtime) {
-        g_printerr("GNOME watcher requires XDG_RUNTIME_DIR\n");
+        g_printerr("%s watcher requires XDG_RUNTIME_DIR\n", BACKEND_NAME);
         return 1;
     }
     const gchar *configured_app_dir = g_getenv("ASCII_SAVER_APP_DIR");
@@ -352,17 +403,23 @@ int main(int argc, char **argv) {
                   NULL, IDLE_BUS, IDLE_PATH, IDLE_IFACE, NULL, &error);
     g_autofree gchar *initial_owner = w.idle ? g_dbus_proxy_get_name_owner(w.idle) : NULL;
     if (!w.idle || !initial_owner) {
-        g_printerr("GNOME Mutter IdleMonitor unavailable: %s\n",
+        g_printerr("%s IdleMonitor unavailable: %s\n", BACKEND_NAME,
                     error ? error->message : "service has no owner");
         g_clear_error(&error);
         return 1;
     }
     if (!write_pid(&w)) {
-        g_printerr("GNOME watcher already running or PID file not writable: %s\n", w.pid_path);
+        g_printerr("%s watcher already running or PID file not writable: %s\n",
+                   BACKEND_NAME, w.pid_path);
         return 1;
     }
     w.idle_signal = g_signal_connect(w.idle, "g-signal", G_CALLBACK(fired), &w);
     read_config(&w);
+#ifdef ASCII_SAVER_CINNAMON_BACKEND
+    // Polling from the first tick: an already-idle session must still start
+    // the renderer, which the GNOME arming rule deliberately avoids.
+    w.waiting_initial_resume = FALSE;
+#else
     // GNOME's idle watch can fire immediately for an already-idle session.
     // Only arm after a fresh input event in that case.
     GVariant *elapsed = idle_call(&w, "GetIdletime", NULL);
@@ -377,6 +434,7 @@ int main(int argc, char **argv) {
     } else {
         arm_active(&w);
     }
+#endif
     w.poll_id = g_timeout_add_seconds(1, poll_state, &w);
     g_unix_signal_add(SIGTERM, quit_watcher, &w);
     g_unix_signal_add(SIGINT, quit_watcher, &w);

@@ -49,7 +49,7 @@ backends=${BACKENDS:-auto}
 if [[ "$backends" == auto ]]; then
     # Both are attempted; stage_backend skips one whose development files are
     # missing on this machine.
-    backends="kde gnome"
+    backends="kde gnome cinnamon"
 fi
 built=
 for backend in $backends; do

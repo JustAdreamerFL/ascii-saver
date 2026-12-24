@@ -26,6 +26,8 @@ GNOME = ScreenLockBackend('GNOME Shell', 'org.gnome.ScreenSaver',
                           '/org/gnome/ScreenSaver', 'org.gnome.ScreenSaver')
 KDE = ScreenLockBackend('KScreenLocker', 'org.freedesktop.ScreenSaver',
                         '/ScreenSaver', 'org.freedesktop.ScreenSaver', True)
+CINNAMON = ScreenLockBackend('cinnamon-screensaver', 'org.cinnamon.ScreenSaver',
+                             '/org/cinnamon/ScreenSaver', 'org.cinnamon.ScreenSaver')
 
 
 def select_screen_lock_backend(env: Mapping[str, str] | None = None) -> ScreenLockBackend:
@@ -35,6 +37,8 @@ def select_screen_lock_backend(env: Mapping[str, str] | None = None) -> ScreenLo
         return GNOME
     if backend == 'kde':
         return KDE
+    if backend == 'cinnamon':
+        return CINNAMON
     session = ':'.join((env.get('XDG_CURRENT_DESKTOP', ''),
                         env.get('XDG_SESSION_DESKTOP', ''),
                         env.get('DESKTOP_SESSION', ''))).lower().replace(';', ':')
@@ -47,6 +51,8 @@ def select_screen_lock_backend(env: Mapping[str, str] | None = None) -> ScreenLo
             return GNOME
         if token in ('kde', 'plasma', 'plasmawayland', 'plasmax11', 'kde-plasma'):
             return KDE
+        if token in ('cinnamon', 'x-cinnamon'):
+            return CINNAMON
     # Conservatively preserve the legacy KDE behavior if no desktop is known.
     # The installer itself rejects unsupported compositors.
     return KDE

@@ -57,11 +57,17 @@ ttfx_source_fingerprint() {
 }
 
 watcher_source_fingerprint() {
+    # The Cinnamon watcher compiles the GNOME/Mutter source with its own bus
+    # names, so both backends share one source tree fingerprint.
+    local source_dirs=("native/$backend")
+    if [[ "$backend" == cinnamon ]]; then
+        source_dirs=("native/gnome")
+    fi
     (
         cd -- "$source_dir"
         {
             printf '%s\n' "VERSION"
-            find "native/$backend" -type f
+            find "${source_dirs[@]}" -type f
         } | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1
     )
 }
@@ -79,8 +85,9 @@ ttfx_supports_instrumentation() {
 
 select_backend() {
     detect_desktop_session
-    if [[ "$requested_backend" != auto && "$requested_backend" != kde && "$requested_backend" != gnome ]]; then
-        printf 'Invalid ASCII_SAVER_BACKEND: %s (expected auto, kde, gnome)\n' "$requested_backend" >&2
+    if [[ "$requested_backend" != auto && "$requested_backend" != kde && "$requested_backend" != gnome && \
+        "$requested_backend" != cinnamon ]]; then
+        printf 'Invalid ASCII_SAVER_BACKEND: %s (expected auto, kde, gnome or cinnamon)\n' "$requested_backend" >&2
         return 2
     fi
     if [[ "$requested_backend" == auto ]]; then
@@ -88,10 +95,10 @@ select_backend() {
     else
         backend=$requested_backend
     fi
-    if [[ "$backend" != kde && "$backend" != gnome ]]; then
+    if [[ "$backend" != kde && "$backend" != gnome && "$backend" != cinnamon ]]; then
         print_detected_session >&2
         printf '\nNo native idle watcher currently supports this desktop/compositor.\n' >&2
-        printf 'Supported: KDE Plasma/KWin and GNOME/Mutter. Installation stopped before dependency checks.\n' >&2
+        printf 'Supported: KDE Plasma/KWin, GNOME/Mutter and Cinnamon/Muffin. Installation stopped before dependency checks.\n' >&2
         printf 'For diagnostics run: ./install.sh --detect-session\n' >&2
         return 2
     fi
@@ -119,7 +126,7 @@ Options:
   -h, --help          Show this help
 
 Desktop and compositor are detected automatically from the graphical session.
-Set ASCII_SAVER_BACKEND=gnome or kde only for troubleshooting.
+Set ASCII_SAVER_BACKEND=gnome, kde or cinnamon only for troubleshooting.
 
 Set ASCII_SAVER_NO_SESSION=1 for the same behavior as --no-start. This is
 useful with an isolated HOME/XDG environment in package and installer tests.
@@ -150,7 +157,7 @@ done
 if "$detect_session_only"; then
     detect_desktop_session
     print_detected_session
-    if [[ "$session_backend" != kde && "$session_backend" != gnome ]]; then
+    if [[ "$session_backend" != kde && "$session_backend" != gnome && "$session_backend" != cinnamon ]]; then
         exit 2
     fi
     exit 0
@@ -207,10 +214,10 @@ check_dependencies() {
             missing=true
         fi
     done
-    if [[ "$backend" == gnome ]] && ! "$reuse_watcher" && [[ -z "$prebuilt_watcher" ]] && \
+    if [[ "$backend" == gnome || "$backend" == cinnamon ]] && ! "$reuse_watcher" && [[ -z "$prebuilt_watcher" ]] && \
         command -v pkg-config >/dev/null 2>&1; then
         if ! pkg-config --exists gio-2.0 json-glib-1.0; then
-            printf 'Missing GNOME native development files: gio-2.0, json-glib-1.0.\n' >&2
+            printf 'Missing native development files: gio-2.0, json-glib-1.0.\n' >&2
             missing=true
         fi
     fi
@@ -634,18 +641,24 @@ else
             exit 1
         fi
     else
-        printf 'GNOME session: building native C/GIO Mutter IdleMonitor watcher (no Qt/KF6 required).\n'
+        printf '%s session: building native C/GIO idle watcher (no Qt/KF6 required).\n' "$backend"
         # pkg-config returns compiler/linker flags, not shell fragments. These are
         # package-defined tokens (not user input), so splitting into an array is safe.
         read -r -a native_cflags <<< "$(pkg-config --cflags gio-2.0 json-glib-1.0)"
         read -r -a native_libs <<< "$(pkg-config --libs gio-2.0 json-glib-1.0)"
+        native_defines=()
+        if [[ "$backend" == cinnamon ]]; then
+            # Muffin's IdleMonitor and cinnamon-screensaver live on their own
+            # bus names; the shared source selects them at compile time.
+            native_defines+=(-DASCII_SAVER_CINNAMON_BACKEND)
+        fi
         # watcher_process_identity.h is shared with the KDE watcher and lives
-        # beside its sources, so the GNOME build needs that include directory.
+        # beside its sources, so this build needs that include directory.
         if ! cc -std=gnu11 -O2 -Wall -Wextra -Werror=implicit-function-declaration \
-             -DASCII_SAVER_VERSION=\"$project_version\" -I"$source_dir/native/kde" \
+             -DASCII_SAVER_VERSION=\"$project_version\" "${native_defines[@]}" -I"$source_dir/native/kde" \
              "${native_cflags[@]}" "$source_dir/native/gnome/gnome_idle_watcher.c" \
              -o "$staged_app/ascii-saver-watcher" "${native_libs[@]}"; then
-            printf 'Failed to compile the GNOME C/GIO idle watcher.\n' >&2
+            printf 'Failed to compile the C/GIO idle watcher.\n' >&2
             exit 1
         fi
         chmod 0755 "$staged_app/ascii-saver-watcher"
@@ -889,11 +902,11 @@ rm -f -- "$applications_dir/io.github.robbybobby77.AsciiSaver.desktop" \
 update-desktop-database "$applications_dir" 2>/dev/null || true
 
 if "$has_user_systemd"; then
-    if [[ "$backend" == gnome ]]; then
-        service_source="$data_src/systemd/gnome-ascii-saver.service"
-    else
-        service_source="$data_src/systemd/ascii-saver.service"
-    fi
+    case "$backend" in
+        gnome) service_source="$data_src/systemd/gnome-ascii-saver.service" ;;
+        cinnamon) service_source="$data_src/systemd/cinnamon-ascii-saver.service" ;;
+        *) service_source="$data_src/systemd/ascii-saver.service" ;;
+    esac
     install_managed_file "$service_source" \
         "$systemd_dir/ascii-saver.service" 0644
     rm -f -- "$autostart_dir/com.github.justadreamerfl.asciisaver.Watcher.desktop" \
@@ -910,7 +923,7 @@ else
     escaped_watcher=$(printf '%s' "$bin_dir/ascii-saver-watcher" | sed 's/[&|]/\\&/g')
     sed "s|@WATCHER@|$escaped_watcher|" \
         "$data_src/com.github.justadreamerfl.asciisaver.Watcher.desktop.in" \
-        | sed "s|OnlyShowIn=KDE;|OnlyShowIn=$([[ "$backend" == gnome ]] && echo 'GNOME;' || echo 'KDE;')|" \
+        | sed "s|OnlyShowIn=KDE;|OnlyShowIn=$([[ "$backend" == gnome ]] && echo 'GNOME;' || { [[ "$backend" == cinnamon ]] && echo 'Cinnamon;' || echo 'KDE;'; })|" \
         | write_managed_file \
             "$autostart_dir/com.github.justadreamerfl.asciisaver.Watcher.desktop" 0644
     rm -f -- "$autostart_dir/ascii-saver-watcher.desktop"

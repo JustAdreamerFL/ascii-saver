@@ -33,6 +33,10 @@ check 'KDE (C++/KIdleTime)' XDG_SESSION_DESKTOP \
     XDG_SESSION_DESKTOP=plasmawayland XDG_SESSION_TYPE=wayland
 check 'GNOME (C/GLib/Mutter)' DESKTOP_SESSION \
     DESKTOP_SESSION=gnome-classic
+check 'Cinnamon (C/GLib/Muffin IdleMonitor)' XDG_CURRENT_DESKTOP \
+    XDG_CURRENT_DESKTOP=X-Cinnamon XDG_SESSION_TYPE=x11
+check 'Cinnamon (C/GLib/Muffin IdleMonitor)' XDG_SESSION_DESKTOP \
+    XDG_SESSION_DESKTOP=cinnamon XDG_CURRENT_DESKTOP=none
 check 'GNOME (C/GLib/Mutter)' XDG_CURRENT_DESKTOP \
     XDG_CURRENT_DESKTOP=GNOME:KDE
 

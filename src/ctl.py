@@ -49,7 +49,12 @@ if package_dir:
     backend = os.environ.get("ASCII_SAVER_BACKEND")
     if not backend:
         desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
-        backend = "gnome" if "GNOME" in desktop else "kde"
+        if "GNOME" in desktop:
+            backend = "gnome"
+        elif "CINNAMON" in desktop:
+            backend = "cinnamon"
+        else:
+            backend = "kde"
     watcher_default = data_dir / f"ascii-saver-watcher-{backend}"
     ttfx_default = data_dir / "ttfx"
     python_default = Path(shutil.which("python3") or "/usr/bin/python3")

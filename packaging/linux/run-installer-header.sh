@@ -189,7 +189,7 @@ Build or download the installer for your architecture."
         embedded=$(payload_info | sed -n 's/^backends://p')
         die "No idle watcher for this desktop (detected: ${backend:-unknown}).
 Embedded backends:${embedded}.
-Supported sessions: KDE Plasma and GNOME."
+Supported sessions: KDE Plasma, GNOME and Cinnamon."
     fi
 
     # No terminal and no GUI helper: open a terminal instead of silently

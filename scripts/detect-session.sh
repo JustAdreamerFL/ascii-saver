@@ -30,8 +30,8 @@ session_classify() {
             session_desktop='COSMIC'; session_compositor='cosmic-comp'; session_backend=unsupported ;;
         xfce|xfce4|xubuntu)
             session_desktop='Xfce'; session_compositor='Xfwm4'; session_backend=unsupported ;;
-        cinnamon)
-            session_desktop='Cinnamon'; session_compositor='Muffin'; session_backend=unsupported ;;
+        cinnamon|x-cinnamon)
+            session_desktop='Cinnamon'; session_compositor='Muffin'; session_backend=cinnamon ;;
         mate)
             session_desktop='MATE'; session_compositor='Marco'; session_backend=unsupported ;;
         lxqt)
@@ -124,6 +124,7 @@ print_detected_session() {
     case "$session_backend" in
         kde) printf 'Idle watcher backend: KDE (C++/KIdleTime)\n' ;;
         gnome) printf 'Idle watcher backend: GNOME (C/GLib/Mutter)\n' ;;
+        cinnamon) printf 'Idle watcher backend: Cinnamon (C/GLib/Muffin IdleMonitor)\n' ;;
         *) printf 'Idle watcher backend: unsupported (no automatic idle integration available)\n' ;;
     esac
 }

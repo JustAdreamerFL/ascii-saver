@@ -12,8 +12,8 @@ fi
 
 case " $distro_id $distro_like " in
     *" fedora "*|*" rhel "*)
-        if [ "${ASCII_SAVER_BACKEND:-kde}" = gnome ]; then
-            echo 'GNOME/Fedora: sudo dnf install gcc pkgconf-pkg-config glib2-devel json-glib-devel python3 python3-gobject gtk4 vte291-gtk4 libadwaita desktop-file-utils'
+        if [ "${ASCII_SAVER_BACKEND:-kde}" != kde ]; then
+            echo 'GTK/Fedora: sudo dnf install gcc pkgconf-pkg-config glib2-devel json-glib-devel python3 python3-gobject gtk4 vte291-gtk4 libadwaita desktop-file-utils'
             exit 0
         fi
         cat <<'EOF'
@@ -22,8 +22,8 @@ Install dependencies with:
 EOF
         ;;
     *" debian "*|*" ubuntu "*)
-        if [ "${ASCII_SAVER_BACKEND:-kde}" = gnome ]; then
-            echo 'GNOME/Debian: sudo apt install build-essential pkg-config libglib2.0-dev libjson-glib-dev python3 python3-gi gir1.2-gtk-4.0 gir1.2-vte-3.91 gir1.2-adw-1 desktop-file-utils'
+        if [ "${ASCII_SAVER_BACKEND:-kde}" != kde ]; then
+            echo 'GTK/Debian: sudo apt install build-essential pkg-config libglib2.0-dev libjson-glib-dev python3 python3-gi gir1.2-gtk-4.0 gir1.2-vte-3.91 gir1.2-adw-1 desktop-file-utils'
             exit 0
         fi
         cat <<'EOF'
@@ -33,8 +33,8 @@ Install dependencies with:
 EOF
         ;;
     *" arch "*)
-        if [ "${ASCII_SAVER_BACKEND:-kde}" = gnome ]; then
-            echo 'GNOME/Arch: sudo pacman -S --needed base-devel pkgconf glib2 json-glib python python-gobject gtk4 vte4 libadwaita desktop-file-utils'
+        if [ "${ASCII_SAVER_BACKEND:-kde}" != kde ]; then
+            echo 'GTK/Arch: sudo pacman -S --needed base-devel pkgconf glib2 json-glib python python-gobject gtk4 vte4 libadwaita desktop-file-utils'
             exit 0
         fi
         cat <<'EOF'
@@ -43,8 +43,8 @@ Install dependencies with:
 EOF
         ;;
     *" opensuse "*|*" suse "*)
-        if [ "${ASCII_SAVER_BACKEND:-kde}" = gnome ]; then
-            echo 'GNOME/openSUSE: sudo zypper install gcc pkgconf-pkg-config glib2-devel json-glib-devel python3 python3-gobject libadwaita desktop-file-utils'
+        if [ "${ASCII_SAVER_BACKEND:-kde}" != kde ]; then
+            echo 'GTK/openSUSE: sudo zypper install gcc pkgconf-pkg-config glib2-devel json-glib-devel python3 python3-gobject libadwaita desktop-file-utils'
             exit 0
         fi
         cat <<'EOF'

@@ -44,7 +44,8 @@ def watcher_backend(app_dir: Path) -> str:
         value = (app_dir / 'watcher-backend').read_text(encoding='utf-8').strip()
     except OSError:
         value = os.environ.get('ASCII_SAVER_BACKEND', '').strip()
-    return {'gnome': 'GNOME / Mutter', 'kde': 'KDE Plasma / KIdleTime'}.get(value, 'Unknown (older installation)')
+    return {'gnome': 'GNOME / Mutter', 'kde': 'KDE Plasma / KIdleTime',
+            'cinnamon': 'Cinnamon / Muffin'}.get(value, 'Unknown (older installation)')
 
 
 def _version_output(executable: Path) -> str | None:
