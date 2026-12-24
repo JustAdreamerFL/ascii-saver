@@ -15,6 +15,12 @@ from test_artwork_editor_gtk import settle
 
 
 class Host(PreferenceActionsMixin, PreferenceControlsMixin, Adw.Window):
+    def _refresh_gallery_palette(self, *_args):
+        pass
+
+    def _request_artwork_previews(self, *_args):
+        pass
+
     def _refresh_fit_warnings(self):
         pass
 

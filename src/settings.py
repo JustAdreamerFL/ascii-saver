@@ -43,11 +43,10 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
             self.add_css_class("devel")
         install_close_shortcuts(self, Gtk, Gdk)
         self._make_common_widgets()
-        self._make_gallery_cards()
         self._make_monitor_widgets()
+        self._make_gallery_cards()
         self._layout_preferences()
         self._make_library_page()
-        self._make_playlist_page()
         self._make_main_view()
         self._make_navigation()
         self._make_raw_playlist()
@@ -77,6 +76,7 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
                 displays=connected_displays(n)))
         self._update_playback_row(n)
         self._sync_monitor_widgets()
+        self._request_artwork_previews()
         self._refresh_fit_warnings()
 
     def show_section(self, name: str = "general") -> None:
@@ -103,6 +103,12 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
                     return True
         self.artwork_page._closing()
         self._closed = True
+        self._pack_queue.close()
+        for monitor in getattr(self, "_art_monitors", {}).values():
+            monitor.cancel()
+        if getattr(self, '_preview_refresh', None):
+            GLib.source_remove(self._preview_refresh)
+            self._preview_refresh = None
         if getattr(self, "_status_timer", None) is not None:
             GLib.source_remove(self._status_timer)
             self._status_timer = None
@@ -127,8 +133,6 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
         # decoded preview textures or subprocesses in the old window.
         for preview in self.effect_previews.values():
             preview.release()
-        if getattr(self, "playlist_editor", None) is not None:
-            self.playlist_editor.cleanup()
         self._apply_update_on_close()
         self.get_application().window = None
         return False
@@ -152,14 +156,14 @@ class SettingsApplication(ApplicationActionsMixin, Adw.Application):
         if "--preferences" in args:
             self.open_preferences("general")
         elif "--playlist-editor" in args:
-            self.open_preferences("playlist")
+            self.open_preferences("library")
         else:
             self.activate()
         return 0
 
     def open_preferences(self, name="general", *, open_library=False, open_playlist=False):
         window = self._ensure_window()
-        window.show_section(name)
+        window.show_section("library" if name == "playlist" else name)
         if open_library:
             window._open_gallery()
         if open_playlist:

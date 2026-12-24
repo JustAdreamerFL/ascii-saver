@@ -168,6 +168,12 @@ class GalleryHigTests(unittest.TestCase):
 
     def test_reflow_and_viewport_limit_preview_packs(self):
         win = self.win
+        # Exercise the viewport independently of the external renderer.
+        win._pack_queue.close()
+        win._preview_key = 'fixture'
+        for name in EFFECTS:
+            win._pack_ready('fixture', name, SRC.parent / 'preview-packs' / (name + '.aspr'))
+        settle()
         cards = tuple(win.effect_cells.values())
         self.assertEqual(len(win.effect_previews), len(EFFECTS))
         first = cards[0]

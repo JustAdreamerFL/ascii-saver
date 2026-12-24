@@ -151,8 +151,7 @@ def show_help(parent):
             (N_('Home'), N_('Shows renderer and idle-watcher status, with activation, appearance, display and animation settings in the same window.')),
         )),
         (N_('Explore'), (
-            (N_('Effect Library'), N_('A page of this window: browse all effects, enable or disable them, and preview an individual effect.')),
-            (N_('Playlist Editor'), N_('A page of this window: choose which effects run and in what order.')),
+            (N_('Effect Library'), N_('Preview effects for each display, choose effects for random playback and arrange playlists.')),
             (N_('System Information & Diagnostics'), N_('Compare installed and running components, and run read-only installation checks.')),
         )),
     )

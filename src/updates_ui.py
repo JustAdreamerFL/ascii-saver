@@ -206,9 +206,7 @@ class UpdatesUiMixin:
     def _install_update(self) -> None:
         if self._update_check_busy:
             return
-        editor = getattr(self, "playlist_editor", None)
         if (getattr(self, "_pending_changes", False) or self.library_unsaved_banner.get_reveal_child()
-                or (editor and editor.draft_bar.get_revealed())
                 or any(w.get_transient_for() == self and w.get_visible() for w in Gtk.Window.list_toplevels())):
             self._notice(
                 _("Save or discard your Preferences changes before installing the update."),

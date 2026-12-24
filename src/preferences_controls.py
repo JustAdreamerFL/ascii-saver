@@ -136,8 +136,7 @@ class PreferenceControlsMixin:
             button.connect("notify::rgba", self._update_shared_reset)
         if getattr(self, "_monitor_signals_connected", False):
             button.connect("notify::rgba", self._mark_dirty)
-            if scope == "Shared palette":
-                button.connect("notify::rgba", self._refresh_gallery_palette)
+            button.connect("notify::rgba", self._refresh_gallery_palette)
         return button
 
     def _update_shared_reset(self, *_unused):
@@ -211,6 +210,7 @@ class PreferenceControlsMixin:
             self._loading_preferences = was_loading
         if hasattr(self, "_saved_snapshot") and not was_loading:
             self._mark_dirty()
+            self._refresh_gallery_palette()
 
     def _add_monitor_color(self, connector):
         buttons = self.monitor_palette_buttons[connector]
@@ -299,7 +299,6 @@ class PreferenceControlsMixin:
             "Pinned keeps a compact live terminal below the scrollable effect cards.")
         )
         self.playlist_mode = Adw.SwitchRow()
-        self.playlist_mode.set_tooltip_text(_("Play effects in your ordered playlists instead of choosing randomly. Use Playlist Editor to arrange them."))
         self.per_monitor = Adw.SwitchRow()
         self.per_monitor.set_tooltip_text(_("Set frame rates and artwork separately. Background colors are independent of this switch."))
         self.shared_effect = Adw.SwitchRow()
@@ -350,6 +349,7 @@ class PreferenceControlsMixin:
     def _change_background(self, connector, color):
         self._set_monitor_background(connector, color)
         self._mark_dirty()
+        self._refresh_gallery_palette()
 
     def _create_monitor_widgets(self, connector, label, config):
         """Create the rows for a newly connected display exactly once."""
@@ -434,6 +434,7 @@ class PreferenceControlsMixin:
             btn.set_focusable(bool(selected))
 
         artwork.connect("changed", selection_changed)
+        artwork.connect("changed", self._request_artwork_previews)
         selection_changed(artwork)
         picker_box = Gtk.FlowBox()
         picker_box.set_selection_mode(Gtk.SelectionMode.NONE)

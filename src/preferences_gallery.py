@@ -1,13 +1,15 @@
 """Effect library lifecycle and preview process management."""
 from __future__ import annotations
 import os
+import json
+from playlist_engine import validate_preserving, Scheduler, DEFAULT_PLAYLISTS
 import signal
 from pathlib import Path
 from platform_support import spawn_terminal
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gdk
+from gi.repository import Gtk, Adw, GLib, Gdk, Gio
 import ctl
 from palette_engine import set_vte_palette, effect_color_arguments
 from artwork_selection import resolve_preview_artwork
@@ -24,7 +26,8 @@ class GalleryControllerMixin:
         excluded = tuple(sorted(name for name, check in self.effect_switches.items()
                                 if not check.get_active()))
         mode = "window" if self.library_preview_mode.get_selected() == 0 else "inline"
-        return excluded, mode
+        buf = self.playlists_text.get_buffer()
+        return excluded, mode, self.playlist_mode.get_active(), buf.get_text(*buf.get_bounds(), False)
 
     def _mark_library_dirty(self, *_args):
         if self._loading_preferences or not hasattr(self, "_library_baseline"):
@@ -39,9 +42,9 @@ class GalleryControllerMixin:
         return True
 
     def _save_library_changes(self, _button=None):
-        """Persist only effect selections and preview mode, not other pending prefs."""
+        """Save the shared library draft without committing other preferences."""
         snapshot = self._library_snapshot()
-        excluded, mode = self._library_baseline.restore()
+        excluded, mode, active, text = self._library_baseline.restore()
         updates = {}
         try:
             if snapshot[0] != excluded:
@@ -52,6 +55,14 @@ class GalleryControllerMixin:
                 updates["exclude_effects"] = [*snapshot[0], *unknown]
             if snapshot[1] != mode:
                 updates["effect_preview_mode"] = snapshot[1]
+            if snapshot[2] != active:
+                updates['playlist_mode'] = snapshot[2]
+            if snapshot[3] != text:
+                updates['playlists'] = validate_preserving(json.loads(snapshot[3]))
+            if snapshot[2] and snapshot[2:] != (active, text):
+                items = updates.get('playlists', json.loads(snapshot[3])) or DEFAULT_PLAYLISTS
+                if not Scheduler(items).next():
+                    raise ValueError(_('Enable a playlist with at least one available effect.'))
             if not updates:
                 return
             ctl.update_config_values(updates)
@@ -60,19 +71,25 @@ class GalleryControllerMixin:
             return
         self._library_baseline.commit(snapshot)
         # Preference snapshot layout: preview mode at 4, effect switches at 7.
-        self._saved_snapshot = merge_saved_fields(
-            self._saved_snapshot, self._preference_snapshot(), (4, 7))
+        baseline = list(merge_saved_fields(
+            self._saved_snapshot, self._preference_snapshot(), (4, 7)))
+        baseline[0] = (*baseline[0][:-1], snapshot[2])
+        baseline[-1] = snapshot[3]
+        self._saved_snapshot = tuple(baseline)
         self._mark_dirty()  # Preserve dirty state of unrelated settings.
         self._mark_library_dirty()
         self.library_toast_overlay.add_toast(Adw.Toast.new(_("Library changes saved.")))
 
     def _discard_library_changes(self, _button=None):
-        excluded, mode = self._library_baseline.restore()
+        excluded, mode, active, text = self._library_baseline.restore()
         self._loading_preferences = True
         try:
             for name, check in self.effect_switches.items():
                 check.set_active(name not in excluded)
             self.library_preview_mode.set_selected(0 if mode == "window" else 1)
+            self.playlist_mode.set_active(active)
+            self.playlists_text.get_buffer().set_text(text)
+            self.playlists.load(json.loads(text))
         finally:
             self._loading_preferences = False
         self._mark_dirty()
@@ -88,6 +105,8 @@ class GalleryControllerMixin:
         return self._sync_gallery_previews()
 
     def _sync_gallery_previews(self, *_args):
+        if self._closed:
+            return GLib.SOURCE_REMOVE
         scroll = self.gallery_scroll
         adjustment = scroll.get_vadjustment()
         top, height = adjustment.get_value(), adjustment.get_page_size()
@@ -134,6 +153,7 @@ class GalleryControllerMixin:
             self._mark_dirty()
 
     def _library_entered(self):
+        self._refresh_artwork_previews()
         for preview in self.effect_previews.values():
             preview.show_poster()
         self._mark_library_dirty()
@@ -233,16 +253,108 @@ class GalleryControllerMixin:
             return None
         return monitor.get_connector() or monitor.get_model() or None
 
+    def _selected_display(self):
+        keys = getattr(self, '_preview_displays', ())
+        index = self.preview_display.get_selected() if keys else -1
+        return keys[index] if 0 <= index < len(keys) else self._preview_monitor_id(self)
+
+    def _request_artwork_previews(self, *_args):
+        if self._closed or getattr(self, '_preview_refresh', None):
+            return
+        self._preview_refresh = GLib.timeout_add(100, self._flush_artwork_previews)
+
+    def _watch_preview_files(self, paths):
+        # Watch the directory so atomic replacements and restoring a missing
+        # assignment work even when the editor uses a temporary filename.
+        self._watched_artwork = {str(path.absolute()) for path in paths}
+        folders = {path.parent for path in paths}
+        for folder in set(self._art_monitors) - folders:
+            self._art_monitors.pop(folder).cancel()
+        for folder in folders - set(self._art_monitors):
+            try:
+                monitor = Gio.File.new_for_path(str(folder)).monitor_directory(Gio.FileMonitorFlags.NONE, None)
+            except GLib.Error:
+                continue
+            monitor.connect('changed', self._art_file_changed)
+            self._art_monitors[folder] = monitor
+
+    def _art_file_changed(self, _monitor, file, other, _event):
+        if any(f and f.get_path() in self._watched_artwork for f in (file, other)):
+            self._request_artwork_previews()
+
+    def _flush_artwork_previews(self):
+        self._preview_refresh = None
+        return self._refresh_artwork_previews()
+
+    def _refresh_artwork_previews(self):
+        if getattr(self, '_preview_refresh', None):
+            GLib.source_remove(self._preview_refresh)
+            self._preview_refresh = None
+        if self._closed:
+            return GLib.SOURCE_REMOVE
+        previous = self._selected_display()
+        keys = tuple(sorted(self._monitor_connected)) or (None,)
+        config = self._preview_art_config()
+        self._preview_sources = {key: resolve_preview_artwork(
+            config, ctl.config_dir, ctl.config_dir / 'logo.txt', key) for key in keys}
+        from artwork_library import valid_artwork_reference
+        paths = set(self._preview_sources.values())
+        refs = [config.get('default_artwork'), *config['monitor_artwork'].values()]
+        for ref in refs:
+            if valid_artwork_reference(ref):
+                paths.add(ctl.config_dir / ref.strip())
+        self._watch_preview_files(paths)
+        self._preview_displays = keys
+        self._updating_displays = True
+        try:
+            labels = [f"{self.monitor_labels.get(key, _('Display'))} · {path.name}"
+                      for key, path in self._preview_sources.items()]
+            self.preview_display.set_model(Gtk.StringList.new(labels))
+            self.preview_display.set_selected(keys.index(previous) if previous in keys else 0)
+        finally:
+            self._updating_displays = False
+        self._change_preview_display()
+        return GLib.SOURCE_REMOVE
+
+    def _change_preview_display(self, *_args):
+        if self._updating_displays or self._closed:
+            return
+        display = self._selected_display()
+        item = self.preview_display.get_selected_item()
+        if item is None or display not in self._preview_sources:
+            return
+        self.preview_display.set_tooltip_text(item.get_string())
+        self._refresh_gallery_palette()
+        keys = self._pack_queue.request(self._preview_sources, display, EFFECTS)
+        key = keys.get(display)
+        if key != self._preview_key or key is None:
+            self._preview_key = key
+            self._stop_effect_preview()
+            if self._effect_preview_window is not None:
+                self._effect_preview_window.close()
+            for name, preview in self.effect_previews.items():
+                preview.set_source(None)
+                self._poster_stacks[name].set_visible_child_name('waiting' if key else 'missing')
+        self._queue_gallery_sync()
+
+    def _pack_ready(self, key, effect, path):
+        if self._closed or self._preview_key != key:
+            return
+        preview = self.effect_previews[effect]
+        preview.set_source(path)
+        self._poster_stacks[effect].set_visible_child_name('preview' if path else 'missing')
+        self._queue_gallery_sync()
+
+    def _preview_art_config(self):
+        config = ctl.load_config()
+        config['per_monitor'] = self.per_monitor.get_active()
+        config['monitor_artwork'] = {name: entry.get_text().strip()
+                                     for name, entry in self.monitor_artwork_entries.items()}
+        return config
+
     def _preview_artwork_path(self, window):
-        config = self._preview_palette_config()
-        entries = getattr(self, "monitor_artwork_entries", {})
-        if entries:
-            config["monitor_artwork"] = {
-                name: entry.get_text().strip() for name, entry in entries.items()}
-            config["per_monitor"] = self.per_monitor.get_active()
-        return resolve_preview_artwork(
-            config, ctl.config_dir, ctl.config_dir / "logo.txt",
-            self._preview_monitor_id(window))
+        return resolve_preview_artwork(self._preview_art_config(), ctl.config_dir,
+                                       ctl.config_dir / 'logo.txt', self._selected_display())
 
     def _preview_effect(self, _button, effect: str) -> None:
         """Play an effect in the chosen mode, independently of idle/screensaver."""

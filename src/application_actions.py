@@ -51,9 +51,7 @@ class ApplicationActionsMixin:
         self.window.main_menu_button.popup()
 
     def open_playlist_editor(self):
-        # The Playlist Editor is a page of the main window, so opening it
-        # never creates a second toplevel or a second application identity.
-        self.open_preferences("playlist")
+        self.open_preferences("library")
 
     def _edit_default_artwork(self):
         # Keep a single editor implementation, including its unsaved guard.

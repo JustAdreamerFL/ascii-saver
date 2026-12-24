@@ -34,7 +34,6 @@ class PageBuilderMixin:
             ("appearance", N_("Different palettes on each display"), self.per_monitor_visuals),
             ("animations", N_("Target output FPS"), self.frame_rate),
             ("animations", N_("Keep final rendered frame (seconds)"), self.effect_hold),
-            ("animations", N_("Use ordered playlists"), self.playlist_mode),
             ("displays", N_("Independent monitor settings"), self.per_monitor),
         )
         subtitles = {
@@ -50,7 +49,6 @@ class PageBuilderMixin:
             "Effects per color transition": N_("1 = next color each effect; higher values blend gradually between effects."),
             "Target output FPS": N_("Frame-rate limit for shared monitors; not the compositor's presented FPS."),
             "Keep final rendered frame (seconds)": N_("Preserve the exact terminal frame and its ANSI colors."),
-            "Use ordered playlists": N_("Use Playlist Editor to determine effect order."),
             "Independent monitor settings": N_("Configure individual FPS, artwork and effect synchronization."),
             "Different palettes on each display": N_("Override shared colors for selected displays."),
         }
@@ -88,6 +86,10 @@ class PageBuilderMixin:
             if label == "Shared palette":
                 self.shared_palette_label = row
                 self.shared_palette_widget = widget
+        library_link = Adw.ActionRow(title=_("Effects and playlists"), activatable=True)
+        library_link.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        library_link.connect("activated", self._open_gallery)
+        self.section_groups["animations"].add(library_link)
         self.section_groups["appearance"].add(self.palette_advanced)
         self._make_artwork_page()
         # The shared palette remains the fallback, including when overrides are on.
@@ -191,13 +193,6 @@ class PageBuilderMixin:
             )
             tools.append(development_group)
 
-    def _make_playlist_page(self):
-        """Embed the Playlist Editor as a page instead of a separate window."""
-        from playlist_editor import PlaylistEditor
-        page = PlaylistEditor(self)
-        self.playlist_editor = page
-        self.sections.add_titled(page, "playlist", _("Playlist Editor"))
-
     def _make_raw_playlist(self):
         """Keep the legacy buffer as the single source of saved playlist JSON.
 
@@ -207,7 +202,7 @@ class PageBuilderMixin:
         group = make_group(_("Advanced playlist editing"))
         _row, button = adaptive_append_action(group, _("Raw playlist JSON"), _("Open Editor"),
                                   self._open_raw_playlist_editor,
-                                  _("For advanced users; normal playlist editing uses Playlist Editor."))
+                                  _("Edit playlists in the Effect Library or change their JSON here."))
         self._page_boxes["animations"].append(group)
         self.playlists_text = Gtk.TextView(monospace=True)
         self.playlists_text.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
@@ -216,7 +211,7 @@ class PageBuilderMixin:
         if getattr(self, "_playlist_json_window", None) is not None:
             self._playlist_json_window.present()
             return
-        window = Adw.Window(title=_("Playlist JSON"), transient_for=self)
+        window = Adw.Window(title=_("Playlist JSON"), transient_for=self, modal=True)
         install_close_shortcuts(window, Gtk, Gdk)
         window.set_default_size(750, 640)
         toolbar = Adw.ToolbarView()
@@ -236,11 +231,12 @@ class PageBuilderMixin:
             buf = editor.get_buffer()
             value = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
             try:
-                validate(json.loads(value))
+                parsed = validate(json.loads(value))
             except (ValueError, TypeError) as error:
                 self._set_notice(_("Invalid playlist JSON: {error}").format(error=error), error=True)
                 return
             source.set_text(value)
+            self.playlists.load(parsed)
             self._mark_dirty()
             window.close()
         apply_button.connect("clicked", apply_edit)

@@ -24,7 +24,7 @@ class AdaptivePreferencesTests(unittest.TestCase):
         for name, heading in (
             ('home', 'Home'), ('general', 'Playback'), ('appearance', 'Appearance'),
             ('displays', 'Displays'), ('animations', 'Animations'),
-            ('library', 'Effect Library'), ('playlist', 'Playlist Editor'),
+            ('library', 'Effect Library'),
         ):
             self.assertIn(f'("{name}", "{heading}",', SETTINGS)
         self.assertIn('self.sections = Adw.ViewStack()', SETTINGS)

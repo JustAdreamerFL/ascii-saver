@@ -211,7 +211,7 @@ class UXContracts(unittest.TestCase):
         self.assertIn('Gtk.Orientation.HORIZONTAL',shell)
 
     def test_dropdowns_fill_filter_width(self):
-        for file in ('preferences_gallery_view.py','playlist_editor.py'):
+        for file in ('preferences_gallery_view.py',):
             source=src(file)
             self.assertIn('center_string_dropdown(dropdown)',source)
         helper=src('adwaita_ui.py')

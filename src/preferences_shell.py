@@ -10,7 +10,7 @@ from build_channel import development_build
 from i18n import _, N_
 
 # One ordered page list shared by the view stack, the sidebar and the compact
-# selector. The Effect Library and Playlist Editor are pages of this window,
+# selector. The Effect Library and Artwork are pages of this window,
 # not separate toplevels, so they are listed here like every other section.
 # N_ marks each title for extraction; _() translates it when the window is built.
 PAGES = (
@@ -21,12 +21,11 @@ PAGES = (
     ("displays", N_("Displays"), "video-display-symbolic"),
     ("animations", N_("Animations"), "media-playlist-shuffle-symbolic"),
     ("library", N_("Effect Library"), "view-grid-symbolic"),
-    ("playlist", N_("Playlist Editor"), "view-list-symbolic"),
     ("tools", N_("Tools"), "applications-utilities-symbolic"),
 )
-# Pages built by the shell itself; the library and playlist pages fill their
+# Pages built by the shell itself; the library and artwork pages fill their
 # own content from their editors.
-SHELL_PAGES = tuple(name for name, _title, _icon in PAGES if name not in ("library", "playlist", "artwork"))
+SHELL_PAGES = tuple(name for name, _title, _icon in PAGES if name not in ("library", "artwork"))
 
 class ShellBuilderMixin:
     def _make_shell(self):

@@ -96,8 +96,8 @@ class ResponsiveGalleryTests(unittest.TestCase):
         self.assertIn('self.library_filter_button.set_popover(Gtk.Popover(child=filters))', library)
         self.assertIn('presentation.set_popover(popover)', library)
         self.assertIn('self.library_page.add_breakpoint(compact)', library)
-        self.assertIn('filters = Gtk.Box(spacing=6, homogeneous=True)', editor)
-        self.assertIn("narrow.add_setter(self.columns, 'collapsed', True)", editor)
+        self.assertNotIn('Gtk.SearchEntry', editor)
+        self.assertIn('self.playlists.bar', library)
 
     def test_filters_preserve_card_identity_order_and_empty_result(self):
         run = method('preferences_gallery.py', 'GalleryControllerMixin', '_filter_effect_library')
@@ -159,25 +159,10 @@ class ResponsiveGalleryTests(unittest.TestCase):
         self.assertEqual(host.library_duration.get_selected(), 0)
         self.assertEqual(host.library_intensity.get_selected(), 0)
 
-    def test_playlist_empty_search_has_a_single_reset_and_no_playlist_edit(self):
-        source = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn("clear.connect('clicked', self._clear_effect_filters)", source)
-        self.assertIn("self.gallery_stack.add_named(empty, 'empty')", source)
-        self.assertIn("self._filter_update_suspended = True", source)
-        self.assertIn("if self._filter_update_suspended or self._closed:", source)
-        reset = method('playlist_editor.py', 'PlaylistEditor', '_clear_effect_filters')
-        count = []
-        host = types.SimpleNamespace(search=FakeFilter(value='rain'),
-                                     duration=FakeFilter(selected=2),
-                                     intensity=FakeFilter(selected=3),
-                                     refresh_effects=lambda: count.append('refresh'))
-        # If filter signals still fire, they are blocked during the clear.
-        for control in (host.search, host.duration, host.intensity):
-            control.changed = lambda: count.append('signal') if not getattr(host, '_filter_update_suspended', False) else None
-        reset(host)
-        self.assertEqual(count, ['refresh'])
-        self.assertEqual((host.search.get_text(), host.duration.get_selected(), host.intensity.get_selected()),
-                         ('', 0, 0))
+    def test_playlist_filters_share_one_search(self):
+        source = read_source('preferences_gallery_view.py')
+        self.assertEqual(source.count('Gtk.SearchEntry('), 1)
+        self.assertNotIn('SearchEntry', read_source('playlist_editor.py'))
 
     def test_release_remains_explicitly_runtime_unverified(self):
         self.assertGreaterEqual(tuple(map(int, (ROOT / 'VERSION').read_text().strip().split('.'))), (0, 85, 0))

@@ -19,7 +19,7 @@ class AdaptiveNavigationTests(unittest.TestCase):
         self.assertIn('self.set_size_request(360, 320)', SHELL)
 
     def test_all_categories_reachable_and_selector_tracks_page(self):
-        for key in ('general', 'appearance', 'displays', 'animations', 'library', 'playlist'):
+        for key in ('general', 'appearance', 'displays', 'animations', 'library'):
             self.assertIn('"' + key + '"', SHELL)
         self.assertIn('self.sections.set_visible_child_name(names[index])', SHELL)
         self.assertIn('self.sections.connect("notify::visible-child-name", reflect_section)', SHELL)

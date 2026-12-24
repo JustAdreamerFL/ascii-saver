@@ -34,6 +34,11 @@ for marker in ("preview-packs/*.aspr", '"$staged_app/effects"',
                '"$py_src/preview_asset.py"', '"$py_src/preview_tint.py"',
                '"$py_src/effect_library.py"'):
     require(marker in installer, f"Installer missing asset staging instruction: {marker}")
-require('ctl.data_dir / "effects"' in (root / "src" / "preferences_gallery_view.py").read_text(), "Gallery does not use packaged effects")
+for module in ('artwork_preview_cache', 'artwork_preview_pack', 'playlist_editor'):
+    require((root / 'src' / (module + '.py')).is_file() and f'"$py_src/{module}.py"' in installer,
+            f'Missing per-display library module: {module}')
+view = (root / 'src' / 'preferences_gallery_view.py').read_text()
+require('ArtworkPacks(ctl.ttfx_binary' in view and 'ctl.data_dir / "effects"' not in view,
+        'Gallery must render the assigned artwork, not the stock samples')
 require((root / "ttfx-rust/Cargo.lock").is_file(), "Cargo.lock is missing")
 print(f"PASS: {len(EFFECTS)} effect IDs, small decoder-free preview packs and installer payload")

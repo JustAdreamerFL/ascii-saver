@@ -707,11 +707,11 @@ class SaverApplication(Gtk.Application):
         self.perf_recorder = JsonlRecorder(Path(os.environ.get("XDG_CACHE_HOME", str(Path.home()/".cache"))) / "ascii-saver" / "performance.jsonl")
         GLib.timeout_add_seconds(1, self._sample_performance)
         playlists = self.config.get("playlists") or DEFAULT_PLAYLISTS
-        excluded = self.config.get("exclude_effects", [])
+        # Exclusions belong to random playback, not explicit playlist picks.
         # A preview must not consume the fullscreen playlist cursor. Each
         # session starts at its own first effect and advances independently.
-        self.playlist_scheduler = Scheduler(playlists, excluded)
-        self.preview_playlist_scheduler = Scheduler(playlists, excluded)
+        self.playlist_scheduler = Scheduler(playlists)
+        self.preview_playlist_scheduler = Scheduler(playlists)
         self.current_playlist_effect = (self.playlist_scheduler.next()
                                         if self.config.get("playlist_mode") else None)
         self.preview_sequence = PreviewSequence(self.config, self.preview_playlist_scheduler)

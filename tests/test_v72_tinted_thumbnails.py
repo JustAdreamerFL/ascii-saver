@@ -99,9 +99,9 @@ class IntegrationContractTests(unittest.TestCase):
         state = (SRC / 'preferences_state.py').read_text()
         animated = (SRC / 'animated_preview.py').read_text()
         self.assertIn('palette_color_for_round(palette_config, None, 0)', source)
-        self.assertIn('self._make_gallery_poster(name, animations, thumbnail_color, thumbnail_background)', source)
+        self.assertIn('self._make_gallery_poster(name, thumbnail_color, thumbnail_background)', source)
         self.assertIn('foreground=foreground, background=background', source)
-        self.assertIn('button.connect("notify::rgba", self._refresh_gallery_palette)', state)
+        self.assertIn('widget.connect("notify::rgba", self._refresh_gallery_palette)', state)
         self.assertIn('self.background.connect("notify::rgba", self._refresh_gallery_palette)', state)
         self.assertIn('self._refresh_gallery_palette()\n        if hasattr(self, "_saved_snapshot"):', state)
         self.assertIn('preview.set_colors(color, background)', state)
@@ -112,11 +112,11 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('subprocess', animated)
         self.assertNotIn('from gi.repository import GdkPixbuf', animated)
 
-    def test_playlist_samples_use_same_saved_colors(self):
-        source = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn('palette_color_for_round(raw, None, 0)', source)
-        self.assertIn('foreground=self.thumbnail_foreground', source)
-        self.assertIn('background=self.thumbnail_background', source)
+    def test_playlist_samples_use_the_library_palette(self):
+        s = (SRC / 'preferences_gallery_view.py').read_text()
+        self.assertIn('self.playlists.card(name, thumbnail_button)', s)
+        self.assertIn('self.effect_previews[name] = image', s)
+        self.assertNotIn('AnimatedPreview', (SRC / 'playlist_editor.py').read_text())
 
     def test_installer_includes_tint_module(self):
         installer = (ROOT / 'install.sh').read_text()

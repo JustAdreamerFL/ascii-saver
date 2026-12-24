@@ -59,6 +59,7 @@ def closing_dummy(editor=None):
     dummy = types.SimpleNamespace(
         _closed=False,
         artwork_page=types.SimpleNamespace(_closing=Mock()),
+        _pack_queue=Mock(),
         _status_timer=None,
         _monitor_model=None,
         _monitor_handler=None,

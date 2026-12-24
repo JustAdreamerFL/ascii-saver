@@ -291,6 +291,9 @@ class ArtworkEditorTests(unittest.TestCase):
         from preferences_controls import PreferenceControlsMixin
 
         class Settings(Adw.Window, PreferenceActionsMixin, PreferenceControlsMixin):
+            def _request_artwork_previews(self, *_args):
+                pass
+
             def _refresh_fit_warnings(self):
                 pass
 

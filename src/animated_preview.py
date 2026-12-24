@@ -17,10 +17,10 @@ from preview_tint import tint_mask
 
 
 class AnimatedPreview(Gtk.Picture):
-    def __init__(self, path: Path, width: int = 230, height: int = 105,
+    def __init__(self, path: Path | None, width: int = 230, height: int = 105,
                  foreground: str = '#F2F2F2', background: str = '#000000'):
         super().__init__()
-        self._path = Path(path)
+        self._path = Path(path) if path is not None else None
         self._foreground = foreground
         self._background = background
         self.set_can_shrink(True)
@@ -38,9 +38,16 @@ class AnimatedPreview(Gtk.Picture):
         # Crucially, do NOT decode or retain the rest of the animation.
         self.show_poster()
 
+    def set_source(self, path):
+        if self._path != path:
+            self.release()
+            self._path = path
+            self.set_tooltip_text(None)
+            self.show_poster()
+
     def show_poster(self) -> None:
         """Show just frame zero, without retaining the compressed pack."""
-        if self._active or self.get_paintable() is not None:
+        if self._path is None or self._active or self.get_paintable() is not None:
             return
         try:
             with PackedPreview(self._path) as pack:
@@ -73,7 +80,7 @@ class AnimatedPreview(Gtk.Picture):
             pixels, pack.width * 4))
 
     def set_playing(self, playing: bool) -> None:
-        if playing and self.get_mapped():
+        if playing and self._path is not None and self.get_mapped():
             if not self._active:
                 self._start()
         else:

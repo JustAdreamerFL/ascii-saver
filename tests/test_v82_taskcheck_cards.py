@@ -29,11 +29,11 @@ class ClassificationTests(unittest.TestCase):
         library = (SRC / 'preferences_gallery_view.py').read_text()
         editor = (SRC / 'playlist_editor.py').read_text()
         self.assertIn('metadata = group(name)', library)
-        self.assertIn('subtitle=effect_caption(effect)', editor)
+        self.assertIn('self.playlists.card(name, thumbnail_button)', library)
         self.assertIn('label=f"{duration} · {intensity}"', library)
-        self.assertIn('row = Adw.ActionRow(title=effect', editor)
+        self.assertNotIn('Gtk.FlowBox', editor)
         self.assertIn('Suggested duration and intensity, not measured', library)
-        self.assertIn('Suggested duration and intensity, not measured', editor)
+        self.assertNotIn('AnimatedPreview', editor)
         self.assertIn('"$py_src/effect_metadata.py"', (ROOT / 'install.sh').read_text())
 
 

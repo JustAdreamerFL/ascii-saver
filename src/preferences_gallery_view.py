@@ -4,10 +4,11 @@ from __future__ import annotations
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk, Pango
+from gi.repository import Adw, Gtk, Pango
 
 import ctl
 from animated_preview import AnimatedPreview
+from artwork_preview_cache import ArtworkPacks
 from adwaita_ui import center_string_dropdown
 from effect_catalog import EFFECTS
 from helpers import load_config
@@ -18,6 +19,8 @@ from playlist_engine import group
 
 class GalleryViewMixin:
     def _make_gallery_cards(self):
+        from playlist_editor import LibraryPlaylists
+        self.playlists = LibraryPlaylists(self)
         self.effect_switches = {}
         self._effect_preview_generation = 0
         self._effect_preview_terminal = None
@@ -44,13 +47,18 @@ class GalleryViewMixin:
         self._library_duration_labels = {"short": _("Short"), "medium": _("Medium"), "long": _("Long")}
         self._library_intensity_labels = {
             "gentle": _("Gentle"), "moderate": _("Moderate"), "energetic": _("Energetic")}
-        animations = ctl.data_dir / "effects"
+        self._pack_queue = ArtworkPacks(ctl.ttfx_binary, self._pack_ready)
+        self._preview_key = None
+        self._preview_displays = ()
+        self._art_monitors = {}
+        self._updating_displays = False
+        self._poster_stacks = {}
         palette_config = load_config(ctl.config_file)
         thumbnail_color = palette_color_for_round(palette_config, None, 0)
         thumbnail_background = palette_config.get("background", "#000000")
         for name in EFFECTS:
             card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["card"])
-            poster = self._make_gallery_poster(name, animations, thumbnail_color, thumbnail_background)
+            poster = self._make_gallery_poster(name, thumbnail_color, thumbnail_background)
             thumbnail_button = Gtk.Button(child=poster, css_classes=["flat"], focusable=False,
                                           tooltip_text=_("Include in random playback"))
             card.append(thumbnail_button)
@@ -73,10 +81,12 @@ class GalleryViewMixin:
             check.update_property([Gtk.AccessibleProperty.LABEL],
                                   [_("Enable {effect} for random playback").format(effect=name)])
             check.set_tooltip_text(_("Include in random playback"))
+            thumbnail_button.effect_name = name
             thumbnail_button.connect("clicked", self._toggle_gallery_thumbnail, check)
             thumbnail_button.update_property([Gtk.AccessibleProperty.LABEL],
                 [_("Enable {effect} for random playback").format(effect=name)])
             actions.append(check)
+            actions.append(self.playlists.card(name, thumbnail_button))
             preview = Gtk.Button(label=_("Preview"), css_classes=["flat"])
             preview.set_tooltip_text(_("Preview with your artwork"))
             preview.update_property([Gtk.AccessibleProperty.LABEL],
@@ -93,21 +103,19 @@ class GalleryViewMixin:
             self.effect_cells[name] = card
 
     def _toggle_gallery_thumbnail(self, _button, check):
+        if not check.get_visible():
+            check = self.playlists.checks[_button.effect_name]
         check.set_active(not check.get_active())
 
-    def _make_gallery_poster(self, name, animations, foreground, background):
-        animation_path = animations / f"{name}.aspr"
-        if animation_path.is_file():
-            try:
-                image = AnimatedPreview(animation_path, width=128, height=76,
-                                        foreground=foreground, background=background)
-                self.effect_previews[name] = image
-                return image
-            except (GLib.Error, OSError, ValueError):
-                pass
-        fallback = Gtk.Label(label=_("Sample unavailable"), wrap=True, css_classes=["dim-label"])
-        fallback.set_size_request(128, 76)
-        return fallback
+    def _make_gallery_poster(self, name, foreground, background):
+        image = AnimatedPreview(None, width=128, height=76, foreground=foreground, background=background)
+        self.effect_previews[name] = image
+        stack = Gtk.Stack()
+        self._poster_stacks[name] = stack
+        stack.add_named(Gtk.Label(label=_("Preparing preview…"), css_classes=["dim-label", "caption"]), "waiting")
+        stack.add_named(image, "preview")
+        stack.add_named(Gtk.Label(label=_("Preview unavailable"), css_classes=["dim-label", "caption"]), "missing")
+        return stack
 
     def _make_library_toolbar(self):
         toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6,
@@ -209,6 +217,13 @@ class GalleryViewMixin:
         self.library_count = Gtk.Label(xalign=0, margin_start=16, margin_end=16,
                                        margin_top=2, margin_bottom=2, css_classes=["dim-label", "caption"])
         library_header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.preview_display = Gtk.DropDown()
+        self.preview_display.update_property([Gtk.AccessibleProperty.LABEL], [_('Preview display')])
+        self.preview_display.connect('notify::selected', self._change_preview_display)
+        self.preview_display.set_factory(self.playlists.selector.get_factory())
+        self.playlists.playbar.prepend(self.preview_display)
+        library_header.append(self.playlists.bar)
+        library_header.append(self.playlists.playbar)
         library_header.append(toolbar)
         library_header.append(self.library_count)
         header_clamp = Adw.Clamp(maximum_size=900, tightening_threshold=900, child=library_header)
@@ -239,7 +254,9 @@ class GalleryViewMixin:
         self.library_page = Adw.BreakpointBin(child=self.library_toast_overlay,
                                               width_request=300, height_request=250)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 520sp"))
-        compact.add_setter(self.preview_area, "min-content-height", 160)
+        compact.add_setter(self.preview_area, "min-content-height", 96)
+        for label in self.playlists.playback_labels:
+            compact.add_setter(label, 'visible', False)
         self.library_page.add_breakpoint(compact)
 
         shortcuts = Gtk.ShortcutController(scope=Gtk.ShortcutScope.MANAGED)

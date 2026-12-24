@@ -34,7 +34,7 @@ def make_parser() -> argparse.ArgumentParser:
     commands.add_parser("gui", help="alias of dashboard")
     for name in ("preferences", "prefs", "settings"):
         commands.add_parser(name, help="open the main window at Preferences" if name == "preferences" else "alias of preferences")
-    commands.add_parser("playlist", help="open the Playlist Editor")
+    commands.add_parser("playlist", help="manage playlists in the Effect Library")
     play = commands.add_parser("play", help="run renderer in foreground (for scripts/debugging)")
     play.add_argument("--windowed", action="store_true", help="one decorated renderer window")
     play.add_argument("--once", action="store_true", help="quit after one effect")

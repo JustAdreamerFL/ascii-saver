@@ -53,7 +53,7 @@ class BackgroundSaveTests(unittest.TestCase):
     def test_save_appearance_with_implicit_default_playlists(self):
         self.open_form([])
         self.assertTrue(self.w.playlist_mode.get_active())
-        self.assertTrue(self.w.playlist_editor.items)
+        self.assertTrue(self.w.playlists.items)
         saved = self.save_yellow()
         self.assertEqual(saved["playlists"], [])
         self.assertTrue(saved["playlist_mode"])

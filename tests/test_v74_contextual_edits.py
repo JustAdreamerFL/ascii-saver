@@ -3,7 +3,6 @@ from __future__ import annotations
 from _bootstrap import SRC, read_source  # noqa: F401
 
 import ast
-import json
 import types
 import unittest
 from pathlib import Path
@@ -47,7 +46,7 @@ class EditStateTests(unittest.TestCase):
         self.assertTrue(state.changed(initial))
 
     def test_partial_save_never_marks_unrelated_fields_saved(self):
-        original = tuple(f"saved-{i}" for i in range(11))
+        original = ((True, False),) + tuple(f"saved-{i}" for i in range(1, 10)) + ("[]",)
         current = tuple(f"edited-{i}" for i in range(11))
         actual = merge_saved_fields(original, current, (4, 6))
         self.assertEqual(actual[4], current[4])
@@ -67,12 +66,12 @@ class EditStateTests(unittest.TestCase):
             "merge_saved_fields": merge_saved_fields,
             "Adw": types.SimpleNamespace(Toast=types.SimpleNamespace(new=lambda x: x)),
         })
-        original = tuple(f"saved-{i}" for i in range(11))
+        original = ((True, False),) + tuple(f"saved-{i}" for i in range(1, 10)) + ("[]",)
         current = tuple(f"edited-{i}" for i in range(11))
         dummy = types.SimpleNamespace(
             _saved_snapshot=original,
-            _library_baseline=EditBaseline((("matrix",), "inline")),
-            _library_snapshot=lambda: (("waves", "rain"), "window"),
+            _library_baseline=EditBaseline((("matrix",), "inline", False, "[]")),
+            _library_snapshot=lambda: (("waves", "rain"), "window", False, "[]"),
             _preference_snapshot=lambda: current,
             _mark_dirty=Mock(), _mark_library_dirty=Mock(),
             library_toast_overlay=types.SimpleNamespace(add_toast=Mock()),
@@ -80,7 +79,7 @@ class EditStateTests(unittest.TestCase):
         fn(dummy)
         self.assertEqual(writes, [{"exclude_effects": ["waves", "rain"],
                                    "effect_preview_mode": "window"}])
-        self.assertFalse(dummy._library_baseline.changed((("waves", "rain"), "window")))
+        self.assertFalse(dummy._library_baseline.changed((("waves", "rain"), "window", False, "[]")))
         self.assertEqual(dummy._saved_snapshot[0], original[0])
         # Snapshot layout: preview mode at 4, effect switches at 7.
         self.assertEqual(dummy._saved_snapshot[4], current[4])
@@ -101,82 +100,27 @@ class EditStateTests(unittest.TestCase):
         original = tuple(range(11))
         dummy = types.SimpleNamespace(
             _saved_snapshot=original,
-            _library_baseline=EditBaseline((("matrix",), "inline")),
-            _library_snapshot=lambda: (("waves",), "window"),
+            _library_baseline=EditBaseline((("matrix",), "inline", False, "[]")),
+            _library_snapshot=lambda: (("waves",), "window", False, "[]"),
             _mark_dirty=Mock(),
             library_toast_overlay=types.SimpleNamespace(add_toast=Mock()),
         )
         fn(dummy)
         self.assertEqual(dummy._saved_snapshot, original)
-        self.assertTrue(dummy._library_baseline.changed((("waves",), "window")))
+        self.assertTrue(dummy._library_baseline.changed((("waves",), "window", False, "[]")))
         dummy._mark_dirty.assert_not_called()
 
     def test_playlist_editor_closed_does_not_reload_other_preferences(self):
         code = (SRC / 'preferences_actions.py').read_text()
         self.assertIn('self.get_application().open_playlist_editor()', code)
-        self.assertIn('self.host._reload_external_playlists()', (SRC / 'playlist_editor.py').read_text())
+        self.assertIn('self.host.playlists_text.get_buffer().set_text', (SRC / 'playlist_editor.py').read_text())
         self.assertNotIn('GLib.idle_add(self._load_preferences)', code)
 
-    def test_external_playlists_refresh_preserves_unsaved_other_widgets(self):
-        old = json.dumps([{"name": "old"}], indent=2)
-        new_items = [{"name": "new"}]
-        buffer = FakeBuffer(old)
-        saved = tuple(list(range(10)) + [old])
-        fn = method_from_source("preferences_state.py", "PreferenceStateMixin",
-                                "_reload_external_playlists", {
-            "ctl": types.SimpleNamespace(config_file=Path('/config'), load_raw_config=lambda: {"playlists": new_items}),
-            "load_config": lambda _: {"playlists": new_items},
-            "DEFAULT_PLAYLISTS": [],
-            "json": json,
-            "GLib": types.SimpleNamespace(SOURCE_REMOVE=False),
-        })
-        dummy = types.SimpleNamespace(
-            _closed=False, _saved_snapshot=saved,
-            playlists_text=types.SimpleNamespace(get_buffer=lambda: buffer),
-            _loading_preferences=False, _mark_dirty=Mock(), _set_notice=Mock(),
-        )
-        self.assertFalse(fn(dummy))
-        self.assertEqual(buffer.text, json.dumps(new_items, indent=2))
-        self.assertEqual(dummy._saved_snapshot[:10], saved[:10])
-        self.assertEqual(dummy._saved_snapshot[-1], buffer.text)
-        self.assertFalse(dummy._loading_preferences)
-        dummy._set_notice.assert_not_called()
-
-    def test_external_playlists_does_not_erase_unsaved_json(self):
-        old = json.dumps([{"name": "old"}], indent=2)
-        changed = json.dumps([{"name": "draft"}], indent=2)
-        buffer = FakeBuffer(changed)
-        fn = method_from_source("preferences_state.py", "PreferenceStateMixin",
-                                "_reload_external_playlists", {
-            "ctl": types.SimpleNamespace(config_file=Path('/config'), load_raw_config=lambda: {"playlists": [{"name": "saved elsewhere"}]}),
-            "load_config": lambda _: {"playlists": [{"name": "saved elsewhere"}]},
-            "DEFAULT_PLAYLISTS": [],
-            "json": json,
-            "GLib": types.SimpleNamespace(SOURCE_REMOVE=False),
-        })
-        dummy = types.SimpleNamespace(
-            _closed=False, _saved_snapshot=tuple(list(range(10)) + [old]),
-            playlists_text=types.SimpleNamespace(get_buffer=lambda: buffer),
-            _loading_preferences=False, _mark_dirty=Mock(), _set_notice=Mock(),
-        )
-        fn(dummy)
-        self.assertEqual(buffer.text, changed)
-        self.assertIn('saved elsewhere', dummy._saved_snapshot[-1])
-        dummy._set_notice.assert_called_once()
-
-    def test_playlist_editor_operations_have_local_dirty_indicators(self):
-        source = (SRC / 'playlist_editor.py').read_text()
-        tree = ast.parse(source)
-        editor = next(item for item in tree.body if isinstance(item, ast.ClassDef)
-                      and item.name == 'PlaylistEditor')
-        for name in ('_generate', '_move_effect', '_remove_effect',
-                     'modify', 'toggle_effect', 'add', 'remove', 'move', 'save', 'discard'):
-            fn = next(item for item in editor.body if isinstance(item, ast.FunctionDef)
-                      and item.name == name)
-            self.assertIn('self._mark_playlist_dirty()', ast.get_source_segment(source, fn), name)
-        self.assertIn('self.draft_bar = Gtk.ActionBar(revealed=False)', source)
-        self.assertIn('toolbar.add_bottom_bar(self.draft_bar)', source)
-        self.assertNotIn('content_header.pack_end(save)', source)
+    def test_library_playlist_draft_updates_the_shared_buffer(self):
+        source = read_source('playlist_editor.py')
+        self.assertIn('self.host.playlists_text.get_buffer().set_text', source)
+        self.assertIn('self._mark_library_dirty', read_source('preferences_state.py'))
+        self.assertNotIn('draft_bar', source)
 
     def test_library_has_contextual_buttons_and_installed_state(self):
         source = (SRC / 'preferences_gallery_view.py').read_text()

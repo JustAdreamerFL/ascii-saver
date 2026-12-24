@@ -40,17 +40,12 @@ class AdwaitaArchitectureTests(unittest.TestCase):
         self.assertIn('def _discard_changes', settings)
         self.assertIn('"monitor_visuals":', settings)
 
-    def test_adaptive_playlist_editor_and_controls(self):
-        s = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', s)
-        self.assertIn('Adw.NavigationSplitView(vexpand=True', s)
-        self.assertIn("Adw.NavigationPage(child=toolbar, title='Playlists')", s)
-        self.assertIn("Adw.NavigationPage(child=toolbar, title='Edit Playlist')", s)
-        self.assertIn("narrow.add_setter(self.columns, 'collapsed', True)", s)
-        self.assertIn('self.columns.set_show_content(True)', s)
+    def test_adaptive_playlist_controls_are_part_of_the_grid(self):
+        s = read_source('playlist_editor.py')
+        self.assertIn('class LibraryPlaylists:', s)
+        self.assertNotIn('NavigationSplitView', s)
         self.assertIn("Adw.EntryRow(title='Playlist Name')", s)
-        self.assertIn("Adw.SwitchRow(title='Enabled')", s)
-        self.assertIn("css_classes=['navigation-sidebar']", s)
+        self.assertIn("Adw.SwitchRow(title='Include in playback')", s)
 
     def test_specialized_windows_use_adwaita_chrome(self):
         for name, marker in (

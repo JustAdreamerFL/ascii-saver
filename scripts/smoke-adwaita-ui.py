@@ -33,7 +33,6 @@ from diagnostics_view import DiagnosticsWindow
 from effect_preview_window import EffectPreviewWindow
 from performance_ui import PerformanceWindow
 from photo_ascii_view import PhotoAsciiWindow
-from playlist_editor import Editor as PlaylistEditor
 
 
 def main():
@@ -47,12 +46,12 @@ def main():
     window = SettingsWindow(app)
     try:
         assert isinstance(window, Adw.ApplicationWindow)
-        for name in ("home", "general", "appearance", "displays", "animations", "preview", "tools"):
+        for name in ("general", "appearance", "displays", "animations", "tools"):
             page = window._page_boxes[name]
             assert isinstance(page, Adw.PreferencesPage)
             window.sections.set_visible_child_name(name)
             assert window.sections.get_visible_child_name() == name
-        assert isinstance(window.gallery_window, Adw.Window)
+        assert isinstance(window.library_page, Adw.BreakpointBin)
         assert window.main_menu_button.get_menu_model() is not None
         for field in ("enabled", "respect_inhibitors", "ignore_fullscreen", "per_monitor", "cycle_palette", "playlist_mode"):
             assert isinstance(getattr(window, field), Adw.SwitchRow), field
@@ -139,12 +138,10 @@ def main():
                 assert isinstance(performance, Adw.Window)
             finally:
                 performance.close()
-        playlists = PlaylistEditor(app)
-        try:
-            assert isinstance(playlists, Adw.ApplicationWindow)
-            assert playlists.get_title() == "ASCII Saver · Playlists"
-        finally:
-            playlists.close()
+        window.sections.set_visible_child_name('library')
+        window.playlists.selector.set_selected(1)
+        assert window.playlists.current
+        assert window.playlists.checks.keys() == window.effect_cells.keys()
         print("PASS: all major GTK windows, main view and component status constructed")
     finally:
         window.close()

@@ -42,38 +42,17 @@ class GalleryFirstUiContracts(unittest.TestCase):
         cls.source = (SRC / 'playlist_editor.py').read_text()
         cls.tree = ast.parse(cls.source)
 
-    def test_spare_window_height_belongs_to_effect_gallery(self):
-        s = self.source
-        self.assertIn('self.gallery_stack = Gtk.Stack(vexpand=True)', s)
-        self.assertIn('self.effect_scroller = Gtk.ScrolledWindow(child=self.effects_box', s)
-        self.assertIn("self.gallery_stack.add_named(self.effect_scroller, 'gallery')", s)
-        self.assertIn('body.append(self.gallery_stack)', s)
-        self.assertIn('self.options_dialog = self._build_options()', s)
-        self.assertIn('header.pack_end(self.options_button)', s)
+    def test_library_owns_the_only_gallery_and_filter_bar(self):
+        view = read_source('preferences_gallery_view.py')
+        self.assertIn('gallery_shell.set_content(self.gallery_stack)', view)
+        self.assertIn('self.playlists.card(name, thumbnail_button)', view)
+        self.assertNotIn('Gtk.SearchEntry', self.source)
+        self.assertNotIn('Gtk.FlowBox', self.source)
 
-    def test_gallery_search_empty_results_and_cards_use_single_hover_surface(self):
-        s = self.source
-        self.assertIn("self.search.connect('search-changed', self.refresh_effects)", s)
-        self.assertIn("self.gallery_stack.add_named(empty, 'empty')", s)
-        self.assertIn("'gallery' if matches else 'empty'", s)
-        self.assertIn('row = Adw.ActionRow(title=effect', s)
-        self.assertIn('activatable_widget=check', s)
-        self.assertIn("check.connect('toggled', self.toggle_effect, effect)", s)
-        self.assertIn('self.effects_box.append(row)', s)
-
-    def test_sidebar_and_play_actions_retained(self):
-        s = self.source
-        self.assertIn('columns = Adw.NavigationSplitView(vexpand=True', s)
-        self.assertIn('self.columns.set_show_content(True)', s)
-        self.assertIn('self._play_effect, effect)', s)
-        self.assertIn('toolbar.add_bottom_bar(self.draft_bar)', s)
-        self.assertIn("self.discard_button.connect('clicked', self.discard)", s)
-        self.assertIn("self.save_button.connect('clicked', self.save)", s)
-
-    def test_new_filter_module_is_shipped(self):
+    def test_library_and_playlist_commands_are_installed_together(self):
         installer = (ROOT / 'install.sh').read_text()
-        self.assertIn('"$py_src/playlist_gallery_model.py"', installer)
-        self.assertIn('from playlist_gallery_model import visible_effects', self.source)
+        for name in ('playlist_editor', 'artwork_preview_cache', 'artwork_preview_pack'):
+            self.assertIn(f'"$py_src/{name}.py"', installer)
 
 
 if __name__ == '__main__':

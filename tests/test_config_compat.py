@@ -201,8 +201,8 @@ class GuiSaveContractTests(unittest.TestCase):
 
     def test_playlist_editor_loads_and_saves_preserving_data(self):
         editor = read_source("playlist_editor.py")
-        self.assertIn("ctl.load_raw_config().get('playlists')", editor)
-        self.assertIn("validate_preserving(self.items)", editor)
+        self.assertIn('ctl.load_raw_config().get("playlists")' , read_source('preferences_state.py'))
+        self.assertIn("validate_preserving(raw or DEFAULT_PLAYLISTS)", editor)
 
 
 if __name__ == "__main__":

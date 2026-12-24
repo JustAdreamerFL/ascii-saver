@@ -4,7 +4,7 @@ import json
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib, Gdk, Pango
+from gi.repository import Gtk, Adw, Gdk, Pango
 import ctl
 from helpers import load_config
 from playlist_engine import DEFAULT_PLAYLISTS
@@ -28,12 +28,16 @@ class PreferenceStateMixin:
         self.font.connect("notify::font-desc", self._mark_dirty)
         self.font.connect("notify::font-desc", self._refresh_fit_warnings)
         self.per_monitor.connect("notify::active", self._refresh_fit_warnings)
+        self.per_monitor.connect("notify::active", self._request_artwork_previews)
+        self.per_monitor_visuals.connect("notify::active", self._refresh_gallery_palette)
         self.background.connect("notify::rgba", self._mark_dirty)
         self.background.connect("notify::rgba", self._refresh_gallery_palette)
         self.effect_preview_mode.connect("notify::selected", self._mark_dirty)
         self.effect_preview_mode.connect("notify::selected", self._mark_library_dirty)
         self.language.connect("notify::selected", self._mark_dirty)
         self.playlist_mode.connect("notify::active", self._mark_dirty)
+        self.playlist_mode.connect("notify::active", self._mark_library_dirty)
+        self.playlists_text.get_buffer().connect("changed", self._mark_library_dirty)
         self.playlists_text.get_buffer().connect("changed", self._mark_dirty)
         for widget in self.effect_switches.values():
             widget.connect("toggled", self._mark_dirty)
@@ -44,12 +48,11 @@ class PreferenceStateMixin:
             widget.connect("changed", self._mark_dirty)
         for widget in [*self.palette_entries, *(button for buttons in self.monitor_palette_buttons.values() for button in buttons)]:
             widget.connect("notify::rgba", self._mark_dirty)
-        for button in self.palette_entries:
-            button.connect("notify::rgba", self._refresh_gallery_palette)
+            widget.connect("notify::rgba", self._refresh_gallery_palette)
         self._monitor_signals_connected = True
 
     def _refresh_gallery_palette(self, *_args) -> None:
-        """Use the unsaved global palette on sample-art thumbnails too."""
+        """Tint thumbnails with the selected display’s live palette."""
         if self._loading_preferences or not hasattr(self, 'effect_previews'):
             return
         config = self._preview_palette_config()
@@ -74,8 +77,11 @@ class PreferenceStateMixin:
         config = load_config(ctl.config_file)
         config["palette"] = [self._rgba_hex(button) for button in self.palette_entries]
         config["background"] = self._rgba_hex(self.background)
-        if getattr(self, "_background_overrides", None):
-            monitor = self._preview_monitor_id(self)
+        if hasattr(self, '_selected_display'):
+            monitor = self._selected_display()
+            buttons = self.monitor_palette_buttons.get(monitor, [])
+            if self.per_monitor_visuals.get_active() and buttons:
+                config["palette"] = [self._rgba_hex(b) for b in buttons]
             config["background"] = self._background_overrides.get(monitor, config["background"])
         config["cycle_palette"] = self.cycle_palette.get_active()
         override_widget = getattr(self, "override_effect_colors", None)
@@ -157,6 +163,7 @@ class PreferenceStateMixin:
         raw_playlists = ctl.load_raw_config().get("playlists")
         playlists = raw_playlists if isinstance(raw_playlists, list) else config.get("playlists", DEFAULT_PLAYLISTS)
         self.playlists_text.get_buffer().set_text(json.dumps(playlists, indent=2))
+        self.playlists.load(playlists, initial=True)
         self.respect_inhibitors.set_active(bool(config.get("respect_inhibitors", True)))
         self.ignore_fullscreen.set_active(bool(config.get("ignore_fullscreen", True)))
         self.inhibit_lock.set_active(bool(config.get("inhibit_lock", False)))
@@ -199,42 +206,10 @@ class PreferenceStateMixin:
         if hasattr(self, "_saved_snapshot"):
             self._mark_saved()
 
-    def _reload_external_playlists(self) -> bool:
-        """Refresh playlists saved by the editor window without dropping form edits.
-
-        Never call _load_preferences here: doing so would silently overwrite
-        unsaved font, color, display and timing changes in Preferences.
-        """
-        if self._closed or not hasattr(self, "_saved_snapshot"):
-            return GLib.SOURCE_REMOVE
-        raw = ctl.load_raw_config()
-        latest = json.dumps(raw.get("playlists", DEFAULT_PLAYLISTS), indent=2)
-        buffer = self.playlists_text.get_buffer()
-        current = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
-        prior = self._saved_snapshot[-1]
-        if current == prior:
-            self._loading_preferences = True
-            try:
-                buffer.set_text(latest)
-            finally:
-                self._loading_preferences = False
-        elif latest != prior:
-            self._set_notice(
-                _("Playlists changed in the Playlist Editor. Your unsaved raw playlist edits "
-                  "are still here; saving Preferences would overwrite those playlist changes."),
-                error=True)
-        # The stored configuration is authoritative even when there is a
-        # conflict. Keep any unsaved raw edits in the form for manual review.
-        baseline = list(self._saved_snapshot)
-        baseline[-1] = latest
-        self._saved_snapshot = tuple(baseline)
-        self._mark_dirty()
-        return GLib.SOURCE_REMOVE
-
     def _on_save(self, _button: Gtk.Button) -> None:
         buffer = self.playlists_text.get_buffer()
         raw_playlists = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
-        # The editor saves independently. A change to Appearance must neither
+        # A change to Appearance must neither
         # validate an untouched draft nor write stale playlists back to disk.
         playlists_changed = raw_playlists != self._saved_snapshot[-1]
         playlist_mode = self.playlist_mode.get_active()

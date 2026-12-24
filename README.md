@@ -260,7 +260,7 @@ testing a translation.
 ```sh
 ascii-saver                 # main window (Home status + Preferences)
 ascii-saver preferences     # open the same window at Playback preferences
-ascii-saver playlist        # Playlist Editor
+ascii-saver playlist        # Manage playlists in the Effect Library
 ascii-saver start           # fullscreen screensaver (background)
 ascii-saver preview         # persistent resizable preview
 ascii-saver stop            # stop currently running renderer

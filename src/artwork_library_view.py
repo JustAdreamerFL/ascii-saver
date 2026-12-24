@@ -609,6 +609,8 @@ class ArtworkPage(Adw.BreakpointBin):
         self._opened_editors.pop(reference, None)
         if not self._closed:
             self._refresh(select_reference=reference)
+            if hasattr(self.host, "_request_artwork_previews"):
+                self.host._request_artwork_previews()
 
     def _add_photo(self, *_unused):
         self._show_photo(None)

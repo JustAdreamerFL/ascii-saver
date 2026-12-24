@@ -6,6 +6,8 @@ from i18n import _
 
 def select_effect(config, *, playlist_effect=None, shared_effect=None, rng=None, rotation=None):
     """Return a concrete ttfx effect, never a synthetic 'random' label."""
+    if config.get('playlist_mode') and playlist_effect in EFFECTS:
+        return playlist_effect
     excluded = set(config.get('exclude_effects', []))
     valid = [effect for effect in EFFECTS if effect not in excluded]
     if not valid:

@@ -22,19 +22,16 @@ class GalleryLayoutTests(unittest.TestCase):
     def test_live_preview_is_bounded_and_uses_scrolled_window_child(self):
         s = all_ui_source()
         self.assertIn('max_content_height=280', s)
-        self.assertIn('compact.add_setter(self.preview_area, "min-content-height", 160)', s)
+        self.assertIn('compact.add_setter(self.preview_area, "min-content-height", 96)', s)
         self.assertIn('self.preview_area.set_child(host)', s)
         self.assertIn('self.preview_area.set_child(None)', s)
         self.assertNotIn('self.preview_area.append(terminal)', s)
 
     def test_playlist_thumbnail_click_toggles_and_play_is_separate(self):
-        s = (SRC / 'playlist_editor.py').read_text()
-        self.assertIn('activatable_widget=check', s)
-        self.assertIn('row.add_prefix(preview)', s)
-        self.assertIn("check.connect('toggled', self.toggle_effect, effect)", s)
-        self.assertIn('row.add_suffix(self._preview_button(effect))', s)
-        self.assertIn('self._play_effect, effect)', s)
-        self.assertIn('self.live_preview_window.play(effect,', s)
+        s = read_source('preferences_gallery_view.py')
+        self.assertIn('self.playlists.checks[_button.effect_name]', s)
+        self.assertIn('preview.connect("clicked", self._preview_effect, name)', s)
+        self.assertIn('thumbnail_button.connect("clicked", self._toggle_gallery_thumbnail, check)', s)
 
     def test_preview_launcher_uses_vte_keyword_arguments_and_installs(self):
         source = (SRC / 'effect_preview_window.py').read_text()

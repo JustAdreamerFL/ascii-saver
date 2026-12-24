@@ -17,7 +17,7 @@ class AccessibilityTests(unittest.TestCase):
             ],
             "preferences_defaults.py": ['"Reset to {value}"'],
             "preferences_gallery_view.py": ['"Preview {effect} with your artwork"'],
-            "playlist_editor.py": ['[Gtk.AccessibleProperty.LABEL], [label]', "'Preview {effect}'.format(effect=effect)"],
+            "playlist_editor.py": ['[Gtk.AccessibleProperty.LABEL], [label]', "'Include {effect} in this playlist'"],
             "diagnostics_view.py": ['["Refresh component status"]'],
             "preferences_pages.py": ['["Restore default background color"]'],
         }

@@ -28,7 +28,6 @@ class ModularUITests(unittest.TestCase):
         source = ast.get_source_segment(source, init)
         for name in ('_make_shell', '_make_common_widgets', '_make_gallery_cards',
                      '_make_monitor_widgets', '_layout_preferences', '_make_library_page',
-                     '_make_playlist_page',
                      '_make_main_view', '_make_navigation', '_make_raw_playlist'):
             self.assertIn('self.' + name + '()', source)
 

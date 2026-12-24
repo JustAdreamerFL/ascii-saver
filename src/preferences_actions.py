@@ -21,6 +21,7 @@ class PreferenceActionsMixin:
 
     def artwork_saved(self, path):
         self.artwork_page.artwork_saved(path)
+        self._request_artwork_previews()
         self._refresh_fit_warnings()
 
     def _write_default_artwork(self, text: str) -> None:
@@ -63,6 +64,7 @@ class PreferenceActionsMixin:
             self._saved_snapshot = tuple(baseline)
             self._mark_dirty()
         self._refresh_fit_warnings()
+        self._request_artwork_previews()
 
     def _reset_default_artwork(self, _button=None) -> None:
         if self._default_artwork_path() != ctl.config_dir / "logo.txt" and (ctl.config_dir / "logo.txt").is_file():
@@ -106,6 +108,7 @@ class PreferenceActionsMixin:
         self._refresh_fit_warnings()
         if getattr(self, "artwork_page", None):
             self.artwork_page._refresh(select_reference="logo.txt")
+        self._request_artwork_previews()
         self._set_notice(_("Shipped artwork restored."))
 
     def _edit_default_artwork(self, _button=None) -> None:
@@ -143,9 +146,7 @@ class PreferenceActionsMixin:
         editor.present()
 
     def _open_playlist_editor(self, _button):
-        # A separate GApplication ID creates a separate Wayland application and
-        # the generic taskbar entry reported on KDE. Keep this a real toplevel,
-        # but use the same Gtk.Application as the dashboard and Preferences.
+        # Legacy entry points now route to the shared library.
         self.get_application().open_playlist_editor()
 
     def _open_duration_profiles(self, _button):

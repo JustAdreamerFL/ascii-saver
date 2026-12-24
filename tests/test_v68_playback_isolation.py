@@ -24,8 +24,8 @@ class PlaylistIsolationTests(unittest.TestCase):
         constructor = next(node for node in application.body if isinstance(node, ast.FunctionDef)
                            and node.name == "__init__")
         body = ast.get_source_segment(source, constructor)
-        self.assertIn('self.playlist_scheduler = Scheduler(playlists, excluded)', body)
-        self.assertIn('self.preview_playlist_scheduler = Scheduler(playlists, excluded)', body)
+        self.assertIn('self.playlist_scheduler = Scheduler(playlists)', body)
+        self.assertIn('self.preview_playlist_scheduler = Scheduler(playlists)', body)
         self.assertIn('PreviewSequence(self.config, self.preview_playlist_scheduler)', body)
         self.assertNotIn('PreviewSequence(self.config, self.playlist_scheduler', body)
 

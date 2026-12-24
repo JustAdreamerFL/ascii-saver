@@ -50,18 +50,18 @@ class EmbeddedPagesTests(unittest.TestCase):
                      and any(getattr(t, 'id', '') == 'PAGES' for t in node.targets))
         names = [element.elts[0].value for element in pages.value.elts]
         self.assertEqual(names, ['home', 'general', 'appearance', 'artwork', 'displays',
-                                 'animations', 'library', 'playlist', 'tools'])
+                                 'animations', 'library', 'tools'])
         self.assertNotIn('preview', names)
-        self.assertLess(names.index('library'), names.index('playlist'))
+        self.assertNotIn('playlist', names)
 
     def test_library_and_playlist_share_the_main_window(self):
         view = read_source('preferences_gallery_view.py')
         self.assertIn('self.library_page = Adw.BreakpointBin(child=self.library_toast_overlay,', view)
         self.assertIn('self.sections.add_titled(self.library_page, "library", "Effect Library")', view)
         pages = read_source('preferences_pages.py')
-        self.assertIn('self.sections.add_titled(page, "playlist", "Playlist Editor")', pages)
+        self.assertNotIn('self.sections.add_titled(page, "playlist", "Playlist Editor")', pages)
         editor = read_source('playlist_editor.py')
-        self.assertIn('class PlaylistEditor(Adw.BreakpointBin)', editor)
+        self.assertIn('class LibraryPlaylists:', editor)
         self.assertNotIn('Adw.ApplicationWindow', editor)
 
     def test_dedicated_artwork_page_replaces_old_chooser(self):
