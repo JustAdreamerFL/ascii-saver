@@ -36,6 +36,9 @@ class SettingsWindow(MainViewMixin, PreferenceStateMixin, GalleryControllerMixin
             application=application,
             title="ASCII Saver (Development)" if development else "ASCII Saver",
         )
+        import ctl
+        from artwork_selection import bundled_artwork, seed_artwork
+        seed_artwork(ctl.config_dir, bundled_artwork(ctl.data_dir))
         self._development_build = development
         self._make_shell()
         if development:

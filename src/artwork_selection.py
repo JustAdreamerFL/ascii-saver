@@ -3,6 +3,31 @@ from __future__ import annotations
 from pathlib import Path
 import secrets
 
+def bundled_artwork(data_dir):
+    import os
+    packaged = os.environ.get("ASCII_SAVER_DEFAULT_ARTWORK")
+    candidates = [Path(packaged)] if packaged else []
+    here = Path(__file__).resolve().parent
+    candidates.extend((here / "logo.txt", here.parent / "config" / "logo.txt",
+                       Path(data_dir) / "logo.txt"))
+    return next((path for path in candidates if path.is_file()), None)
+
+
+def seed_artwork(config_dir, source):
+    """Make the package default editable without replacing a user's drawing."""
+    target = Path(config_dir) / "logo.txt"
+    if source is None or target.exists() or target.is_symlink():
+        return
+    try:
+        data = source.read_bytes()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as output:
+            output.write(data)
+    except OSError:
+        # Read-only profiles can still play the packaged file.
+        pass
+
+
 def _existing(config_dir, reference):
     from artwork_library import valid_artwork_reference
     if not valid_artwork_reference(reference):

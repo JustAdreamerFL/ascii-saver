@@ -90,11 +90,8 @@ class PreferenceActionsMixin:
     def _restore_artwork_response(self, _dialog, response):
         if response != "restore":
             return
-        packaged = os.environ.get("ASCII_SAVER_DEFAULT_ARTWORK")
-        candidates = [Path(packaged)] if packaged else []
-        candidates.append(ctl.data_dir / "logo.txt")
-        candidates.append(Path(__file__).resolve().parent.parent / "config" / "logo.txt")
-        source = next((candidate for candidate in candidates if candidate.is_file()), None)
+        from artwork_selection import bundled_artwork
+        source = bundled_artwork(ctl.data_dir)
         if source is None:
             self._set_notice(_("Shipped artwork not found."), error=True)
             return

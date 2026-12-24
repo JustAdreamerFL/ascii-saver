@@ -162,6 +162,7 @@ for module in "$source_dir"/src/*.py; do
 done
 cp "$ttfx" "$app/ttfx.exe"
 cp "$source_dir/VERSION" "$app/"
+cp "$source_dir/config/logo.txt" "$app/"
 cp -a "$source_dir/src/locale" "$app/"
 cp "$prefix/bin/openssl.exe" "$stage/bin/"
 cp "$source_dir/packaging/windows/apply-update.ps1" "$stage/windows/"

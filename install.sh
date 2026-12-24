@@ -789,6 +789,7 @@ for module in performance_logger performance_ui performance_series performance_s
     install -m 0644 "$py_src/$module.py" "$staged_app/$module.py"
 done
 install -m 0644 "$source_dir/VERSION" "$staged_app/VERSION"
+install -m 0644 "$source_dir/config/logo.txt" "$staged_app/logo.txt"
 install -m 0644 "$py_src/build_info.py" "$staged_app/build_info.py"
 install -m 0644 "$py_src/component_versions.py" "$staged_app/component_versions.py"
 install -m 0644 "$py_src/gnome_dock.py" "$staged_app/gnome_dock.py"
