@@ -69,6 +69,19 @@ def char_width(char: str) -> int:
     return 1
 
 
+def ink_runs(row, start, end):
+    """Position each visible run in terminal cells, including wide continuations."""
+    while start < end:
+        if row[start][0] == " ":
+            start += 1
+            continue
+        stop = start + 1
+        while stop < end and row[stop][0] != " ":
+            stop += 1
+        yield start, stop - start, "".join(cell[0] for cell in row[start:stop])
+        start = stop
+
+
 class AnsiTerminal(Gtk.DrawingArea):
     """A GTK4 terminal surface that renders ANSI text without VTE."""
 
@@ -235,10 +248,20 @@ class AnsiTerminal(Gtk.DrawingArea):
                     cr.fill()
                 if not text.strip():
                     continue
-                layout.set_text(text, -1)
                 layout.set_attributes(self._attr_list(style))
-                cr.move_to(start * char_w, y)
-                PangoCairo.show_layout(cr, layout)
+                # Windows fallback fonts can give spaces and box-drawing glyphs
+                # different advances. Never let them shift the next column.
+                for left, cells, run in ink_runs(row, start, col):
+                    layout.set_text(run, -1)
+                    advance = layout.get_size()[0] / Pango.SCALE
+                    if not advance:
+                        continue
+                    cr.save()
+                    cr.translate(left * char_w, y)
+                    cr.scale(cells * char_w / advance, 1)
+                    cr.move_to(0, 0)
+                    PangoCairo.show_layout(cr, layout)
+                    cr.restore()
 
     def _attr_list(self, style_id: int) -> Pango.AttrList:
         cached = self._attr_cache.get(style_id)

@@ -80,10 +80,10 @@ def lock_workstation() -> bool:
     return bool(_user32().LockWorkStation())
 
 
-def idle_seconds() -> float:
-    """Seconds since the last keyboard or mouse input, system wide."""
+def windows_input_tick() -> int | None:
+    """Timestamp of the last real session input, independent of GTK mapping."""
     if not IS_WINDOWS:
-        return 0.0
+        return None
     import ctypes
 
     class LASTINPUTINFO(ctypes.Structure):
@@ -91,11 +91,22 @@ def idle_seconds() -> float:
 
     info = LASTINPUTINFO()
     info.cbSize = ctypes.sizeof(LASTINPUTINFO)
-    if not _user32().GetLastInputInfo(ctypes.byref(info)):
+    return info.dwTime if _user32().GetLastInputInfo(ctypes.byref(info)) else None
+
+
+def windows_input_changed(initial: int | None) -> bool:
+    current = windows_input_tick()
+    return initial is None or current is None or initial != current
+
+
+def idle_seconds() -> float:
+    """Seconds since the last keyboard or mouse input, system wide."""
+    last = windows_input_tick()
+    if last is None:
         return 0.0
     tick_now = _kernel32().GetTickCount64()
     # dwTime is a 32-bit tick; extend it against the 64-bit clock.
-    elapsed_ms = (tick_now - info.dwTime) & 0xFFFFFFFF
+    elapsed_ms = (tick_now - last) & 0xFFFFFFFF
     return elapsed_ms / 1000.0
 
 

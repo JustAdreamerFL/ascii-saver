@@ -30,6 +30,19 @@ class ScreenLockSignalTests(unittest.TestCase):
         from screen_lock_backend import KDE
         self.application._screen_lock_backend = KDE
 
+    def test_windows_input_dismisses_unfocused_fullscreen_not_preview(self):
+        self.application._initial_input = 111
+        self.application._screen_lock_poll = 123
+        with mock.patch('app.windows_input_tick', return_value=222), mock.patch.object(
+                self.application, 'quit_saver') as quit_saver:
+            self.application.windowed = True
+            self.assertTrue(self.application._poll_windows_lock(lambda: False))
+            quit_saver.assert_not_called()
+            self.application.windowed = False
+            self.assertFalse(self.application._poll_windows_lock(lambda: False))
+            self.assertIsNone(self.application._screen_lock_poll)
+            quit_saver.assert_called_once()
+
     def test_renderer_uses_project_controlled_application_id(self) -> None:
         self.assertEqual(app.APP_ID, "com.github.justadreamerfl.asciisaver")
 

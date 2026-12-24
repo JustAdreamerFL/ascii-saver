@@ -42,7 +42,7 @@ class ShouldRunTests(unittest.TestCase):
         import ctl
         from pathlib import Path
         with patch.object(ctl.sys, 'platform', 'win32'), patch.dict('os.environ', {}, clear=True):
-            self.assertEqual(ctl.playback_argv(), [str(ctl.python_binary), str(Path(ctl.__file__).with_name('app.py'))])
+            self.assertEqual(ctl.playback_argv(), [str(ctl.python_binary), str(Path(ctl.__file__).resolve().with_name('app.py'))])
 
     def test_disabled_blocks(self) -> None:
         self.assertEqual(self.check({"enabled": False})[0], False)
@@ -88,6 +88,19 @@ class ShouldRunTests(unittest.TestCase):
 
 
 class PlatformHelperTests(unittest.TestCase):
+    def test_synthetic_motion_does_not_count_as_windows_input(self):
+        import platform_support as platform
+        with patch.object(platform, 'IS_WINDOWS', True), patch.object(platform, '_user32') as lib:
+            def report(info):
+                info._obj.dwTime = 123
+                return True
+            lib.return_value.GetLastInputInfo.side_effect = report
+            self.assertFalse(platform.windows_input_changed(123))
+            self.assertTrue(platform.windows_input_changed(122))
+            self.assertTrue(platform.windows_input_changed(None))
+            lib.return_value.GetLastInputInfo.side_effect = lambda _: False
+            self.assertTrue(platform.windows_input_changed(123))
+
     def test_raise_fullscreen_without_changing_monitor_bounds(self):
         import platform_support as platform
         with patch.object(platform, 'IS_WINDOWS', True), patch.object(platform, '_user32') as lib:

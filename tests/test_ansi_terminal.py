@@ -40,6 +40,13 @@ class AnsiTerminalTests(unittest.TestCase):
             self.terminal._pump(pipe, True)
             dispatch.assert_called_once_with(self.terminal.feed, b"ASCII")
 
+    def test_box_drawing_is_anchored_to_the_grid_not_the_space_advance(self):
+        from ansi_terminal import ink_runs
+        self.terminal.feed("  │  A界  │")
+        row = self.terminal._rows_data[0]
+        self.assertEqual(list(ink_runs(row, 0, len(row))),
+                         [(2, 1, "│"), (5, 3, "A界"), (10, 1, "│")])
+
     def test_plain_text_lands_in_the_grid(self) -> None:
         self.terminal.feed(b"HELLO")
         self.assertEqual(self.row_text(0), "HELLO")

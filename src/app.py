@@ -8,7 +8,7 @@ import os
 import signal
 import sys
 from pathlib import Path
-from platform_support import spawn_terminal
+from platform_support import spawn_terminal, windows_input_tick, windows_input_changed
 from frame_report import parse_frame_report
 import time
 from performance_logger import ProcessSampler, JsonlRecorder
@@ -329,6 +329,11 @@ class SaverWindow(Adw.ApplicationWindow):
                 return True
             return False
         if self.armed:
+            # Mapping under a stationary pointer can produce a late GTK motion
+            # event on Win32. Ignore it only if the OS saw no actual input.
+            if (sys.platform == "win32" and _args and isinstance(_args[0], Gtk.EventControllerMotion)
+                    and not windows_input_changed(self.app._initial_input)):
+                return False
             self.app.quit_saver()
         return True
 
@@ -686,6 +691,7 @@ class SaverApplication(Gtk.Application):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.windowed = windowed
         self.once = once
+        self._initial_input = windows_input_tick() if not windowed else None
         self.config = load_config(CONFIG_DIR / "config.json")
         self.stopping = False
         self.pid_file: Path | None = None
@@ -814,8 +820,8 @@ class SaverApplication(Gtk.Application):
             # an ActiveChanged signal does on GNOME/KDE.
             from platform_support import session_locked
             self._screen_lock_ready = True
-            self._screen_lock_poll = GLib.timeout_add_seconds(
-                1, self._poll_windows_lock, session_locked)
+            self._screen_lock_poll = GLib.timeout_add(
+                1000 if self.windowed else 200, self._poll_windows_lock, session_locked)
             return True
         try:
             bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
@@ -862,8 +868,12 @@ class SaverApplication(Gtk.Application):
 
     def _poll_windows_lock(self, locked) -> bool:
         if self.stopping:
+            self._screen_lock_poll = None
             return GLib.SOURCE_REMOVE
-        if locked():
+        # Win32 may deny keyboard focus to a watcher-launched fullscreen window.
+        tick = None if self.windowed else windows_input_tick()
+        if locked() or (tick is not None and self._initial_input is not None and tick != self._initial_input):
+            self._screen_lock_poll = None
             self.quit_saver()
             return GLib.SOURCE_REMOVE
         return GLib.SOURCE_CONTINUE
