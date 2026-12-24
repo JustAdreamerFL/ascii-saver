@@ -11,7 +11,7 @@ from collections.abc import Mapping, Iterable
 
 from helpers import valid_color
 from artwork_library import valid_artwork_reference
-from playlist_engine import validate_preserving as validate_playlists
+from playlist_engine import DEFAULT_PLAYLISTS, validate_preserving as validate_playlists
 from i18n import _
 
 
@@ -25,7 +25,7 @@ class ValidatedForm:
 
 
 def validate_form(
-    *, playlist_json: str, playlist_enabled: bool, font: str,
+    *, playlist_json: str | None, playlist_enabled: bool, font: str,
     background: str, excluded_effects: Iterable[str],
     monitor_artwork: Mapping[str, str],
 ) -> ValidatedForm:
@@ -36,12 +36,16 @@ def validate_form(
     validated structurally but keep unknown effects, order values and extra
     fields, so a config written by a newer version survives saving here.
     """
-    try:
-        playlists = validate_playlists(json.loads(playlist_json))
-    except (ValueError, TypeError) as error:
-        raise ValueError(_("Playlist format invalid: {error}").format(error=error)) from error
-    if playlist_enabled and not any(p["enabled"] for p in playlists):
-        raise ValueError(_("Enable at least one playlist before turning on playlist mode."))
+    # None means the playlist controls were not edited. An explicit [] uses
+    # the built-ins, just like the editor and renderer, and stays [] on disk.
+    playlists = []
+    if playlist_json is not None:
+        try:
+            playlists = validate_playlists(json.loads(playlist_json))
+        except (ValueError, TypeError) as error:
+            raise ValueError(_("Playlist format invalid: {error}").format(error=error)) from error
+        if playlist_enabled and not any(p["enabled"] for p in (playlists or DEFAULT_PLAYLISTS)):
+            raise ValueError(_("Enable at least one playlist before turning on playlist mode."))
     font = font.strip()
     if not font:
         raise ValueError(_("Choose a terminal font."))

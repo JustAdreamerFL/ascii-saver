@@ -234,11 +234,17 @@ class PreferenceStateMixin:
     def _on_save(self, _button: Gtk.Button) -> None:
         buffer = self.playlists_text.get_buffer()
         raw_playlists = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
+        # The editor saves independently. A change to Appearance must neither
+        # validate an untouched draft nor write stale playlists back to disk.
+        playlists_changed = raw_playlists != self._saved_snapshot[-1]
+        playlist_mode = self.playlist_mode.get_active()
+        mode_changed = playlist_mode != self._saved_snapshot[0][-1]
+        check_playlists = playlists_changed or (mode_changed and playlist_mode)
         font_desc = self.font.get_font_desc()
         try:
             checked = validate_form(
-                playlist_json=raw_playlists,
-                playlist_enabled=self.playlist_mode.get_active(),
+                playlist_json=raw_playlists if check_playlists else None,
+                playlist_enabled=playlist_mode,
                 font=font_desc.to_string() if font_desc else "",
                 background=self._rgba_hex(self.background),
                 excluded_effects=[name for name, widget in self.effect_switches.items()
@@ -264,11 +270,9 @@ class PreferenceStateMixin:
             {name: self._monitor_background_value(name) for name in self.monitor_backgrounds},
         )
         updates = {
-                    "playlist_mode": self.playlist_mode.get_active(),
                     "effect_preview_mode": (
                         "window" if self.effect_preview_mode.get_selected() == 0 else "inline"),
                     "language": LANGUAGE_CHOICES[self.language.get_selected()],
-                    "playlists": checked.playlists,
                     "respect_inhibitors": self.respect_inhibitors.get_active(),
                     "ignore_fullscreen": self.ignore_fullscreen.get_active(),
                     "inhibit_lock": self.inhibit_lock.get_active(),
@@ -296,6 +300,10 @@ class PreferenceStateMixin:
                     "monitor_visuals": stored_monitor_settings["monitor_visuals"],
                     "monitor_artwork": stored_monitor_settings["monitor_artwork"],
         }
+        if playlists_changed:
+            updates["playlists"] = checked.playlists
+        if mode_changed:
+            updates["playlist_mode"] = playlist_mode
         # Fields this version could not validate loaded as defaults. If the
         # user did not change such a field, keep the raw future value from
         # the file instead of overwriting it with the default.

@@ -32,7 +32,10 @@ class FormValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Playlist format'):
             self.check(playlist_json='{ broken')
         with self.assertRaisesRegex(ValueError, 'Enable at least one playlist'):
-            self.check(playlist_enabled=True)
+            self.check(playlist_enabled=True, playlist_json='[{"name":"Off","effects":["rain"],"enabled":false}]')
+
+    def test_empty_list_uses_builtins_without_materializing_them(self):
+        self.assertEqual(self.check(playlist_enabled=True).playlists, [])
 
     def test_excluded_names_are_validated(self):
         with self.assertRaisesRegex(ValueError, 'Excluded'):
